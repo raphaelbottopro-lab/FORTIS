@@ -1871,6 +1871,11 @@ function peaSync(){
 }
 function reparerPatrimoine(){
   if(D.pea&&!D._peaVerse){if(!D.pea.verse)D.pea.verse=1797.73;D._peaVerse=1;}
+  // Mois figés : valeur du PEA = photo des lignes au moment du figement
+  if(!D._peaSnapFix&&D.patrimoine&&D.patrimoine.snapshots){
+    Object.values(D.patrimoine.snapshots).forEach(s=>{const pe=s&&s._pea,l=s&&(s.epargne||[]).find(x=>x.type==='pea');
+      if(pe&&(pe.positions||[]).length&&l)l.valeur=Math.round((pe.positions.reduce((a,p)=>a+(p.qte||0)*(p.cours||0),0)+(pe.liquidites||0))*100)/100;});
+    D._peaSnapFix=1;}
   if(D.pea&&!D._peaOuv){if(!D.pea.verseMois)D.pea.verseMois='2026-11';if(!D.pea.ouverture)D.pea.ouverture='2023-02-06';D._peaOuv=1;}
   const P=D.patrimoine;if(!P||!P.snapshots)return;
   if(!P.drafts)P.drafts={};
