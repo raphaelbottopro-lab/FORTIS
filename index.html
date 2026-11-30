@@ -586,6 +586,19 @@ html[data-theme="light"] .rth button{color:#5B4BD6}
 .etqic span{aspect-ratio:1;border-radius:10px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--tx2);cursor:pointer}
 
 /* ===== Design lot A : boutons, bandeaux, flèches ===== */
+/* ===== PEA : rendement des dividendes ===== */
+#peaTiles{grid-template-columns:1fr 1fr}
+.scard.rdt{border-color:rgba(57,135,229,.45)}
+.scard .ssub{font-size:11px;color:var(--tx2);margin-top:2px}
+.ydb{display:flex;align-items:flex-end;gap:8px;height:140px;margin:16px 0 4px;border-bottom:1px solid var(--bd2)}
+.ydb .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.ydb .c i{display:block;width:60%;max-width:44px;border-radius:4px 4px 0 0;background:#3987e5}
+.ydb .c .t{font-size:11px;font-weight:600;margin-bottom:3px;color:var(--tx1);white-space:nowrap}
+.ydx{display:flex;gap:8px}.ydx span{flex:1;text-align:center;font-size:11px;color:var(--tx2)}
+.ydx span.on{color:var(--tx1);font-weight:600}
+.ydkv{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-top:1px solid var(--bd1)}
+.ydkv span{color:var(--tx2)}.ydkv b{font-weight:600}
+
 /* ===== Formulaire d'ajout ===== */
 .fam{position:relative;background:var(--bg2);border:1.5px solid var(--bd2);border-radius:16px;padding:10px 12px 8px;margin-bottom:12px;text-align:center}
 .fam:focus-within{border-color:var(--acc)}
@@ -905,9 +918,11 @@ html[data-theme="dark"] .pjc .ph.amb{color:#E0A32E}
     <div class="hero-sub" id="peaSub"></div>
   </div>
   <div id="peaWarn"></div>
-  <div class="sgrid">
+  <div class="sgrid" id="peaTiles">
     <div class="scard"><div class="slbl">Plus-value latente</div><div class="sval" id="peaPV">0 €</div></div>
     <div class="scard"><div class="slbl">Performance</div><div class="sval" id="peaPerf">—</div></div>
+    <div class="scard rdt" onclick="peaRdtVoir()"><div class="slbl">Rendement dividendes</div><div class="sval" id="peaRdt" style="color:#5AA8E8">—</div><div class="ssub" id="peaRdtS"></div></div>
+    <div class="scard"><div class="slbl">Dividendes <span id="peaDivAn"></span></div><div class="sval" id="peaDivV">—</div><div class="ssub" id="peaDivS"></div></div>
   </div>
   <div class="chart-card" id="peaRepCard">
     <div class="cdh" style="display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-bottom:10px"><b style="font-size:14px;color:var(--tx1);font-weight:600">Répartition</b><span>poids · valeur</span></div><span id="peaArcTot" style="display:none"></span>
@@ -915,6 +930,7 @@ html[data-theme="dark"] .pjc .ph.amb{color:#E0A32E}
     <div class="chart-info" id="peaInfo"></div>
     <div id="peaLeg"></div>
   </div>
+  <div class="chart-card" id="peaRdtCard"></div>
   <div class="stl" style="display:flex;justify-content:space-between;align-items:center">
     <span>Positions</span><span class="mut" id="peaCount" style="text-transform:none;letter-spacing:0"></span>
   </div>
@@ -1830,6 +1846,7 @@ function lienEpargneProjets(){
 // ---- Cohérence du patrimoine (mois en cours, brouillons) ----
 function moisPrecCle(k){let[y,m]=k.split('-').map(Number);m--;if(m<1){m=12;y--;}return y+'-'+String(m).padStart(2,'0');}
 function reparerPatrimoine(){
+  if(D.pea&&!D._peaVerse){if(!D.pea.verse)D.pea.verse=1797.73;D._peaVerse=1;}
   const P=D.patrimoine;if(!P||!P.snapshots)return;
   if(!P.drafts)P.drafts={};
   const ks=Object.keys(P.snapshots).sort(),last=ks[ks.length-1];
@@ -5029,6 +5046,7 @@ function renderPea(){
   pvEl.className='sval '+(pv>=0?'g':'r');
   pfEl.textContent=inv>0?((pv>=0?'+':'−')+Math.abs(pv/inv*100).toFixed(2).replace('.',',')+' %'):'—';
   pfEl.className='sval '+(pv>=0?'g':'r');
+  renderPeaRdt(pea);
 
   // Bandeaux : lecture seule ou écart avec la valeur saisie
   let w='';
@@ -5363,6 +5381,63 @@ function saveLiquid(){
   sv();closeOv();renderPea();
 }
 
+// ---- Rendement des dividendes (sur le total versé) ----
+function peaDivParAn(pea){
+  const Y={};
+  (pea.dividendes||[]).forEach(d=>{const y=(d.date||'').slice(0,4);if(y)Y[y]=(Y[y]||0)+(d.montant||0);});
+  Object.entries(D.pea.divAnciens||{}).forEach(([y,v])=>{if(v>0)Y[y]=(Y[y]||0)+v;});
+  return Y;
+}
+const pctFR=(x,d=1)=>x.toFixed(d).replace('.',',')+' %';
+function renderPeaRdt(pea){
+  const Y=peaDivParAn(pea),an=String(py),vers=pea.verse||D.pea.verse||0,dv=Y[an]||0,ap=Y[String(py-1)]||0;
+  const enCours=an===moisReel().slice(0,4);
+  document.getElementById('peaDivAn').textContent=an;
+  document.getElementById('peaDivV').textContent=fmt(dv);
+  document.getElementById('peaDivS').textContent=ap?`${py-1} : ${fmt(ap)}`:'';
+  document.getElementById('peaRdt').textContent=vers>0?pctFR(dv/vers*100):'—';
+  document.getElementById('peaRdtS').textContent=vers>0?`${an}${enCours?' · en cours':''}`:'total versé à saisir';
+  const card=document.getElementById('peaRdtCard');
+  if(!vers){card.innerHTML=`<div class="cdh" style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px;font-weight:600">Rendement des dividendes</b></div>
+    <div style="font-size:13px;color:var(--tx2);line-height:1.55;margin:8px 0 10px">Indique le total versé sur ton PEA depuis l'ouverture pour calculer le rendement.</div>
+    ${peaRO?'':'<button type="button" class="ab" onclick="openPeaVerse()"><i class="ti ti-plus"></i>Total versé sur le PEA</button>'}`;return;}
+  const ans=Object.keys(Y).filter(y=>y<=an&&Y[y]>0).sort().slice(-6);
+  if(!ans.includes(an))ans.push(an);
+  const R2=ans.map(y=>(Y[y]||0)/vers*100),mx=Math.max(...R2,0.1);
+  card.innerHTML=`<div class="cdh" style="display:flex;justify-content:space-between;font-size:12px;color:var(--tx2)"><b style="font-size:14px;color:var(--tx1);font-weight:600">Rendement des dividendes</b><span>sur ${fmt(vers)} versés</span></div>
+    <div class="ydb">${ans.map((y,i)=>`<div class="c"><span class="t">${pctFR(R2[i])}</span><i style="height:${Math.max(2,R2[i]/mx*82).toFixed(1)}%;${y===an&&enCours?'opacity:.75':''}"></i></div>`).join('')}</div>
+    <div class="ydx">${ans.map(y=>`<span class="${y===an?'on':''}">${y}</span>`).join('')}</div>
+    <div style="margin-top:10px"><div class="ydkv"><span>Dividendes ${an}${enCours?' (en cours)':''}</span><b>${fmt(dv)}</b></div>
+    <div class="ydkv"${peaRO?'':' onclick="openPeaVerse()" style="cursor:pointer"'}><span>Total versé sur le PEA</span><b>${fmt(vers)}${peaRO?'':' <i class="ti ti-chevron-right" style="color:var(--tx2);font-size:13px"></i>'}</b></div></div>`;
+}
+function peaRdtVoir(){const c=document.getElementById('peaRdtCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});}
+function openPeaVerse(){
+  openOv('Total versé sur le PEA',`
+    <div class="fg"><label class="fl">Versements cumulés depuis l'ouverture (€)</label>
+      <input class="fi" id="pvMt" type="number" step="0.01" inputmode="decimal" value="${D.pea.verse||''}" placeholder="0,00" style="font-size:20px;text-align:center;font-weight:600"></div>
+    <div style="font-size:12px;color:var(--tx2);line-height:1.55;margin-bottom:12px">Tout l'argent que tu as viré sur le PEA, hors dividendes et plus-values. À mettre à jour à chaque nouveau versement.</div>
+    <button type="button" class="sbtn" onclick="savePeaVerse()">Enregistrer</button>`,null);
+}
+function savePeaVerse(){D.pea.verse=+(parseFloat(document.getElementById('pvMt').value)||0).toFixed(2);sv();closeOv();renderPea();}
+function openDivAnciens(){
+  const A=D.pea.divAnciens||{},ans=Object.keys(A).sort().reverse();
+  const y0=String(new Date().getFullYear()-1);
+  if(!ans.length)ans.push(y0);
+  openOv('Dividendes des années passées',`
+    <div style="font-size:12px;color:var(--tx2);line-height:1.55;margin-bottom:12px">Un total par année, pour les années où tu n'as pas saisi les dividendes ligne par ligne (repris de Boursobank par exemple).</div>
+    <div id="daRows">${ans.map(y=>daRow(y,A[y])).join('')}</div>
+    <button type="button" class="ab" onclick="daAjout()"><i class="ti ti-plus"></i>Ajouter une année</button>
+    <button type="button" class="sbtn" style="margin-top:10px" onclick="saveDivAnciens()">Enregistrer</button>`,null);
+}
+function daRow(y,v){return`<div class="fr3 c2" style="grid-template-columns:90px 1fr"><div><small>Année</small><input class="daY" type="number" inputmode="numeric" value="${y}"></div><div><small>Dividendes reçus (€)</small><input class="daV" type="number" step="0.01" inputmode="decimal" value="${v||''}" placeholder="0,00"></div></div>`;}
+function daAjout(){const b=document.getElementById('daRows');const ys=[...b.querySelectorAll('.daY')].map(e=>parseInt(e.value)||0);
+  const y=ys.length?Math.min(...ys)-1:new Date().getFullYear()-1;b.insertAdjacentHTML('beforeend',daRow(String(y),''));}
+function saveDivAnciens(){
+  const A={};document.querySelectorAll('#daRows .fr3').forEach(r=>{const y=parseInt(r.querySelector('.daY').value),v=parseFloat(r.querySelector('.daV').value);
+    if(y>1990&&y<2100&&v>0)A[String(y)]=+v.toFixed(2);});
+  D.pea.divAnciens=A;sv();closeOv();renderPea();
+}
+
 // ---- Menu du portefeuille ----
 function openPeaMenu(){
   if(peaRO){openOv('Portefeuille',`<div style="padding:8px 0;font-size:14px;color:var(--tx2)"><i class="ti ti-lock"></i> Mois figé — lecture seule.</div>`,null);return;}
@@ -5370,12 +5445,16 @@ function openPeaMenu(){
     bkMenuRow('peaMenuCours','#6C5CE7','ti-refresh','Mettre à jour les cours','Tous les cours sur un écran')+
     bkMenuRow('peaMenuAdd','#1D9E75','ti-plus','Ajouter une position','Nouveau titre ou ETF')+
     bkMenuRow('peaMenuLiq','#E0A32E','ti-cash','Modifier les liquidités',fmt(D.pea.liquidites||0))+
+    bkMenuRow('peaMenuVerse','#3987e5','ti-coin','Total versé sur le PEA',D.pea.verse?fmt(D.pea.verse)+' · depuis l\'ouverture':'À indiquer pour le rendement')+
+    bkMenuRow('peaMenuDivA','#1D9E75','ti-history','Dividendes des années passées',Object.keys(D.pea.divAnciens||{}).length?Object.keys(D.pea.divAnciens).sort().join(', '):'Un total par année')+
     bkMenuRow('peaMenuClear','#D85A30','ti-trash','Vider le portefeuille','Supprime toutes les positions',true)
   ,null);
 }
 function peaMenuCours(){closeOv();setTimeout(openCoursForm,60);}
 function peaMenuAdd(){closeOv();setTimeout(openPosForm,60);}
 function peaMenuLiq(){closeOv();setTimeout(openLiquid,60);}
+function peaMenuVerse(){closeOv();setTimeout(openPeaVerse,60);}
+function peaMenuDivA(){closeOv();setTimeout(openDivAnciens,60);}
 function peaMenuClear(){closeOv();setTimeout(peaVider,60);}
 function peaVider(){
   openOv('Vider le portefeuille',`<div style="font-size:14px;color:var(--tx2);margin-bottom:20px;line-height:1.6">
