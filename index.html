@@ -587,6 +587,19 @@ html[data-theme="light"] .rth button{color:#5B4BD6}
 
 /* ===== Design lot A : boutons, bandeaux, flèches ===== */
 /* ===== PEA : rendement des dividendes ===== */
+.ydb .c{cursor:pointer;transition:opacity .15s}
+.anc{background:var(--bg1);border:.5px solid var(--bd1);border-radius:var(--r1);padding:12px 14px;margin-bottom:12px;cursor:pointer}
+.anc.ok{border-color:var(--okbd)}
+.anc .h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--tx2)}
+.anc .h b{font-size:14px;color:var(--tx1);font-weight:600;display:flex;align-items:center;gap:6px}
+.anc .v{display:flex;align-items:baseline;gap:8px;margin-top:5px}
+.anc .v b{font-size:20px;font-weight:600}.anc .v span{font-size:12px;color:var(--tx2)}
+.anc .pb{height:8px;border-radius:4px;background:var(--bg2);overflow:hidden;margin:9px 0 6px}
+.anc .pb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#6C5CE7,#8B7CF0)}
+.anc .ft{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--tx2)}
+.anc .ft b{color:var(--tx1);font-weight:600}
+.anc .txt{font-size:12px;line-height:1.55;color:var(--oktx);margin-top:5px}
+
 #peaTiles{grid-template-columns:1fr 1fr}
 .scard.rdt{border-color:rgba(57,135,229,.45)}
 .scard .ssub{font-size:11px;color:var(--tx2);margin-top:2px}
@@ -924,17 +937,18 @@ html[data-theme="dark"] .pjc .ph.amb{color:#E0A32E}
     <div class="scard rdt" onclick="peaRdtVoir()"><div class="slbl">Rendement dividendes</div><div class="sval" id="peaRdt" style="color:#5AA8E8">—</div><div class="ssub" id="peaRdtS"></div></div>
     <div class="scard"><div class="slbl">Dividendes <span id="peaDivAn"></span></div><div class="sval" id="peaDivV">—</div><div class="ssub" id="peaDivS"></div></div>
   </div>
+  <div id="peaAnc"></div>
   <div class="chart-card" id="peaRepCard">
     <div class="cdh" style="display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-bottom:10px"><b style="font-size:14px;color:var(--tx1);font-weight:600">Répartition</b><span>poids · valeur</span></div><span id="peaArcTot" style="display:none"></span>
     <div id="peaArc"></div>
     <div class="chart-info" id="peaInfo"></div>
     <div id="peaLeg"></div>
   </div>
-  <div class="chart-card" id="peaRdtCard"></div>
   <div class="stl" style="display:flex;justify-content:space-between;align-items:center">
     <span>Positions</span><span class="mut" id="peaCount" style="text-transform:none;letter-spacing:0"></span>
   </div>
   <div class="card" id="peaList"></div>
+  <div class="chart-card" id="peaRdtCard"></div>
   <div class="stl" style="display:flex;justify-content:space-between;align-items:center">
     <span>Dividendes <span id="peaDivYear"></span></span><span class="g" id="peaDivTot" style="text-transform:none;letter-spacing:0;font-weight:600"></span>
   </div>
@@ -1847,6 +1861,7 @@ function lienEpargneProjets(){
 function moisPrecCle(k){let[y,m]=k.split('-').map(Number);m--;if(m<1){m=12;y--;}return y+'-'+String(m).padStart(2,'0');}
 function reparerPatrimoine(){
   if(D.pea&&!D._peaVerse){if(!D.pea.verse)D.pea.verse=1797.73;D._peaVerse=1;}
+  if(D.pea&&!D._peaOuv){if(!D.pea.verseMois)D.pea.verseMois='2026-11';if(!D.pea.ouverture)D.pea.ouverture='2023-02-06';D._peaOuv=1;}
   const P=D.patrimoine;if(!P||!P.snapshots)return;
   if(!P.drafts)P.drafts={};
   const ks=Object.keys(P.snapshots).sort(),last=ks[ks.length-1];
@@ -5047,6 +5062,7 @@ function renderPea(){
   pfEl.textContent=inv>0?((pv>=0?'+':'−')+Math.abs(pv/inv*100).toFixed(2).replace('.',',')+' %'):'—';
   pfEl.className='sval '+(pv>=0?'g':'r');
   renderPeaRdt(pea);
+  renderPeaAnc();
 
   // Bandeaux : lecture seule ou écart avec la valeur saisie
   let w='';
@@ -5389,8 +5405,16 @@ function peaDivParAn(pea){
   return Y;
 }
 const pctFR=(x,d=1)=>x.toFixed(d).replace('.',',')+' %';
+// Total versé = base saisie + virements « PEA » débités dans le budget des mois suivants
+function peaVirements(){
+  const m0=D.pea.verseMois||'0000-00';let s=0;
+  Object.entries(D.budgets||{}).forEach(([k,b])=>{if(k<=m0||!b)return;
+    (b.epargne||[]).forEach(x=>{if(/\bPEA\b/i.test(x.nom||'')&&(x.statut==='Débité'||x.statut==='Fait')&&(x.montant||0)>0)s+=x.montant;});});
+  return Math.round(s*100)/100;
+}
+function peaVerse(){return D.pea.verse?Math.round((D.pea.verse+peaVirements())*100)/100:0;}
 function renderPeaRdt(pea){
-  const Y=peaDivParAn(pea),an=String(py),vers=pea.verse||D.pea.verse||0,dv=Y[an]||0,ap=Y[String(py-1)]||0;
+  const Y=peaDivParAn(pea),an=String(py),vers=peaVerse(),dv=Y[an]||0,ap=Y[String(py-1)]||0;
   const enCours=an===moisReel().slice(0,4);
   document.getElementById('peaDivAn').textContent=an;
   document.getElementById('peaDivV').textContent=fmt(dv);
@@ -5405,20 +5429,52 @@ function renderPeaRdt(pea){
   if(!ans.includes(an))ans.push(an);
   const R2=ans.map(y=>(Y[y]||0)/vers*100),mx=Math.max(...R2,0.1);
   card.innerHTML=`<div class="cdh" style="display:flex;justify-content:space-between;font-size:12px;color:var(--tx2)"><b style="font-size:14px;color:var(--tx1);font-weight:600">Rendement des dividendes</b><span>sur ${fmt(vers)} versés</span></div>
-    <div class="ydb">${ans.map((y,i)=>`<div class="c"><span class="t">${pctFR(R2[i])}</span><i style="height:${Math.max(2,R2[i]/mx*82).toFixed(1)}%;${y===an&&enCours?'opacity:.75':''}"></i></div>`).join('')}</div>
-    <div class="ydx">${ans.map(y=>`<span class="${y===an?'on':''}">${y}</span>`).join('')}</div>
+    <div class="ydb">${ans.map((y,i)=>`<div class="c" onclick="ydPick('${y}',event)" style="opacity:${_ydSel&&_ydSel!==y?'.3':'1'}"><span class="t">${pctFR(R2[i])}</span><i style="height:${Math.max(2,R2[i]/mx*82).toFixed(1)}%;${y===an&&enCours?'opacity:.75':''}"></i></div>`).join('')}</div>
+    <div class="ydx">${ans.map(y=>`<span class="${(_ydSel||an)===y?'on':''}">${y}</span>`).join('')}</div>
+    ${_ydSel&&ans.includes(_ydSel)?`<div class="chart-info"><span class="ci-dot" style="background:#3987e5"></span><span class="ci-n">${_ydSel}${_ydSel===an&&enCours?' (en cours)':''} <span style="color:var(--tx2);font-weight:400">· ${pctFR((Y[_ydSel]||0)/vers*100)}</span></span><span class="ci-p">${fmt(Y[_ydSel]||0)} reçus</span></div>`:astuce('Touche une année pour le détail')?`<div class="chart-info">${astuce('Touche une année pour le détail')}</div>`:''}
     <div style="margin-top:10px"><div class="ydkv"><span>Dividendes ${an}${enCours?' (en cours)':''}</span><b>${fmt(dv)}</b></div>
     <div class="ydkv"${peaRO?'':' onclick="openPeaVerse()" style="cursor:pointer"'}><span>Total versé sur le PEA</span><b>${fmt(vers)}${peaRO?'':' <i class="ti ti-chevron-right" style="color:var(--tx2);font-size:13px"></i>'}</b></div></div>`;
 }
+// ---- Antériorité fiscale (5 ans) ----
+function moisEntre(a,b){let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return m;}
+function dureeFR(m){const a=Math.floor(m/12),r=m%12;return[a?a+' an'+(a>1?'s':''):'',r?r+' mois':''].filter(Boolean).join(' ')||'moins d\'un mois';}
+function dLong(iso){const[y,m,d]=iso.split('-').map(Number);return d+' '+MN[m-1].toLowerCase()+' '+y;}
+function renderPeaAnc(){
+  const box=document.getElementById('peaAnc');if(!box)return;
+  const o=D.pea.ouverture;
+  if(!o){box.innerHTML=peaRO?'':`<div class="anc" onclick="openPeaOuv()"><div class="h"><b><i class="ti ti-calendar" style="color:#8B7CF0"></i>Antériorité fiscale</b><span>date d'ouverture à saisir ›</span></div></div>`;return;}
+  const d0=new Date(o+'T12:00:00'),now=new Date(),d5=new Date(d0);d5.setFullYear(d0.getFullYear()+5);
+  const iso5=d5.getFullYear()+'-'+String(d5.getMonth()+1).padStart(2,'0')+'-'+String(d5.getDate()).padStart(2,'0');
+  const m=moisEntre(d0,now);
+  if(now>=d5){box.innerHTML=`<div class="anc ok" onclick="openPeaOuv()"><div class="h"><b><i class="ti ti-circle-check" style="color:var(--pos)"></i>PEA de plus de 5 ans</b><span>depuis le ${dLong(iso5)}</span></div>
+    <div class="txt">Ouvert il y a ${dureeFR(m)}. Gains exonérés d'impôt sur le revenu (prélèvements sociaux dus) · retraits possibles sans clôturer le plan.</div></div>`;return;}
+  const reste=moisEntre(now,d5),pc=Math.min(100,(now-d0)/(d5-d0)*100);
+  box.innerHTML=`<div class="anc" onclick="openPeaOuv()"><div class="h"><b><i class="ti ti-calendar" style="color:#8B7CF0"></i>Antériorité fiscale</b><span>ouvert le ${dLong(o)}</span></div>
+    <div class="v"><b>${dureeFR(m)}</b><span>sur 5 ans</span></div>
+    <div class="pb"><i style="width:${pc.toFixed(1)}%"></i></div>
+    <div class="ft"><span>${Math.round(pc)} %</span><span><b>5 ans le ${dLong(iso5)}</b> · dans ${reste>0?dureeFR(reste):'moins d\'un mois'}</span></div></div>`;
+}
+function openPeaOuv(){
+  if(peaRO)return;
+  openOv('Date d\'ouverture fiscale',`
+    <div class="fg"><label class="fl">Date d'ouverture du PEA (premier versement)</label>
+      <input class="fi" id="poD" type="date" value="${D.pea.ouverture||''}"></div>
+    <div style="font-size:12px;color:var(--tx2);line-height:1.55;margin-bottom:12px">C'est la date du premier versement qui fait courir le délai de 5 ans.</div>
+    <button type="button" class="sbtn" onclick="savePeaOuv()">Enregistrer</button>`,null);
+}
+function savePeaOuv(){const v=document.getElementById('poD').value;D.pea.ouverture=isISO(v)?v:'';sv();closeOv();renderPea();}
+let _ydSel=null;
+function ydPick(y,ev){if(ev&&ev.stopPropagation)ev.stopPropagation();astuceVue();_ydSel=_ydSel===y?null:y;renderPeaRdt(peaData().d);}
 function peaRdtVoir(){const c=document.getElementById('peaRdtCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});}
 function openPeaVerse(){
   openOv('Total versé sur le PEA',`
     <div class="fg"><label class="fl">Versements cumulés depuis l'ouverture (€)</label>
-      <input class="fi" id="pvMt" type="number" step="0.01" inputmode="decimal" value="${D.pea.verse||''}" placeholder="0,00" style="font-size:20px;text-align:center;font-weight:600"></div>
-    <div style="font-size:12px;color:var(--tx2);line-height:1.55;margin-bottom:12px">Tout l'argent que tu as viré sur le PEA, hors dividendes et plus-values. À mettre à jour à chaque nouveau versement.</div>
+      <input class="fi" id="pvMt" type="number" step="0.01" inputmode="decimal" value="${peaVerse()||''}" placeholder="0,00" style="font-size:20px;text-align:center;font-weight:600"></div>
+    <div style="font-size:12px;color:var(--tx2);line-height:1.55;margin-bottom:12px">Tout l'argent que tu as viré sur le PEA, hors dividendes et plus-values.<br>
+    <b style="color:var(--tx1)">Mise à jour automatique :</b> les virements de ton budget (catégorie Épargne, « PEA » dans le libellé) s'ajoutent dès qu'ils passent en Débité.${peaVirements()>0?` Déjà ajoutés depuis ta dernière saisie : <b style="color:var(--tx1)">+${fmt(peaVirements())}</b>.`:''}</div>
     <button type="button" class="sbtn" onclick="savePeaVerse()">Enregistrer</button>`,null);
 }
-function savePeaVerse(){D.pea.verse=+(parseFloat(document.getElementById('pvMt').value)||0).toFixed(2);sv();closeOv();renderPea();}
+function savePeaVerse(){D.pea.verse=+(parseFloat(document.getElementById('pvMt').value)||0).toFixed(2);D.pea.verseMois=moisReel();sv();closeOv();renderPea();}
 function openDivAnciens(){
   const A=D.pea.divAnciens||{},ans=Object.keys(A).sort().reverse();
   const y0=String(new Date().getFullYear()-1);
@@ -5445,7 +5501,8 @@ function openPeaMenu(){
     bkMenuRow('peaMenuCours','#6C5CE7','ti-refresh','Mettre à jour les cours','Tous les cours sur un écran')+
     bkMenuRow('peaMenuAdd','#1D9E75','ti-plus','Ajouter une position','Nouveau titre ou ETF')+
     bkMenuRow('peaMenuLiq','#E0A32E','ti-cash','Modifier les liquidités',fmt(D.pea.liquidites||0))+
-    bkMenuRow('peaMenuVerse','#3987e5','ti-coin','Total versé sur le PEA',D.pea.verse?fmt(D.pea.verse)+' · depuis l\'ouverture':'À indiquer pour le rendement')+
+    bkMenuRow('peaMenuVerse','#3987e5','ti-coin','Total versé sur le PEA',D.pea.verse?fmt(peaVerse())+' · mis à jour avec ton budget':'À indiquer pour le rendement')+
+    bkMenuRow('peaMenuOuv','#8B7CF0','ti-calendar','Date d\'ouverture fiscale',D.pea.ouverture?dLong(D.pea.ouverture):'Pour le compteur des 5 ans')+
     bkMenuRow('peaMenuDivA','#1D9E75','ti-history','Dividendes des années passées',Object.keys(D.pea.divAnciens||{}).length?Object.keys(D.pea.divAnciens).sort().join(', '):'Un total par année')+
     bkMenuRow('peaMenuClear','#D85A30','ti-trash','Vider le portefeuille','Supprime toutes les positions',true)
   ,null);
@@ -5454,6 +5511,7 @@ function peaMenuCours(){closeOv();setTimeout(openCoursForm,60);}
 function peaMenuAdd(){closeOv();setTimeout(openPosForm,60);}
 function peaMenuLiq(){closeOv();setTimeout(openLiquid,60);}
 function peaMenuVerse(){closeOv();setTimeout(openPeaVerse,60);}
+function peaMenuOuv(){closeOv();setTimeout(openPeaOuv,60);}
 function peaMenuDivA(){closeOv();setTimeout(openDivAnciens,60);}
 function peaMenuClear(){closeOv();setTimeout(peaVider,60);}
 function peaVider(){
