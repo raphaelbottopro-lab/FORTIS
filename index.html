@@ -1202,6 +1202,7 @@ function migrerDates(){
 function sv(){
   let ok=true;
   _svN++;
+  try{peaSync();}catch(e){}
   try{localStorage.setItem('bb3',JSON.stringify(D));}catch(e){ok=false;}
   svAlerte(!ok);
 }
@@ -1230,16 +1231,16 @@ function ld(){
       if(!D.bricks||!Array.isArray(D.bricks.mouvements))D.bricks={mouvements:[]};
       if(!D.pea||!Array.isArray(D.pea.positions))D.pea={positions:[],liquidites:0,dividendes:[]};
       migrerDates();
-      assurerEtiquettes();assurerComptes();assurerProjets();reparerPatrimoine();lienEpargneProjets();
+      assurerEtiquettes();assurerComptes();assurerProjets();reparerPatrimoine();try{peaSync();}catch(e){}lienEpargneProjets();
       appliquerTheme();
       const b=buildSnaps();
       Object.keys(b).forEach(k=>{if(!D.patrimoine.snapshots[k])D.patrimoine.snapshots[k]=b[k];});
-      reparerPatrimoine();
+      reparerPatrimoine();try{peaSync();}catch(e){}
       sv();
     }
   }catch(e){}
 }
-ld();assurerEtiquettes();assurerComptes();assurerProjets();reparerPatrimoine();lienEpargneProjets();
+ld();assurerEtiquettes();assurerComptes();assurerProjets();reparerPatrimoine();try{peaSync();}catch(e){}lienEpargneProjets();
 
 function gcb(){const k=bk(cm,cy);return D.budgets[k]||null;}
 function getBMs(){return Object.keys(D.budgets).sort();}
@@ -1859,6 +1860,15 @@ function lienEpargneProjets(){
 }
 // ---- Cohérence du patrimoine (mois en cours, brouillons) ----
 function moisPrecCle(k){let[y,m]=k.split('-').map(Number);m--;if(m<1){m=12;y--;}return y+'-'+String(m).padStart(2,'0');}
+// Valeur du PEA dans Patrimoine = lignes × cours + liquidités (mois en cours et brouillons suivants)
+function peaAuto(){return!!(D.pea&&(D.pea.positions||[]).length);}
+function peaSync(){
+  if(!peaAuto()||!D.patrimoine)return;
+  const v=Math.round(((D.pea.positions||[]).reduce((a,p)=>a+peaVal(p),0)+(D.pea.liquidites||0))*100)/100;
+  const em=D.patrimoine.editingMonth,cibles=[D.patrimoine.current];
+  Object.entries(D.patrimoine.drafts||{}).forEach(([k,d])=>{if(!em||k>=em)cibles.push(d);});
+  cibles.forEach(d=>{const l=d&&(d.epargne||[]).find(x=>x.type==='pea');if(l)l.valeur=v;});
+}
 function reparerPatrimoine(){
   if(D.pea&&!D._peaVerse){if(!D.pea.verse)D.pea.verse=1797.73;D._peaVerse=1;}
   if(D.pea&&!D._peaOuv){if(!D.pea.verseMois)D.pea.verseMois='2026-11';if(!D.pea.ouverture)D.pea.ouverture='2023-02-06';D._peaOuv=1;}
@@ -2042,7 +2052,7 @@ function renderP(){
                  :(isp&&item.ech?` onclick="openPret()" style="cursor:pointer"`:''));
       h+=`<div class="pr"${clic}>${piH(item.type)}<div class="pn"><div class="pa">${item.nom}</div><div class="pb">${item.banque}${isp&&item.ech?(item.banque?' · ':'')+'<span style="color:var(--acc2)">échéancier</span>':''}</div></div>
         <div style="text-align:right"><div class="pv ${cls}">${isp?'−':''}${fmt(item.valeur)}</div>${ev}${ev12}</div>
-        ${isEd?`<button class="rb" onclick="event.stopPropagation();oEP('${sec}',${item.id})"><i class="ti ti-edit"></i></button>`:''}
+        ${isEd&&!(item.type==='pea'&&peaAuto())?`<button class="rb" onclick="event.stopPropagation();oEP('${sec}',${item.id})"><i class="ti ti-edit"></i></button>`:''}
         ${(isBricksLine(item)||item.type==='pea'||(isp&&item.ech))?`<i class="ti ti-chevron-right" style="color:var(--acc);font-size:16px"></i>`:''}
       </div>`;
     });
@@ -3937,7 +3947,7 @@ function openExpress(){
       const pv=prevDe(sec,it);
       h+=`<div class="exr">${piH(it.type)}<div class="n"><div class="a">${it.nom}</div><div class="b2" id="exd-${sec}-${it.id}" data-base="${pv!==null?`${pm0} ${fmk(pv)}`:'nouveau'}" data-mois="${pm0}">${pv!==null?`${pm0} ${fmk(pv)}`:'nouveau'}</div></div>
         <input class="exi" id="exi-${sec}-${it.id}" type="text" inputmode="decimal" autocomplete="off" value="${String(Math.round((it.valeur||0)*100)/100).replace('.',',')}"
-          data-prev="${pv===null?'':pv}" data-sec="${sec}" data-pas="${sec==='passifs'?1:0}" oninput="expMaj(this)"${it.ech?' readonly title="Calculé par l\'échéancier"' :''}></div>`;
+          data-prev="${pv===null?'':pv}" data-sec="${sec}" data-pas="${sec==='passifs'?1:0}" oninput="expMaj(this)"${it.ech?' readonly title="Calculé par l\'échéancier"':(it.type==='pea'&&peaAuto()?' readonly title="Calculé depuis tes lignes PEA"':'')}></div>`;
     });
     h+=`</div>`;
   });
@@ -5067,11 +5077,6 @@ function renderPea(){
   // Bandeaux : lecture seule ou écart avec la valeur saisie
   let w='';
   if(peaRO) w=`<div class="warnbox"><i class="ti ti-lock" style="font-size:16px;flex-shrink:0"></i><div>Photo du portefeuille au ${MN[pm].toLowerCase()} ${py}.</div></div>`;
-  else{
-    const ec=saisi-tot;
-    if((pea.positions||[]).length&&Math.abs(ec)>1)
-      w=`<div class="warnbox"><i class="ti ti-alert-triangle" style="font-size:16px;flex-shrink:0"></i><div>Tes positions totalisent <b>${fmt(tot)}</b>, soit <b>${fmt(Math.abs(ec))}</b> ${ec>0?'de moins que':'de plus que'} la valeur saisie.<br><span style="color:var(--acc);cursor:pointer" onclick="openLiquid()">Ajuster les liquidités →</span></div></div>`;
-  }
   document.getElementById('peaWarn').innerHTML=w;
 
   // Répartition en demi-anneau
@@ -6488,7 +6493,7 @@ function alerteAvantEcrasement(){
     <div>Ton dernier export date de <b>${j} jours</b>. Exporte avant, par précaution.</div></div>`;
   return'';
 }
-function importData(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=ev=>{try{D=JSON.parse(ev.target.result);if(!D.bricks||!Array.isArray(D.bricks.mouvements))D.bricks={mouvements:[]};if(!D.pea||!Array.isArray(D.pea.positions))D.pea={positions:[],liquidites:0,dividendes:[]};if(typeof D.objectifEpargne!=='number')D.objectifEpargne=200;if(!Array.isArray(D.retraitsExcept))D.retraitsExcept=[];if(!D.checklist||typeof D.checklist!=='object')D.checklist={};if(typeof D.objectifPatrimoine!=='number')D.objectifPatrimoine=0;if(!Array.isArray(D.objectifs)||!D.objectifs.length){const ks=Object.keys(D.patrimoine&&D.patrimoine.snapshots||{}).sort();D.objectifs=[{from:ks.length?ks[0]:'2025-01',montant:D.objectifEpargne||0}];}migrerDates();assurerEtiquettes();assurerComptes();assurerProjets();reparerPatrimoine();lienEpargneProjets();assurerEpingle();if(D.epingle){const[y2,m2]=D.epingle.split('-');cm=parseInt(m2)-1;cy=parseInt(y2);}allerPatOuverture();appliquerTheme();sv();bkpCreer('après import');render();}catch(err){alert('Fichier JSON invalide');}};r.readAsText(file);e.target.value='';}
+function importData(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=ev=>{try{D=JSON.parse(ev.target.result);if(!D.bricks||!Array.isArray(D.bricks.mouvements))D.bricks={mouvements:[]};if(!D.pea||!Array.isArray(D.pea.positions))D.pea={positions:[],liquidites:0,dividendes:[]};if(typeof D.objectifEpargne!=='number')D.objectifEpargne=200;if(!Array.isArray(D.retraitsExcept))D.retraitsExcept=[];if(!D.checklist||typeof D.checklist!=='object')D.checklist={};if(typeof D.objectifPatrimoine!=='number')D.objectifPatrimoine=0;if(!Array.isArray(D.objectifs)||!D.objectifs.length){const ks=Object.keys(D.patrimoine&&D.patrimoine.snapshots||{}).sort();D.objectifs=[{from:ks.length?ks[0]:'2025-01',montant:D.objectifEpargne||0}];}migrerDates();assurerEtiquettes();assurerComptes();assurerProjets();reparerPatrimoine();try{peaSync();}catch(e){}lienEpargneProjets();assurerEpingle();if(D.epingle){const[y2,m2]=D.epingle.split('-');cm=parseInt(m2)-1;cy=parseInt(y2);}allerPatOuverture();appliquerTheme();sv();bkpCreer('après import');render();}catch(err){alert('Fichier JSON invalide');}};r.readAsText(file);e.target.value='';}
 
 // Au démarrage : budget sur premier mois non clos, patrimoine sur dernier snapshot figé
 (function(){
