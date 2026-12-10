@@ -1909,7 +1909,7 @@ function reparerPatrimoine(){
     const lie=d=>{const x=((d&&d.passifs)||[]).find(y=>/pr[eê]t/i.test(y.nom)&&Math.abs(y.valeur-35100)<1);if(x)x.ech=true;return!!x;};
     if(lie(P.current)){
       Object.values(P.drafts).forEach(lie);
-      if(!D.pret)D.pret={capital:35100,debut:'2027-10',fin:'2032-09',taux:1.19,premiere:591.87,differe:34.81};
+      if(!D.pret)D.pret={capital:35100,debut:'2027-10',fin:'2032-09',taux:1.19,mensualite:602.87,differe:34.81};
     }
     D._pretInit=1;
   }
@@ -1919,9 +1919,14 @@ function reparerPatrimoine(){
     D._videsClos=1;
   }
   // Prêt sans assurance (payée à part, une fois par an) : ancien réglage converti
-  if(D.pret&&D.pret.premiere===undefined){
+  if(D.pret&&D.pret.premiere===undefined&&D.pret.mensualite===undefined){
     D.pret.premiere=Math.round(((D.pret.mensualite||0)-(D.pret.assurance||0))*100)/100;
-    delete D.pret.mensualite;delete D.pret.assurance;delete D.pret.delegation;
+    delete D.pret.assurance;delete D.pret.delegation;
+  }
+  // Prêt à mensualité fixe (tableau d'amortissement de la banque, 10/12/2026) : 602,87 €/mois, dernière ajustée
+  if(D.pret&&!D._pretFixe){
+    if(D.pret.mensualite===undefined)D.pret.mensualite=Math.abs((D.pret.capital||0)-35100)<1?602.87:(D.pret.premiere||0);
+    delete D.pret.premiere;D._pretFixe=1;
   }
   delete D._pretDlg;
   // Le voyage à Corfou (juillet 2026) est marqué comme dépense exceptionnelle, une fois
@@ -2081,7 +2086,7 @@ function renderP(){
         foot=`<div class="pfoot"><span>Intérêts estimés au 31 déc.</span><b style="color:var(--pos)">≈ +${fmt(it)}</b></div>`;}
       h+=`<div class="pr${foot?' prw':''}"${clic}>${piH(item.type)}<div class="pn"><div class="pa">${item.nom}</div><div class="pb">${sub}${isp&&item.ech?(sub?' · ':'')+'<span style="color:var(--acc2)">échéancier</span>':''}</div></div>
         <div style="text-align:right"><div class="pv ${cls}">${isp?'−':''}${fmt(item.valeur)}</div>${ev}${ev12}</div>
-        ${isEd&&!(item.type==='pea'&&peaAuto())?`<button class="rb" onclick="event.stopPropagation();oEP('${sec}',${item.id})"><i class="ti ti-edit"></i></button>`:''}
+        ${isEd&&!(item.type==='pea'&&peaAuto())&&!(isp&&item.ech&&D.pret)?`<button class="rb" onclick="event.stopPropagation();oEP('${sec}',${item.id})"><i class="ti ti-edit"></i></button>`:''}
         ${(isBricksLine(item)||item.type==='pea'||(item.type==='av'&&sec==='epargne')||(isp&&item.ech))?`<i class="ti ti-chevron-right" style="color:var(--acc);font-size:16px"></i>`:''}
       ${foot}</div>`;
     });
@@ -4211,25 +4216,19 @@ function projTag(it){
 
 
 // ============ A6 · ÉCHÉANCIER DU PRÊT ============
-// Mensualité progressive (capital + intérêts) : la part de capital augmente d'un même facteur chaque mois.
-// Le facteur est déduit de la première mensualité, pour que la somme des parts de capital égale le capital emprunté.
+// Mensualité fixe (capital + intérêts) : intérêts = capital restant × taux/12, capital = mensualité − intérêts.
+// La dernière échéance solde le capital restant (elle peut être un peu plus petite).
 let _pretCache=null;
 function pretEch(){
   const C0=D.pret;if(!C0||!(C0.capital>0))return[];
   const cle=JSON.stringify(C0);if(_pretCache&&_pretCache.cle===cle)return _pretCache.L;
-  const r=(C0.taux||0)/1200,n=Math.max(1,moisCle(C0.fin)-moisCle(C0.debut)+1);
-  const cap0=Math.max(0.01,(C0.premiere||0)-C0.capital*r);
-  let g=0;
-  if(cap0*n<C0.capital){   // facteur de progression g : cap0·((1+g)^n − 1)/g = capital
-    let lo=1e-9,hi=0.2;
-    for(let t=0;t<200;t++){const m=(lo+hi)/2;if(cap0*(Math.pow(1+m,n)-1)/m>C0.capital)hi=m;else lo=m;}
-    g=(lo+hi)/2;
-  }
+  const r=(C0.taux||0)/1200,M=C0.mensualite||0,nMax=Math.max(1,moisCle(C0.fin)-moisCle(C0.debut)+1);
   const L=[];let C=C0.capital,k=C0.debut;
-  for(let i=0;i<n&&C>0.004;i++){
-    const it=Math.round(C*r*100)/100;
-    let cap=Math.round(cap0*Math.pow(1+g,i)*100)/100;
-    if(i===n-1||cap>C)cap=Math.round(C*100)/100;
+  for(let i=0;i<nMax+600&&C>0.004;i++){
+    const it=Math.round(C*r*100+1e-7)/100;
+    let cap=Math.round((M-it)*100)/100;
+    if(cap<=0)break;
+    if(cap>=C||i===nMax-1&&cap<C&&C-cap<M*0.05)cap=Math.round(C*100)/100;
     L.push({k,avant:Math.round(C*100)/100,cap,it});
     C=Math.round((C-cap)*100)/100;k=moisSuivantCle(k);
   }
@@ -4260,7 +4259,7 @@ function openPret(){
   const moisDiff=Math.max(0,moisCle(C0.debut)-moisCle(t));
   const coutR=L.filter(e=>e.k>t).reduce((s,e)=>s+e.it,0)+moisDiff*(C0.differe||0);
   const verse=e=>e.cap+e.it;
-  const mens=L.length?`${fmt(verse(L[0]))} → ${fmt(verse(L[L.length-1]))}/mois`:'—';
+  const mens=L.length?`${fmt(C0.mensualite)}/mois`:'—',der=L.length?verse(L[L.length-1]):0;
   // Courbe du capital restant
   const pts=[{k:t,v:reste}].concat(L.filter(e=>e.k>t).map(e=>({k:e.k,v:e.avant-e.cap})));
   const W=300,H=70,n=pts.length;
@@ -4284,7 +4283,8 @@ function openPret(){
     <div class="card" style="padding:2px 13px;margin-bottom:10px">
       ${moisDiff>0?kv('Pendant le différé',`${fmt(C0.differe||0)}/mois · intérêts`):''}
       ${kv('À partir de '+MSHORT[parseInt(C0.debut.slice(5))-1]+' '+C0.debut.slice(0,4),mens)}
-      ${kv('Mensualité','capital + intérêts, progressive')}
+      ${L.length&&Math.abs(der-C0.mensualite)>=0.005?kv('Dernière échéance',`${fmt(der)} · ${moisNom(L[L.length-1].k)}`):''}
+      ${kv('Mensualité','fixe, capital + intérêts')}
       ${kv('Durée',`${L.length} échéances · ${String(C0.taux).replace('.',',')} %`)}
       ${kv('Coût restant',`${fmt(coutR)} <span style="font-weight:400;color:var(--tx2)">intérêts</span>`)}
     </div>
@@ -4311,7 +4311,7 @@ function pretAuto(on){
 }
 let _pretId=null;
 function openPretForm(){
-  const C0=D.pret||{capital:0,debut:moisSuivantCle(moisAujourdhui()),fin:moisSuivantCle(moisAujourdhui()),taux:1,premiere:0,differe:0};
+  const C0=D.pret||{capital:0,debut:moisSuivantCle(moisAujourdhui()),fin:moisSuivantCle(moisAujourdhui()),taux:1,mensualite:0,differe:0};
   const a0=new Date().getFullYear();
   const selM=(id,k)=>`<div class="g2pj"><select class="fs" id="${id}M">${MN.map((m,i)=>`<option value="${i+1}" ${parseInt(k.slice(5))===i+1?'selected':''}>${m}</option>`).join('')}</select>
     <select class="fs" id="${id}Y">${Array.from({length:15},(_,i)=>a0-2+i).map(y=>`<option ${y===parseInt(k.slice(0,4))?'selected':''}>${y}</option>`).join('')}</select></div>`;
@@ -4320,15 +4320,15 @@ function openPretForm(){
     ${f('prCap','Capital emprunté (€)',C0.capital)}
     <div class="fg"><label class="fl">Première échéance</label>${selM('prDeb',C0.debut)}</div>
     <div class="fg"><label class="fl">Dernière échéance</label>${selM('prFin',C0.fin)}</div>
-    <div class="g2pj">${f('prTaux','Taux (%)',C0.taux)}${f('prPrem','Première mensualité, capital + intérêts (€)',C0.premiere)}</div>
+    <div class="g2pj">${f('prTaux','Taux (%)',C0.taux)}${f('prPrem','Mensualité, capital + intérêts (€)',C0.mensualite)}</div>
     ${f('prDif','Intérêts pendant le différé (€/mois)',C0.differe)}
-    <div style="font-size:11px;color:var(--tx2);line-height:1.5;margin:-2px 2px 12px">La mensualité augmente un peu chaque mois : Fortis calcule la progression à partir de la première, pour que le prêt soit remboursé à la dernière échéance.</div>
+    <div style="font-size:11px;color:var(--tx2);line-height:1.5;margin:-2px 2px 12px">Mensualité fixe : la part d'intérêts baisse et la part de capital augmente chaque mois. La dernière échéance est ajustée pour solder le prêt.</div>
     <button type="button" class="sbtn" onclick="pretSave()">Enregistrer</button>`,null);
 }
 function pretSave(){
   const n=id=>expNum(document.getElementById(id).value)||0,mk=id=>document.getElementById(id+'Y').value+'-'+String(document.getElementById(id+'M').value).padStart(2,'0');
-  const C={capital:n('prCap'),debut:mk('prDeb'),fin:mk('prFin'),taux:n('prTaux'),premiere:n('prPrem'),differe:n('prDif')};
-  if(!(C.capital>0)||!(C.premiere>C.capital*C.taux/1200)||C.fin<C.debut)return;
+  const C={capital:n('prCap'),debut:mk('prDeb'),fin:mk('prFin'),taux:n('prTaux'),mensualite:n('prPrem'),differe:n('prDif')};
+  if(!(C.capital>0)||!(C.mensualite>C.capital*C.taux/1200)||C.fin<C.debut)return;
   D.pret=C;_pretCache=null;
   const d=getED();if(d)pretSync(d,sk(pm,py));
   sv();closeOv();renderP();setTimeout(openPret,90);
