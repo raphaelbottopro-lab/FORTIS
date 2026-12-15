@@ -279,6 +279,17 @@ input:checked+.tslider:before{transform:translateX(20px)}
 .dvbars i{transition:opacity .12s}
 
 /* --- Ligne de détail sous les graphiques --- */
+.pseg{display:flex;background:var(--bg2);border-radius:10px;padding:3px;margin:0 0 12px}
+.pseg button{flex:1;border:0;background:none;color:var(--tx2);font:inherit;font-size:13px;padding:6px 4px;border-radius:8px;cursor:pointer}
+.pseg button.on{background:var(--bg1);color:var(--tx1);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.pdxd{display:flex;justify-content:center;margin:2px 0 10px}
+.pdxd svg{width:190px;height:190px;display:block}
+.pdxr{display:flex;align-items:center;gap:9px;padding:7px 4px;font-size:14px;color:var(--tx1);cursor:pointer;transition:opacity .15s}
+.pdxr i{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.pdxr span{flex:1;min-width:0;line-height:1.3}
+.pdxr em{font-style:normal;color:var(--tx2);font-size:13px;width:54px;text-align:right}
+.pdxr b{font-weight:600;font-size:13.5px;width:92px;text-align:right}
+.pdxl{font-size:12.5px;color:var(--tx2);padding:8px 4px 0;margin-top:4px;border-top:1px dashed var(--bd1);display:flex;justify-content:space-between}
 .chart-info{display:flex;align-items:center;gap:8px;font-size:12px;min-height:34px;padding:9px 0 0;margin-top:10px;border-top:1px solid var(--bd1)}
 .ci-hint{color:var(--tx2);font-size:12px;display:flex;align-items:center;gap:6px}
 .ci-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
@@ -949,7 +960,8 @@ html[data-theme="dark"] .pjc .ph.amb{color:#E0A32E}
   </div>
   <div id="peaAnc"></div>
   <div class="chart-card" id="peaRepCard">
-    <div class="cdh" style="display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-bottom:10px"><b style="font-size:14px;color:var(--tx1);font-weight:600">Répartition</b><span>poids · valeur</span></div><span id="peaArcTot" style="display:none"></span>
+    <div class="cdh" style="display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-bottom:10px"><b style="font-size:14px;color:var(--tx1);font-weight:600">Répartition</b><span id="peaRepSub">hors liquidités</span></div><span id="peaArcTot" style="display:none"></span>
+    <div class="pseg" id="peaSeg"></div>
     <div id="peaArc"></div>
     <div class="chart-info" id="peaInfo"></div>
     <div id="peaLeg"></div>
@@ -4905,6 +4917,31 @@ const PEA_PICKS=['ti-antenna-bars-5','ti-gas-station','ti-building-bank','ti-shi
  'ti-chart-pie','ti-speakerphone','ti-bottle','ti-steering-wheel','ti-clipboard-data','ti-diamond',
  'ti-building-skyscraper','ti-world','ti-cpu','ti-home','ti-coins','ti-chart-bar'];
 const PEA_COLS=['#185FA5','#8B7CF0','#D4537E','#1D9E75','#E0A32E','#D85A30','#00A5B5','#7A00E6','#3DCD58','#C0392B','#C9B99A','#5A6570'];
+// Secteurs (classement Boursobank) : couleur fixe par secteur
+const SECTEURS=[
+ ['Énergie','#199e70'],['Services aux collectivités','#14A3A3'],['Matériaux de base','#8a6e4b'],['Industrie','#5B7A99'],
+ ['Biens de consommation cycliques','#c98500'],['Services aux consommateurs','#7b6cf6'],['Biens de consommation non cycliques','#d95926'],
+ ['Santé','#2fb36b'],['Finance','#d55181'],['Technologie','#0E7C86'],['Télécommunications','#3987e5'],['Immobilier','#B5651D'],['Autre','#5A6570']];
+// CAC 40 (composition inchangée depuis le 22/12/2025, confirmée le 10/12/2026) + valeurs du plan PEA hors CAC 40
+const PEA_SECTEUR=[
+ ['totalenergies|total energies','Énergie'],
+ ['engie|veolia','Services aux collectivités'],
+ ['air liquide|arcelor','Matériaux de base'],
+ ['airbus|safran|thales|schneider|legrand|saint-gobain|saint gobain|vinci|eiffage|bouygues|bureau veritas|ipsos','Industrie'],
+ ['lvmh|hermes|kering|michelin|stellantis|renault','Biens de consommation cycliques'],
+ ['accor|publicis|fdj|francaise des jeux','Services aux consommateurs'],
+ ['carrefour|danone|pernod|oreal','Biens de consommation non cycliques'],
+ ['sanofi|essilor|eurofins','Santé'],
+ ['bnp|axa|societe generale|credit agricole|euronext|amundi','Finance'],
+ ['stmicro|dassault systemes|capgemini','Technologie'],
+ ['orange','Télécommunications'],
+ ['unibail','Immobilier']];
+const sansAccent=t=>(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,"'").toLowerCase();
+function secteurAuto(nom){const n=sansAccent(nom);for(const[k,sct]of PEA_SECTEUR)if(k.split('|').some(x=>n.includes(x)))return sct;return'';}
+function secteurDe(p){return p.sect||secteurAuto(p.nom)||'Autre';}
+function secteurCol(n){const x=SECTEURS.find(z=>z[0]===n);return x?x[1]:'#5A6570';}
+// Couleurs des titres : fixes par ordre d'ajout (la couleur suit la ligne, pas son rang)
+const PEA_DCOL=['#3987e5','#d95926','#199e70','#c98500','#d55181','#7b6cf6','#14A3A3','#8a6e4b','#5B7A99','#2fb36b','#B5651D','#0E7C86'];
 
 // Reconnaît une valeur à partir de son nom
 function peaDetect(nom){
@@ -4969,31 +5006,53 @@ function renderPea(){
   if(peaRO) w=`<div class="warnbox"><i class="ti ti-lock" style="font-size:16px;flex-shrink:0"></i><div>Photo du portefeuille au ${MN[pm].toLowerCase()} ${py}.</div></div>`;
   document.getElementById('peaWarn').innerHTML=w;
 
-  // Répartition en demi-anneau
+  // Répartition : donut à onglets Titres / Secteurs / Type (plus-values dans Positions)
   const rep=document.getElementById('peaRepCard');
-  if(tot>0){
-    rep.style.display='';
-    const parts=(pea.positions||[]).map(p=>({n:p.nom,v:peaVal(p),c:p.col||'#5A6570'})).filter(x=>x.v>0)
-      .sort((a,b)=>b.v-a.v);
-    if((pea.liquidites||0)>0)parts.push({n:'Liquidités',v:pea.liquidites,c:'#5A6570'});
-    // Barres classées, une seule teinte, plus-value à droite
-    const PV={};(pea.positions||[]).forEach(p=>{const v=peaVal(p),iv=(p.qte||0)*(p.pru||0);PV[p.nom]=iv>0?{pv:v-iv,pc:(v-iv)/iv*100}:null;});
-    const wMx=parts.length?parts[0].v:1;
-    const f2=n=>fmt(Math.abs(n));
-    document.getElementById('peaArc').innerHTML=parts.map((x,i)=>{const liq=x.n==='Liquidités'&&!(x.n in PV),q=liq?null:PV[x.n];
-      return`<div class="pq" data-ck="pea" data-ci="${i}" onpointerdown="chartPick('pea',${i},event)">
-        <div class="h"><span class="nm">${x.n}</span><span class="w">${Math.round(x.v/tot*100)} %</span><b>${fmt(x.v)}</b></div>
-        <div class="tr"><i style="width:${(x.v/wMx*100).toFixed(1)}%;background:${liq?'var(--bd2)':'#3987e5'}"></i></div>
-        <div class="pv">${liq?'non investi':q?`plus-value <b style="color:${q.pv>=0?'var(--pos)':'var(--neg)'}">${q.pv>=0?'+':'−'}${f2(q.pv)} · ${q.pc>=0?'+':'−'}${Math.abs(q.pc).toFixed(1).replace('.',',')} %</b>`:''}</div></div>`;}).join('');
-    document.getElementById('peaArcTot').textContent='';
-    chartReg('pea',parts.map(x=>({n:x.n,v:x.v,c:'#3987e5'})),tot,'peaInfo');chartPaint('pea');
-    document.getElementById('peaLeg').innerHTML='';
-  } else rep.style.display='none';
+  if(tot>0){rep.style.display='';renderPeaRep(pea);}
+  else rep.style.display='none';
 
   renderPeaList(pea);
   renderPeaDiv(pea);
 }
 
+let _peaRepV='t';
+function peaRepVue(v){_peaRepV=v;const P=peaData();renderPeaRep(P.d);}
+function renderPeaRep(pea){
+  const pos=(pea.positions||[]).filter(p=>peaVal(p)>0),liq=Math.max(0,pea.liquidites||0);
+  const titres=pos.reduce((a,p)=>a+peaVal(p),0);
+  const ordre=(pea.positions||[]).slice().sort((a,b)=>(a.id>b.id?1:a.id<b.id?-1:0));
+  const colT=p=>PEA_DCOL[Math.max(0,ordre.indexOf(p))%PEA_DCOL.length];
+  let parts=[];
+  if(_peaRepV==='t')parts=pos.map(p=>({n:p.nom,v:peaVal(p),c:colT(p)}));
+  else if(_peaRepV==='s'){const m={};pos.forEach(p=>{const k=secteurDe(p);m[k]=(m[k]||0)+peaVal(p);});parts=Object.entries(m).map(([n,v])=>({n,v,c:secteurCol(n)}));}
+  else{parts=[{n:'Actions',v:titres,c:'#3987e5'}];if(liq>0)parts.push({n:'Liquidités',v:liq,c:'#6b7280'});}
+  parts=parts.filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  const tot=parts.reduce((a,x)=>a+x.v,0)||1;
+  document.getElementById('peaSeg').innerHTML=[['t','Titres'],['s','Secteurs'],['a','Type']].map(([k,l])=>`<button type="button" class="${_peaRepV===k?'on':''}" onclick="peaRepVue('${k}')">${l}</button>`).join('');
+  document.getElementById('peaRepSub').textContent=_peaRepV==='a'?'avec liquidités':'hors liquidités';
+  // Donut
+  const TAU=2*Math.PI,gap=parts.length>1?0.025:0,minA=0.05;
+  let A=parts.map(x=>x.v/tot*(TAU-parts.length*gap));
+  const pet=A.map(a=>a<minA),ex=A.reduce((s2,a,i)=>s2+(pet[i]?minA-a:0),0),gr=A.reduce((s2,a,i)=>s2+(pet[i]?0:a),0)||1;
+  A=A.map((a,i)=>pet[i]?minA:a-a/gr*ex);
+  let cur=0;const ang=A.map(a=>{const r=[cur+gap/2,cur+gap/2+a];cur+=a+gap;return r;});
+  const arc=(r0,r1,a0,a1)=>{if(a1-a0>=TAU-1e-6)a1=a0+TAU-1e-4;const P=(r,a)=>[(70+r*Math.sin(a)).toFixed(2),(70-r*Math.cos(a)).toFixed(2)],lg=a1-a0>Math.PI?1:0;
+    const[x1,y1]=P(r1,a0),[x2,y2]=P(r1,a1),[x3,y3]=P(r0,a1),[x4,y4]=P(r0,a0);
+    return`M${x1},${y1}A${r1},${r1} 0 ${lg} 1 ${x2},${y2}L${x3},${y3}A${r0},${r0} 0 ${lg} 0 ${x4},${y4}Z`;};
+  let svg='';
+  parts.forEach((x,i)=>{svg+=`<path d="${arc(46,66,ang[i][0],ang[i][1])}" fill="${x.c}" data-ck="pea" data-ci="${i}" style="pointer-events:none;transition:opacity .15s"/>`;});
+  parts.forEach((x,i)=>{svg+=`<path d="${arc(36,70,ang[i][0]-gap/2,ang[i][1]+gap/2)}" fill="transparent" onclick="chartPick('pea',${i},event)"/>`;});
+  const ctr=(a,b)=>`<text x="70" y="70" text-anchor="middle" font-size="14.5" font-weight="700" fill="var(--tx1)">${a}</text><text x="70" y="85" text-anchor="middle" font-size="9" fill="var(--tx2)">${b}</text>`;
+  const nomC=n=>n.length>18?n.slice(0,17)+'…':n;
+  const base=_peaRepV==='a'?'total PEA':'titres';
+  document.getElementById('peaArc').innerHTML=`<div class="pdxd"><svg viewBox="0 0 140 140" role="img" aria-label="Répartition du PEA">${svg}<g id="peaCtr">${ctr(fmt(tot),base)}</g></svg></div>`+
+    parts.map((x,i)=>`<div class="pdxr" data-ck="pea" data-ci="${i}" onclick="chartPick('pea',${i},event)"><i style="background:${x.c}"></i><span>${x.n}</span><em>${(x.v/tot*100).toFixed(1).replace('.',',')} %</em><b>${fmt(x.v)}</b></div>`).join('')+
+    (_peaRepV!=='a'&&liq>0?`<div class="pdxl"><span>+ liquidités non investies</span><b style="color:var(--tx1);font-weight:600">${fmt(liq)}</b></div>`:'');
+  chartReg('pea',parts,tot,'peaInfo',sel=>{const z=document.getElementById('peaCtr');if(!z)return;
+    z.innerHTML=sel===null||!parts[sel]?ctr(fmt(tot),base):ctr((parts[sel].v/tot*100).toFixed(1).replace('.',',')+' %',nomC(parts[sel].n));});
+  chartPaint('pea');
+  document.getElementById('peaLeg').innerHTML='';
+}
 function renderPeaList(pea){
   const box=document.getElementById('peaList');
   const pos=(pea.positions||[]).slice().sort((a,b)=>peaVal(b)-peaVal(a));
@@ -5079,6 +5138,10 @@ function openPosForm(id){
       <div class="fg"><label class="fl">Cours actuel (€)</label><input class="fi" id="pfCours" type="number" step="0.01" inputmode="decimal" value="${ex?ex.cours:''}" placeholder="0.00" oninput="posRefresh()"></div>
     </div>
     <div class="fg"><label class="fl">Prix de revient unitaire (€)</label><input class="fi" id="pfPru" type="number" step="0.01" inputmode="decimal" value="${ex&&ex.pru?ex.pru:''}" placeholder="0.00" oninput="posRefresh()"></div>
+    <div class="fg"><label class="fl">Secteur</label><select class="fs" id="pfSect">
+      <option value="" ${ex&&ex.sect?'':'selected'} id="pfSectAuto">Automatique</option>
+      ${SECTEURS.map(([n])=>`<option value="${n}" ${ex&&ex.sect===n?'selected':''}>${n}</option>`).join('')}
+    </select></div>
     <div id="posCalc"></div>
     <div class="fg"><label class="fl">Symbole</label><div class="picks" id="posPicks">
       ${PEA_PICKS.map(i=>`<div class="pick" data-ic="${i}" onclick="posPick('${i}')"><i class="ti ${i}"></i></div>`).join('')}
@@ -5102,6 +5165,7 @@ function posRefresh(){
   if(t){t.style.background=softGrad(col);t.style.boxShadow='inset 0 0 0 1px '+col+'26';
         t.innerHTML=`<i class="ti ${ic}" style="color:${col}"></i>`;}
   const nEl=document.getElementById('posName');if(nEl)nEl.textContent=nom||'Nouvelle position';
+  const sa=document.getElementById('pfSectAuto');if(sa)sa.textContent='Automatique · '+(secteurAuto(nom)||'à choisir');
   const dEl=document.getElementById('posDetect');
   if(dEl)dEl.innerHTML=nom?(det.reconnu?'<span style="color:var(--pos)"><i class="ti ti-sparkles"></i> valeur reconnue</span>':'<span class="mut">symbole déduit — modifiable ci-dessous</span>'):'';
   document.querySelectorAll('#posPicks .pick').forEach(e=>e.classList.toggle('on',e.dataset.ic===ic));
@@ -5128,6 +5192,8 @@ function savePos(id){
     cours:parseFloat(document.getElementById('pfCours').value)||0,
     pru:parseFloat(document.getElementById('pfPru').value)||0,
     ic:posIc||det.ic,col:posCol||det.col};
+  const sct=(document.getElementById('pfSect')||{}).value||'';
+  if(sct)o.sect=sct;else o.sect=undefined;
   o.coursMaj=moisReel();
   if(id!=null){const p=D.pea.positions.find(x=>x.id===id);if(p)Object.assign(p,o);}
   else D.pea.positions.push(Object.assign({id:nid()},o));
@@ -5319,20 +5385,28 @@ function peaVirements(){
 function apresSaisie(x,k,m0,d0){if(d0&&x.date&&isISO(x.date))return x.date>d0;return k>m0;}
 // ---- Assurance vie et livrets : réglages par ligne (versé, taux) ----
 function patConf(id){if(!D.patConf)D.patConf={};return D.patConf[id]||{};}
-function avVirements(item){
+// Virements AV pris en compte jusqu'à la fin du mois affiché (kMax) : un mois figé n'est pas modifié par les versements suivants.
+// Mois antérieur à la saisie du total : on retire les virements faits entre la fin de ce mois et la saisie.
+function avVirements(item,kMax){
+  kMax=kMax||sk(pm,py);
   const c=patConf(item.id),m0=c.verseMois||'0000-00',d0=c.verseDate||'',d=getED()||D.patrimoine.current;
   const nbAV=((d&&d.epargne)||[]).filter(x=>x.type==='av').length;
   const re=/\b(AV|ASV|assurance[\s-]*vie)\b/i,nm=(item.nom||'').toLowerCase();
   let s=0;
-  Object.entries(D.budgets||{}).forEach(([k,b])=>{if(k<m0||!b)return;
-    (b.epargne||[]).forEach(x=>{const n=x.nom||'';if(!re.test(n)||!apresSaisie(x,k,m0,d0))return;if(nbAV>1&&!n.toLowerCase().includes(nm))return;
-      if((x.statut==='Débité'||x.statut==='Fait')&&(x.montant||0)>0)s+=x.montant;});});
+  Object.entries(D.budgets||{}).forEach(([k,b])=>{if(!b)return;
+    (b.epargne||[]).forEach(x=>{const n=x.nom||'';if(!re.test(n))return;if(nbAV>1&&!n.toLowerCase().includes(nm))return;
+      if(!((x.statut==='Débité'||x.statut==='Fait')&&(x.montant||0)>0))return;
+      const ap=apresSaisie(x,k,m0,d0);
+      if(ap&&k<=kMax)s+=x.montant;          // versé après la saisie, jusqu'au mois affiché
+      else if(!ap&&k>kMax)s-=x.montant;      // déjà dans le total saisi, mais postérieur au mois affiché
+    });});
   return Math.round(s*100)/100;
 }
-// Dernier versement : le plus récent entre la date saisie et les virements débités du budget
-function avDernier(item){
-  const c=patConf(item.id),re=/\b(AV|ASV|assurance[\s-]*vie)\b/i;let d=c.dernierVers||'';
-  Object.values(D.budgets||{}).forEach(b=>((b&&b.epargne)||[]).forEach(x=>{if(re.test(x.nom||'')&&(x.statut==='Débité'||x.statut==='Fait')&&x.date&&isISO(x.date)&&x.date>d)d=x.date;}));
+// Dernier versement connu à la fin du mois affiché
+function avDernier(item,kMax){
+  kMax=kMax||sk(pm,py);
+  const c=patConf(item.id),re=/\b(AV|ASV|assurance[\s-]*vie)\b/i;let d=(c.dernierVers&&c.dernierVers.slice(0,7)<=kMax)?c.dernierVers:'';
+  Object.entries(D.budgets||{}).forEach(([k,b])=>{if(k>kMax)return;((b&&b.epargne)||[]).forEach(x=>{if(re.test(x.nom||'')&&(x.statut==='Débité'||x.statut==='Fait')&&x.date&&isISO(x.date)&&x.date>d)d=x.date;});});
   return d;
 }
 function ancCarte(o,ans,clic,txtOk){
@@ -5359,9 +5433,9 @@ function openAV(id){
       ${dv?kv('Dernier versement',dLong(dv)):''}
     </div>
     ${c.histo?`<div style="font-size:12px;color:var(--tx2);line-height:1.55;margin:0 2px 12px">${c.histo}</div>`:''}
-    <div style="font-size:12px;color:var(--tx2);line-height:1.55;margin:0 2px">Tes virements « ASV », « AV » ou « Assurance vie » de la catégorie Épargne s'ajoutent au total versé dès qu'ils passent en Débité.</div>`,null);
+    <div style="font-size:12px;color:var(--tx2);line-height:1.55;margin:0 2px">Tes virements « ASV », « AV » ou « Assurance vie » de la catégorie Épargne s'ajoutent au total versé dès qu'ils passent en Débité. Un mois passé garde le total versé de sa fin de mois.</div>`,null);
 }
-function avVerse(item){const c=patConf(item.id);return c.verse?Math.round((c.verse+avVirements(item))*100)/100:0;}
+function avVerse(item,kMax){const c=patConf(item.id);return c.verse?Math.max(0,Math.round((c.verse+avVirements(item,kMax))*100)/100):0;}
 // Intérêts estimés de l'année : règle des quinzaines, approchée avec les soldes de fin de mois
 function livInterets(item,Y){
   const tx=patConf(item.id).taux;if(!tx)return null;
