@@ -4111,7 +4111,10 @@ function openProjet(id){
   const E=pjEtat(p),L=(a,v)=>`<div class="kv"><span>${a}</span><b>${v}</b></div>`;
   let h=`<div class="card" style="padding:2px 13px;margin-bottom:10px">`;
   if(p.type==='depense'){
-    h+=L('Budget',fmt(E.c)+(p.echeance?' · '+MSHORT[parseInt(p.echeance.slice(5))-1]+' '+p.echeance.slice(0,4):''))+L('Dépensé',`${fmt(E.a)} (${Math.round(E.pc)} %)`)+L('Il reste',fmt(Math.max(0,E.c-E.a)));
+    // Dépensé = débité seulement ; le planifié est affiché à part mais compte dans « Il reste » (argent déjà engagé)
+    let pl=0;Object.values(D.budgets||{}).forEach(b=>((b&&b.plaisirs)||[]).forEach(x=>{if(x.projet===p.id&&x.statut==='Planifié')pl+=x.montant||0;}));
+    const dep=Math.max(0,E.a-pl);
+    h+=L('Budget',fmt(E.c)+(p.echeance?' · '+MSHORT[parseInt(p.echeance.slice(5))-1]+' '+p.echeance.slice(0,4):''))+L('Dépensé',`${fmt(dep)} (${E.c>0?Math.round(dep/E.c*100):0} %)`)+(pl>0?L('Planifié',fmt(pl)):'')+L('Il reste',fmt(Math.max(0,E.c-E.a)));
     if(p.echeance&&E.c>E.a)h+=L('Rythme possible',`≈ ${fmk(Math.round((E.c-E.a)/pjMoisRestants(p)))}/mois · ${pjMoisRestants(p)} mois`);
   }else{
     h+=L('Cible',p.cible&&p.cible.mode==='mois'?`${fmt(E.c)} · ${p.cible.mois} mois de dépenses`:fmt(E.c))+L('Atteint',`${fmt(E.a)} (${Math.round(E.pc)} %)`)+L('Il reste',fmt(Math.max(0,E.c-E.a)));
@@ -4128,7 +4131,7 @@ function openProjet(id){
   }
   if(p.type==='depense'){
     const A=[];Object.keys(D.budgets||{}).sort().reverse().forEach(k=>((D.budgets[k]||{}).plaisirs||[]).forEach(x=>{if(x.projet===p.id)A.push({k,x});}));
-    h+=`<div class="stl" style="margin:4px 2px 6px">Achats rattachés</div><div class="card" style="padding:2px 13px;margin-bottom:10px">${A.length?A.map(({k,x})=>`<div class="kv"><span>${x.nom}<br><span style="font-size:11px">${MN[parseInt(k.slice(5))-1]} ${k.slice(0,4)}</span></span><b>${fmt(x.montant)}</b></div>`).join(''):'<div class="kv"><span>Aucun achat pour l\'instant. Dans Plaisirs &amp; Autres, choisis ce projet sous les étiquettes.</span></div>'}</div>`;
+    h+=`<div class="stl" style="margin:4px 2px 6px">Achats rattachés</div><div class="card" style="padding:2px 13px;margin-bottom:10px">${A.length?A.map(({k,x})=>`<div class="kv"><span>${x.nom}<br><span style="font-size:11px">${MN[parseInt(k.slice(5))-1]} ${k.slice(0,4)}${x.statut==='Planifié'?' · planifié':''}</span></span><b>${fmt(x.montant)}</b></div>`).join(''):'<div class="kv"><span>Aucun achat pour l\'instant. Dans Plaisirs &amp; Autres, choisis ce projet sous les étiquettes.</span></div>'}</div>`;
   }
   h+=`<div class="toggle-row" style="margin-bottom:10px"><div><div class="toggle-lbl">Épingler dans la carte Solde</div><div class="toggle-sub">Une petite puce avec le % sous le reste à vivre</div></div>
       <label class="toggle"><input type="checkbox" ${p.epingle?'checked':''} onchange="pjEpingle('${p.id}',this.checked)"><span class="tslider"></span></label></div>
