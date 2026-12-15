@@ -279,6 +279,40 @@ input:checked+.tslider:before{transform:translateX(20px)}
 .dvbars i{transition:opacity .12s}
 
 /* --- Ligne de détail sous les graphiques --- */
+.ppl{background:var(--bg1);border-radius:var(--r1);border:.5px solid var(--bd1);margin-bottom:10px;overflow:hidden}
+.ppl-h{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;user-select:none}
+.ppl-h .ppl-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);flex-shrink:0;font-size:19px}
+.ppl-h .ppl-t{flex:1;min-width:0}.ppl-h .ppl-t b{font-size:15px;color:var(--tx1);font-weight:600}.ppl-h .ppl-t b span{color:var(--tx2);font-weight:500}
+.ppl-ch{color:var(--tx2);font-size:18px;transition:transform .2s}.ppl.open .ppl-ch{transform:rotate(90deg)}
+.ppl-sg{display:flex;gap:2px;margin-top:7px}.ppl-sg i{flex:1;height:5px;border-radius:2px;background:color-mix(in srgb,var(--tx2) 18%,transparent)}.ppl-sg i.on{background:var(--pos)}
+.ppl-b{display:none;padding:0 14px 12px;border-top:.5px solid var(--bd1)}.ppl.open .ppl-b{display:block}
+.ppl-nx{background:var(--bg2);border-radius:12px;padding:11px 12px;margin:12px 0 4px}
+.ppl-nx .l{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--tx2);font-weight:600}
+.ppl-nx .r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:3px}
+.ppl-nx .r b{font-size:16px;color:var(--tx1)}.ppl-nx .r span{font-size:13px;color:var(--tx2);white-space:nowrap}
+.ppl-bar{height:7px;background:var(--bg1);border-radius:4px;margin:9px 0 6px;overflow:hidden}.ppl-bar div{height:100%;border-radius:4px}
+.ppl-nx small{font-size:12px;color:var(--tx2);display:block;line-height:1.45}
+.ppl-cr{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12.5px;color:var(--tx2)}
+.ppl-cr input{width:92px;padding:6px 8px;border-radius:8px;border:.5px solid var(--bd1);background:var(--bg1);color:var(--tx1);font:inherit;font-size:13.5px;text-align:right}
+.ppl-ph{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px}
+.ppl-ph b{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--tx2);font-weight:600}
+.ppl-ph span{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:9px;background:var(--bg2);color:var(--tx2)}
+.ppl-ph span.ok{background:color-mix(in srgb,var(--pos) 15%,transparent);color:var(--pos)}
+.ppl-ck{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:.5px solid var(--bd1)}
+.ppl-ck:first-child{border-top:0}
+.ppl-bx{width:20px;height:20px;border-radius:6px;border:1.5px solid color-mix(in srgb,var(--tx2) 65%,transparent);display:grid;place-items:center;flex-shrink:0;font-size:11px;font-weight:700;color:color-mix(in srgb,var(--tx2) 65%,transparent)}
+.ppl-ck.on .ppl-bx{background:var(--pos);border-color:var(--pos);color:#fff;font-size:13px}
+.ppl-ck.nx .ppl-bx{border-color:var(--acc);color:var(--acc)}
+.ppl-n{flex:1;min-width:0;font-size:14.5px;color:var(--tx1)}.ppl-ck.off .ppl-n{color:var(--tx2)}.ppl-ck.nx .ppl-n{font-weight:600}
+.ppl-n small{display:block;font-size:11.5px;color:color-mix(in srgb,var(--tx2) 65%,transparent);margin-top:1px;font-weight:400}
+.ppl-w{text-align:right;font-size:12.5px;color:var(--tx2);white-space:nowrap}.ppl-w b{font-weight:600;color:var(--tx1)}.ppl-w i{font-style:normal;color:color-mix(in srgb,var(--tx2) 65%,transparent);margin:0 3px}
+.ppl-tg{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:7px;margin-left:5px;vertical-align:1px}
+.ppl-tg.su{background:color-mix(in srgb,var(--neg) 15%,transparent);color:var(--neg)}
+.ppl-tg.co{background:color-mix(in srgb,var(--altx) 16%,transparent);color:var(--altx)}
+.ppl-tg.nx{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.ppl-tg.hp{background:var(--bg2);color:var(--tx2)}
+.ppl-ru{margin-top:12px;padding-top:10px;border-top:.5px dashed var(--bd1);display:grid;gap:5px;font-size:12.5px;color:var(--tx2);line-height:1.4}
+.ppl-ru div{display:flex;gap:8px}.ppl-ru i{font-style:normal;color:var(--acc);font-weight:700;width:12px;flex-shrink:0}
 .pseg{display:flex;background:var(--bg2);border-radius:10px;padding:3px;margin:0 0 12px}
 .pseg button{flex:1;border:0;background:none;color:var(--tx2);font:inherit;font-size:13px;padding:6px 4px;border-radius:8px;cursor:pointer}
 .pseg button.on{background:var(--bg1);color:var(--tx1);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.18)}
@@ -966,6 +1000,7 @@ html[data-theme="dark"] .pjc .ph.amb{color:#E0A32E}
     <div class="chart-info" id="peaInfo"></div>
     <div id="peaLeg"></div>
   </div>
+  <div class="ppl" id="peaPlanCard"></div>
   <div class="stl" style="display:flex;justify-content:space-between;align-items:center">
     <span>Positions</span><span class="mut" id="peaCount" style="text-transform:none;letter-spacing:0"></span>
   </div>
@@ -1225,6 +1260,7 @@ function sv(){
   let ok=true;
   _svN++;
   try{peaSync();}catch(e){}
+  try{peaLiqSync();}catch(e){}
   try{localStorage.setItem('bb3',JSON.stringify(D));}catch(e){ok=false;}
   svAlerte(!ok);
 }
@@ -4968,6 +5004,7 @@ function openPea(){
   document.getElementById('scr-pea').classList.add('on');
   setTimeout(majFab,0);
   try{window.scrollTo(0,0);}catch(e){}
+  _planOuv=false;
   renderPea();
 }
 function closePea(){
@@ -5010,11 +5047,65 @@ function renderPea(){
   const rep=document.getElementById('peaRepCard');
   if(tot>0){rep.style.display='';renderPeaRep(pea);}
   else rep.style.display='none';
+  renderPeaPlan(pea);
 
   renderPeaList(pea);
   renderPeaDiv(pea);
 }
 
+// ============ PLAN PEA (Analyse PEA v10 · 15/12/2026) ============
+// 18 lignes à poids égal (1/18). Ordre d'ouverture fixe ; ticket = plus petit nombre d'actions entières ≥ 100 €.
+const PEA_PLAN={version:'v10',date:'2026-12-15',poids:100/18,ordreMin:100,
+  detenues:[['Orange','orange','Télécom'],['TotalEnergies','totalenergies|total energies','Énergie'],['BNP Paribas','bnp','Banque'],['AXA','axa','Assurance'],['Carrefour','carrefour','Distribution'],['FDJ United','fdj|francaise des jeux','Jeux','su']],
+  ouvrir:[['Sanofi','sanofi','Santé',98.5],['Vinci','vinci','Infrastructures',118],['Engie','engie','Réseaux, renouvelables',26.5],['Michelin','michelin','Pneumatiques',32.25],['Publicis','publicis','Publicité',104],['Ipsos','ipsos','Études',33.4],
+    ['Pernod Ricard','pernod','Spiritueux',70.5,'co'],['Amundi','amundi','Gestion d\'actifs',95],['Euronext','euronext','Bourse',176],['Air Liquide','air liquide','Gaz industriels',185],['Thales','thales','Défense',271],['LVMH','lvmh','Luxe',370]]};
+let _planOuv=false;
+function planTog(){_planOuv=!_planOuv;const c=document.getElementById('peaPlanCard');if(c)c.classList.toggle('open',_planOuv);}
+function planPos(pos,cle){return pos.find(p=>cle.split('|').some(k=>sansAccent(p.nom).includes(k)));}
+function planCours(cle,def){const c=(D.peaPlanCours||{})[cle];return c>0?c:def;}
+function planTicket(cours){const n=Math.max(1,Math.ceil(PEA_PLAN.ordreMin/cours-1e-9));return{n,t:Math.round(n*cours*100)/100};}
+function planSetCours(cle,v){const x=parseFloat(String(v).replace(',','.').replace(/\s/g,''));
+  D.peaPlanCours=D.peaPlanCours||{};if(x>0)D.peaPlanCours[cle]=Math.round(x*100)/100;else delete D.peaPlanCours[cle];sv();renderPeaPlan(peaData().d);}
+function renderPeaPlan(pea){
+  const el=document.getElementById('peaPlanCard');if(!el)return;
+  const pos=(pea.positions||[]).filter(p=>peaVal(p)>0),liq=Math.max(0,pea.liquidites||0);
+  const titres=pos.reduce((a,p)=>a+peaVal(p),0)||1;
+  const tg=g=>g==='su'?'<span class="ppl-tg su">suspendue</span>':g==='co'?'<span class="ppl-tg co">sous condition</span>':'';
+  const planCles=[...PEA_PLAN.detenues,...PEA_PLAN.ouvrir];
+  const garde={};planCles.forEach(x=>{const p=planPos(pos,x[1]);if(p)garde[p.nom]=x[3]==='su'?'su':x[4]==='co'?'co':'';});
+  const dansPlan=p=>planCles.some(x=>x[1].split('|').some(k=>sansAccent(p.nom).includes(k)));
+  const aOuvrir=PEA_PLAN.ouvrir.filter(x=>!planPos(pos,x[1]));
+  const nbPlan=planCles.filter(x=>planPos(pos,x[1])).length;
+  // Prochain ordre : 1re ligne à ouvrir, sinon la ligne détenue la plus faible en euros (hors suspendue)
+  let nx=null;
+  if(aOuvrir.length){const x=aOuvrir[0];nx={nom:x[0],cle:x[1],cours:planCours(x[1],x[3]),ouv:true};}
+  else{const c=pos.filter(p=>garde[p.nom]!=='su').sort((a,b)=>peaVal(a)-peaVal(b))[0];if(c)nx={nom:c.nom,cle:'pos:'+sansAccent(c.nom),cours:planCours('pos:'+sansAccent(c.nom),c.cours),ouv:false};}
+  let nxH='';
+  if(nx){const{n,t}=planTicket(nx.cours),ok=liq>=t,pc=Math.min(100,liq/t*100);
+    nxH=`<div class="ppl-nx"><div class="l">${nx.ouv?'Prochain ordre · ouverture':'Prochain ordre · renforcement'}</div>
+      <div class="r"><b>${nx.nom} · ${n} action${n>1?'s':''}</b><span>ticket ≈ ${fmt(t)}</span></div>
+      <div class="ppl-bar"><div style="width:${pc}%;background:${ok?'var(--pos)':'var(--acc)'}"></div></div>
+      <small>${fmt(liq)} de liquidités · ${ok?`<b style="color:var(--pos)">tu peux passer l'ordre</b>.`:`il manque <b style="color:var(--tx1)">${fmt(t-liq)}</b>. On attend : pas d'ordre sous ${PEA_PLAN.ordreMin} €.`}</small>
+      <div class="ppl-cr" onclick="event.stopPropagation()"><span>Cours du jour</span><input type="text" inputmode="decimal" value="${String(nx.cours).replace('.',',')}" onchange="planSetCours('${nx.cle}',this.value)"><span>€</span></div></div>`;}
+  const ck='<i class="ti ti-check"></i>';
+  const det=pos.slice().sort((a,b)=>peaVal(b)-peaVal(a));
+  const detH=det.map(p=>`<div class="ppl-ck on"><div class="ppl-bx">${ck}</div><div class="ppl-n">${p.nom}${tg(garde[p.nom])}${dansPlan(p)?'':'<span class="ppl-tg hp">hors plan</span>'}<small>${secteurDe(p)}</small></div><div class="ppl-w"><b>${(peaVal(p)/titres*100).toFixed(1).replace('.',',')} %</b><i>→</i>${PEA_PLAN.poids.toFixed(1).replace('.',',')} %</div></div>`).join('');
+  const ouvH=aOuvrir.map((x,i)=>{const{n,t}=planTicket(planCours(x[1],x[3]));
+    return`<div class="ppl-ck ${i===0?'nx':'off'}"><div class="ppl-bx">${PEA_PLAN.ouvrir.indexOf(x)+1}</div><div class="ppl-n">${x[0]}${i===0?'<span class="ppl-tg nx">prochain</span>':''}${tg(x[4])}<small>${x[2]}</small></div><div class="ppl-w">${n} × ≈ ${Math.round(t)} €</div></div>`;}).join('');
+  el.classList.toggle('open',_planOuv);
+  el.innerHTML=`<div class="ppl-h" onclick="planTog()"><div class="ppl-ic"><i class="ti ti-target"></i></div>
+    <div class="ppl-t"><b>Plan PEA <span>· ${nbPlan} / 18 lignes</span></b><div class="ppl-sg">${Array.from({length:18},(_,i)=>`<i class="${i<nbPlan?'on':''}"></i>`).join('')}</div></div>
+    <i class="ti ti-chevron-right ppl-ch"></i></div>
+    <div class="ppl-b">${nxH}
+      <div class="ppl-ph"><b>Détenues · poids actuel → ${PEA_PLAN.poids.toFixed(1).replace('.',',')} %</b><span class="${nbPlan>=18?'ok':''}">${det.length}</span></div><div>${detH||'<div class="ppl-ck"><div class="ppl-n" style="color:var(--tx2)">Aucune position</div></div>'}</div>
+      ${aOuvrir.length?`<div class="ppl-ph"><b>À ouvrir · dans l'ordre</b><span>${PEA_PLAN.ouvrir.length-aOuvrir.length}/${PEA_PLAN.ouvrir.length}</span></div><div>${ouvH}</div>`:''}
+      <div class="ppl-ru"><div><i>1</i><span>On achète toujours la ligne qui pèse le moins en euros (une ligne pas encore ouverte = 0 €).</span></div>
+        <div><i>2</i><span>Pas d'ordre sous ${PEA_PLAN.ordreMin} € : on attend d'avoir le ticket.</span></div>
+        <div><i>3</i><span>On ne vend jamais pour rééquilibrer : les grosses lignes se diluent.</span></div>
+        <div><i>!</i><span>FDJ United suspendue jusqu'aux résultats de février 2027 · Pernod Ricard seulement si moins de 90 % du bénéfice est distribué.</span></div>
+        <div style="color:var(--tx3);font-size:11.5px;margin-top:2px">Plan ${PEA_PLAN.version} du ${dLong(PEA_PLAN.date)} · tickets au cours de ce jour, sauf cours du jour saisi.</div></div>
+    </div>`;
+}
 let _peaRepV='t';
 function peaRepVue(v){_peaRepV=v;const P=peaData();renderPeaRep(P.d);}
 function renderPeaRep(pea){
@@ -5137,7 +5228,9 @@ function openPosForm(id){
       <div class="fg"><label class="fl">Quantité</label><input class="fi" id="pfQte" type="number" step="0.0001" inputmode="decimal" value="${ex?ex.qte:''}" placeholder="0" oninput="posRefresh()"></div>
       <div class="fg"><label class="fl">Cours actuel (€)</label><input class="fi" id="pfCours" type="number" step="0.01" inputmode="decimal" value="${ex?ex.cours:''}" placeholder="0.00" oninput="posRefresh()"></div>
     </div>
-    <div class="fg"><label class="fl">Prix de revient unitaire (€)</label><input class="fi" id="pfPru" type="number" step="0.01" inputmode="decimal" value="${ex&&ex.pru?ex.pru:''}" placeholder="0.00" oninput="posRefresh()"></div>
+    <div class="fg"><label class="fl">${ex?'Prix de revient unitaire (€)':'Prix d\'achat unitaire (€)'}</label><input class="fi" id="pfPru" type="number" step="0.01" inputmode="decimal" value="${ex&&ex.pru?ex.pru:''}" placeholder="0.00" oninput="posRefresh()"></div>
+    ${ex?'':`<div class="fg"><label class="fl">Frais de courtage (€)</label><input class="fi" id="pfFrais" type="number" step="0.01" inputmode="decimal" placeholder="≈ 0,50 € pour 100 €"></div>
+    <label class="chk" style="margin-bottom:12px"><input type="checkbox" id="pfLiq" checked> Payé avec les liquidités du PEA</label>`}
     <div class="fg"><label class="fl">Secteur</label><select class="fs" id="pfSect">
       <option value="" ${ex&&ex.sect?'':'selected'} id="pfSectAuto">Automatique</option>
       ${SECTEURS.map(([n])=>`<option value="${n}" ${ex&&ex.sect===n?'selected':''}>${n}</option>`).join('')}
@@ -5196,7 +5289,14 @@ function savePos(id){
   if(sct)o.sect=sct;else o.sect=undefined;
   o.coursMaj=moisReel();
   if(id!=null){const p=D.pea.positions.find(x=>x.id===id);if(p)Object.assign(p,o);}
-  else D.pea.positions.push(Object.assign({id:nid()},o));
+  else{
+    // Nouvel achat : PRU frais inclus, et débit des liquidités si coché
+    const fr=parseFloat((document.getElementById('pfFrais')||{}).value)||0,brut=o.qte*o.pru;
+    if(o.qte>0&&fr>0)o.pru=+((brut+fr)/o.qte).toFixed(4);
+    const liq=document.getElementById('pfLiq');
+    if(liq&&liq.checked&&brut>0)D.pea.liquidites=Math.round(((D.pea.liquidites||0)-brut-fr)*100)/100;
+    D.pea.positions.push(Object.assign({id:nid()},o));
+  }
   peaCoursCheck();
   sv();closeOv();renderPea();
 }
@@ -5238,6 +5338,8 @@ function openRenfort(id){
       <div class="fg"><label class="fl">Quantité achetée</label><input class="fi" id="rfQ" type="number" step="0.0001" inputmode="decimal" placeholder="0" oninput="rfCalc(${id})"></div>
       <div class="fg"><label class="fl">Prix d'achat (€)</label><input class="fi" id="rfP" type="number" step="0.01" inputmode="decimal" value="${p.cours||''}" oninput="rfCalc(${id})"></div>
     </div>
+    <div class="fg"><label class="fl">Frais de courtage (€)</label><input class="fi" id="rfF" type="number" step="0.01" inputmode="decimal" placeholder="≈ 0,50 € pour 100 €" oninput="rfCalc(${id})"></div>
+    <label class="chk" style="margin-bottom:12px"><input type="checkbox" id="rfLiq" checked> Payé avec les liquidités du PEA</label>
     <div id="rfBox"></div>
     <button type="button" class="sbtn" onclick="doRenfort(${id})">Confirmer l'achat</button>`,null);
   setTimeout(()=>rfCalc(id),60);
@@ -5246,25 +5348,29 @@ function rfCalc(id){
   const p=D.pea.positions.find(x=>x.id===id);if(!p)return;
   const q=parseFloat((document.getElementById('rfQ')||{}).value)||0;
   const pr=parseFloat((document.getElementById('rfP')||{}).value)||0;
+  const fr=parseFloat((document.getElementById('rfF')||{}).value)||0;
   const box=document.getElementById('rfBox');if(!box)return;
   if(!q||!pr){box.innerHTML='';return;}
-  const nq=p.qte+q, npru=((p.qte*p.pru)+(q*pr))/nq;
+  const nq=p.qte+q, npru=((p.qte*p.pru)+(q*pr)+fr)/nq;
   box.innerHTML=`<div style="background:var(--bg2);color:var(--tx1);border-radius:10px;padding:11px;font-size:12px;line-height:1.9;margin-bottom:8px">
-    <span class="mut">Montant investi</span><b style="float:right">${fmt(q*pr)}</b><br>
+    <span class="mut">Montant investi${fr?' + frais':''}</span><b style="float:right">${fmt(q*pr+fr)}</b><br>
     <span class="mut">Quantité</span><b style="float:right">${p.qte} → <span class="g">${+nq.toFixed(4)}</span></b><br>
     <span class="mut">PRU moyen</span><b style="float:right">${fmt(p.pru)} → <span class="g">${fmt(npru)}</span></b><br>
     <span class="mut">Nouvelle valeur</span><b style="float:right">${fmt(nq*p.cours)}</b>
   </div>
-  <div style="font-size:11px;color:var(--tx2);line-height:1.5;margin-bottom:11px">PRU = (${+p.qte.toFixed(4)} × ${fmt(p.pru)} + ${q} × ${fmt(pr)}) ÷ ${+nq.toFixed(4)}</div>`;
+  <div style="font-size:11px;color:var(--tx2);line-height:1.5;margin-bottom:11px">PRU frais inclus = (${+p.qte.toFixed(4)} × ${fmt(p.pru)} + ${q} × ${fmt(pr)}${fr?' + '+fmt(fr):''}) ÷ ${+nq.toFixed(4)}</div>`;
 }
 function doRenfort(id){
   const p=D.pea.positions.find(x=>x.id===id);if(!p)return;
   const q=parseFloat(document.getElementById('rfQ').value)||0;
   const pr=parseFloat(document.getElementById('rfP').value)||0;
   if(!q||!pr)return;
+  const fr=parseFloat((document.getElementById('rfF')||{}).value)||0;
   const nq=p.qte+q;
-  p.pru=+(((p.qte*p.pru)+(q*pr))/nq).toFixed(4);
+  p.pru=+(((p.qte*p.pru)+(q*pr)+fr)/nq).toFixed(4);
   p.qte=+nq.toFixed(4);
+  const liq=document.getElementById('rfLiq');
+  if(liq&&liq.checked)D.pea.liquidites=Math.round(((D.pea.liquidites||0)-q*pr-fr)*100)/100;
   sv();closeOv();renderPea();
 }
 
@@ -5380,6 +5486,22 @@ function peaVirements(){
   Object.entries(D.budgets||{}).forEach(([k,b])=>{if(k<m0||!b)return;
     (b.epargne||[]).forEach(x=>{if(apresSaisie(x,k,m0,d0)&&/\bPEA\b/i.test(x.nom||'')&&(x.statut==='Débité'||x.statut==='Fait')&&(x.montant||0)>0)s+=x.montant;});});
   return Math.round(s*100)/100;
+}
+// Virements « PEA » débités → liquidités du PEA. Chaque virement n'est compté qu'une fois (D.pea.liqVirs).
+// Repasse en Prévu, montant modifié ou supprimé → on retire / ajuste. Au 1er passage, les virements déjà débités sont considérés comme déjà dans le solde.
+function peaLiqSync(){
+  if(!D.pea)return;
+  const vus={};
+  Object.entries(D.budgets||{}).forEach(([k,b])=>{(b&&b.epargne||[]).forEach(x=>{
+    if(!/\bPEA\b/i.test(x.nom||''))return;
+    if(!((x.statut==='Débité'||x.statut==='Fait')&&(x.montant||0)>0))return;
+    vus[k+':'+(x.id!=null?x.id:(x.nom+'|'+(x.date||'')))]=Math.round(x.montant*100)/100;});});
+  if(!D.pea.liqVirs){D.pea.liqVirs=vus;return;}
+  const L=D.pea.liqVirs;let d=0;
+  Object.keys(vus).forEach(c=>{d+=vus[c]-(L[c]||0);});
+  Object.keys(L).forEach(c=>{if(!(c in vus))d-=L[c];});
+  D.pea.liqVirs=vus;
+  if(Math.abs(d)>=0.005)D.pea.liquidites=Math.round(((D.pea.liquidites||0)+d)*100)/100;
 }
 // Une ligne de budget compte-t-elle après la dernière saisie du total versé ?
 function apresSaisie(x,k,m0,d0){if(d0&&x.date&&isISO(x.date))return x.date>d0;return k>m0;}
