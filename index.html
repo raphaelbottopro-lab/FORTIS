@@ -3388,8 +3388,8 @@ function biPatHTML(Y){
 
 // ---- Export PDF (impression iOS) ----
 function biPDF(){
-  openOv('Bilan '+biAn+' en PDF',`
-    <div style="font-size:14px;color:var(--tx2);line-height:1.6;margin-bottom:14px">Fortis crée un fichier PDF de 2 pages A4 (budget puis patrimoine), puis ouvre le menu Partager :
+  openOv('Rapport annuel '+biAn+' en PDF',`
+    <div style="font-size:14px;color:var(--tx2);line-height:1.6;margin-bottom:14px">Fortis crée ton rapport annuel en PDF (synthèse, budget, plaisirs, moments de vie, épargne, patrimoine et annexe), puis ouvre le menu Partager :
       <b style="color:var(--tx1)">Enregistrer dans Fichiers</b>, Mail, AirDrop…</div>
     <button type="button" class="sbtn" onclick="biPdfPartager()"><i class="ti ti-file-type-pdf"></i> Créer le PDF</button>`,null);
 }
@@ -3431,7 +3431,7 @@ const PDF_W=595.28,PDF_H=841.89;
 let _pdfCtx;
 function pdfEsc(t){
   const M={'€':'\x80','’':'\x92','‘':'\x91','“':'\x93','”':'\x94','…':'\x85','–':'\x96','—':'\x97',
-    '−':'-',' ':' ',' ':' ',' ':' ','œ':'\x9c','Œ':'\x8c','→':'>'};
+    '−':'-','≈':'~','▲':'+','▼':'-',' ':' ',' ':' ',' ':' ','œ':'\x9c','Œ':'\x8c','→':'>'};
   let o='';
   for(const ch of String(t)){const m=M[ch];if(m!==undefined)o+=m;else{const c=ch.charCodeAt(0);o+=c<256?ch:'?';}}
   return o.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
@@ -3458,7 +3458,7 @@ PdfDoc.prototype.chemin=function(pts,col,lw,fill){
   this.ops.push(fill?`${pdfRGB(fill)} rg ${p} h f`:`${pdfRGB(col)} RG ${lw||1} w 1 j 1 J ${p} S`);
 };
 PdfDoc.prototype.texte=function(x,y,t,o){
-  o=o||{};const sz=o.size||9,f=o.font==='serif'?'F3':o.bold?'F2':'F1',cs=o.cs||0;
+  o=o||{};const sz=o.size||9,f=o.font==='serif'?'F3':o.italic?(o.bold?'F2':'F4'):o.bold?'F2':'F1',cs=o.cs||0;
   let w=pdfLarg(t,sz,o.bold)+cs*String(t).length;
   if(o.font==='serif')w=String(t).length*sz*.62+cs*String(t).length;
   const xx=o.align==='r'?x-w:o.align==='c'?x-w/2:x;
@@ -3472,12 +3472,13 @@ PdfDoc.prototype.octets=function(){
   objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
   objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
   objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>');
+  objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>');
   const kids=[];
   this.pages.forEach(ops=>{
     const flux=ops.join('\n');
     objs.push(`<< /Length ${flux.length} >>\nstream\n${flux}\nendstream`);
     const cid=objs.length;
-    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PDF_W} ${PDF_H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${cid} 0 R >>`);
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PDF_W} ${PDF_H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents ${cid} 0 R >>`);
     kids.push(objs.length+' 0 R');
   });
   objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
@@ -3490,131 +3491,602 @@ PdfDoc.prototype.octets=function(){
   return b;
 };
 
-// ---- Mise en page du bilan ----
-function biPdfConstruire(Y){
-  const doc=new PdfDoc(),X0=40,X1=PDF_W-40,LW=X1-X0,BAS=PDF_H-50;
-  const GR='#6f7480',VI='#5B4BD6',NU='#1f2a44',VE='#12805E',RO='#B33A2B',FI='#e6e8ee',FI2='#eef0f4';
-  const d=new Date(),edite=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
-  let y=0;const sgnC=v=>v>=0?VE:RO;
-  const entete=()=>{
-    doc.texte(X0,58,'FORTIS',{font:'serif',size:26,cs:6,col:NU});
-    doc.texte(X0,72,'FORTIS FORTUNA ADIUVAT',{font:'serif',size:7.5,cs:1.4,col:VI});
-    doc.texte(X1,50,'Raphaël BOTTO',{size:9.5,bold:true,align:'r'});
-    doc.texte(X1,62,'Bilan annuel '+Y,{size:8,col:GR,align:'r'});
-    doc.texte(X1,73,'Édité le '+edite,{size:8,col:GR,align:'r'});
-    doc.ligne(X0,82,X1,82,NU,1.1);y=104;
-  };
-  const nouvellePage=()=>{doc.ajouterPage();entete();};
-  const place=h=>{if(y+h>BAS)nouvellePage();};
-  const titre=(t,s)=>{doc.texte(X0,y,t,{size:15,bold:true,col:NU});y+=14;doc.texte(X0,y,s,{size:8.5,col:GR});y+=16;};
-  const section=t=>{place(40);y+=12;doc.texte(X0,y,t.toUpperCase(),{size:7,bold:true,col:VI,cs:1});y+=5;doc.ligne(X0,y,X1,y,FI,.6);y+=12;};
-  const kpis=L=>{
-    const g=7,w=(LW-g*3)/4;
-    L.forEach((k,i)=>{const x=X0+i*(w+g);doc.rect(x,y,w,38,null,'#e2e4ea',.7);
-      doc.texte(x+8,y+13,k[0].toUpperCase(),{size:6,col:GR,cs:.5});doc.texte(x+8,y+29,k[1],{size:12,bold:true,col:k[2]||'#16161a'});});
-    y+=46;
-  };
-  // cols : [{w, a}] ; cellule : texte | {t,col,bold} | {bar,c}
-  const tableau=(cols,tete,lignes)=>{
-    const xs=[];let x=X0;cols.forEach(c=>{xs.push(x);x+=c.w;});
-    const ecrire=(cells,yy,o)=>cells.forEach((c,i)=>{
-      if(c===null||c===undefined||c==='')return;
-      const col=cols[i],cx=col.a==='r'?xs[i]+col.w:xs[i];
-      if(typeof c==='object'&&c.bar!==undefined){
-        const bx=xs[i]+8,bw=col.w-16;doc.rect(bx,yy-5.5,bw,5,FI2);if(c.bar>0)doc.rect(bx,yy-5.5,Math.max(1.5,bw*Math.min(1,c.bar)),5,c.c);return;}
-      const t=typeof c==='object'?c.t:c;
-      doc.texte(cx,yy,t,Object.assign({size:8.5,align:col.a==='r'?'r':'l'},o||{},typeof c==='object'?{col:c.col||(o&&o.col),bold:c.bold}:{}));
-    });
-    if(tete){place(30);ecrire(tete,y,{size:6,col:GR});y+=4;doc.ligne(X0,y,X1,y,'#e2e4ea',.6);y+=11;}
-    lignes.forEach(l=>{place(14);ecrire(l,y);y+=4;doc.ligne(X0,y,X1,y,FI2,.5);y+=10.5;});
-  };
-  const note=t=>{place(14);doc.texte(X0,y,t,{size:7.5,col:GR});y+=12;};
+// ============ RAPPORT ANNUEL PDF (charte « Préconisations ») ============
+// Couleurs de la charte
+const RP={nv:'#3F3B57',gd:'#E4B755',co:'#F28B82',rd:'#EC5D57',gy:'#F6F4F2',cr:'#FBF1DA',yl:'#FEE76B',bd:'#C9C2B6',bdh:'#BDB5A6',sep:'#9E9585',tx:'#1F1F1F',tx2:'#444444',gr:'#7A7A7A',ve:'#1E9E5A',bg:'#ECE8E2',or2:'#B58A2E'};
+// --- Primitives ajoutées au moteur PDF ---
+PdfDoc.prototype.rrect=function(x,y,w,h,r,fill,stroke,lw){
+  r=Math.max(0,Math.min(r,w/2,h/2));const k=.5523*r,Y=v=>(PDF_H-v).toFixed(2),X=v=>v.toFixed(2);
+  const p=`${X(x+r)} ${Y(y)} m ${X(x+w-r)} ${Y(y)} l ${X(x+w-r+k)} ${Y(y)} ${X(x+w)} ${Y(y+r-k)} ${X(x+w)} ${Y(y+r)} c ${X(x+w)} ${Y(y+h-r)} l ${X(x+w)} ${Y(y+h-r+k)} ${X(x+w-r+k)} ${Y(y+h)} ${X(x+w-r)} ${Y(y+h)} c ${X(x+r)} ${Y(y+h)} l ${X(x+r-k)} ${Y(y+h)} ${X(x)} ${Y(y+h-r+k)} ${X(x)} ${Y(y+h-r)} c ${X(x)} ${Y(y+r)} l ${X(x)} ${Y(y+r-k)} ${X(x+r-k)} ${Y(y)} ${X(x+r)} ${Y(y)} c h`;
+  this.ops.push(`${fill?pdfRGB(fill)+' rg ':''}${stroke?pdfRGB(stroke)+' RG '+(lw||.6)+' w ':''}${p} ${fill&&stroke?'B':fill?'f':'S'}`);
+};
+PdfDoc.prototype.cercle=function(cx,cy,r,fill){this.rrect(cx-r,cy-r,2*r,2*r,r,fill);};
+PdfDoc.prototype.tirets=function(x1,y1,x2,y2,col,lw,dash){
+  this.ops.push(`q [${dash||'3 3'}] 0 d ${pdfRGB(col)} RG ${lw||.6} w ${x1.toFixed(2)} ${(PDF_H-y1).toFixed(2)} m ${x2.toFixed(2)} ${(PDF_H-y2).toFixed(2)} l S Q`);
+};
+// Logo de l'app (F + flèche), coordonnées d'origine 30..150 × 25..153
+function rpMarque(doc,x,y,sz,c1,c2){
+  const s=sz/128,P=pts=>pts.map(([a,b])=>[x+(a-30)*s,y+(b-25)*s]);
+  doc.chemin(P([[37,32],[38,49],[103,49],[103,32]]),null,0,c1);
+  doc.chemin(P([[37,103],[61,79],[86,79],[102,62],[54,62],[37,79]]),null,0,c1);
+  doc.chemin(P([[142,54],[113,61],[117,66],[84,100],[76,92],[66,93],[37,122],[37,146],[71,112],[78,119],[89,119],[129,78],[134,83]]),null,0,c2);
+}
+// Ampoule et triangle des encadrés
+function rpAmpoule(doc,x,y){doc.cercle(x+6,y+6,6,RP.gd);doc.rect(x+3,y+9,6,4,RP.gd);doc.rrect(x+3,y+14,6,1.8,.9,RP.gd);doc.rrect(x+3.8,y+16.6,4.4,1.8,.9,RP.gd);}
+function rpTriangle(doc,x,y){doc.chemin([[x+7,y],[x+14,y+13],[x,y+13]],null,0,RP.rd);doc.rect(x+6.3,y+4,1.4,5,'#ffffff');doc.rect(x+6.3,y+10,1.4,1.4,'#ffffff');}
 
-  // ===== Page 1 : budget =====
-  entete();
-  const B=calcBilan(Y),s=B.rev-B.dep;
-  if(!B.mois.length)titre(`Bilan annuel ${Y} · Budget`,`Aucun mois clos pour ${Y}.`);
-  else{
-    titre(`Bilan annuel ${Y} · Budget`,`${B.mois.length} mois clos · ${nomK(B.mois[0])} à ${nomK(B.mois[B.mois.length-1])}`);
-    kpis([["Taux d'épargne",B.tx===null?'—':fmtTx(B.tx),VI],['Entrées',fmk(B.rev),VE],['Sorties',fmk(B.dep),RO],['Dépense moyenne / mois (hors épargne)',fmk(B.depHE/Math.max(1,B.mois.length))]]);
-    section('Solde mois par mois');
-    tableau([{w:115},{w:85,a:'r'},{w:85,a:'r'},{w:85,a:'r'},{w:60,a:'r'},{w:85,a:'r'}],['MOIS','ENTRÉES','SORTIES','DONT ÉPARGNE','TAUX','SOLDE'],
-      B.lignes.map(x=>[nomK(x.k),fmt(x.r),fmt(x.d),fmt(x.ep),{t:x.tx===null?'—':fmtTx(x.tx),col:VI},{t:sgn(x.s),col:sgnC(x.s)}]));
-    note("Taux d'épargne = épargne versée ÷ revenus"+(B.retr>0||B.remb>0?` hors ${[B.retr>0?`retraits d'épargne (${fmt(B.retr)})`:'',B.remb>0?`remboursements (${fmt(B.remb)})`:''].filter(Boolean).join(' et ')}.`:'.'));
-    const CL={charges:['Charges fixes','#d95926'],courses:['Courses','#c98500'],plaisirs:['Plaisirs & Autres','#d55181'],abonnements:['Abonnements','#199e70'],epargne:['Épargne','#3987e5']};
-    const ct2=Object.entries(B.cats).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),mx=ct2.length?ct2[0][1]:1;
-    section("Où est parti l'argent");
-    tableau([{w:140},{w:240},{w:90,a:'r'},{w:45,a:'r'}],null,
-      ct2.map(([k,v])=>[CL[k][0],{bar:v/mx,c:CL[k][1]},fmt(v),{t:Math.round(v/B.dep*100)+' %',col:GR}]).concat([[{t:'Total des sorties',bold:true},'',{t:fmt(B.dep),bold:true},'']]));
-    const E=biEtqCalc(Y),ids=Object.keys(E.T).sort((a,z)=>E.T[z].tot-E.T[a].tot);
-    if(ids.length){
-      const m2=E.T[ids[0]].tot,nm=Math.max(1,E.ks.length);
-      section('Plaisirs & Autres par étiquette');
-      tableau([{w:130},{w:190},{w:70,a:'r'},{w:70,a:'r'},{w:55,a:'r'}],['ÉTIQUETTE','','TOTAL','MOY. / MOIS','LIGNES'],
-        ids.map(id=>{const e=etq(id),o=E.T[id];return[e.nom,{bar:o.tot/m2,c:e.col},fmt(o.tot),fmk(o.tot/nm),String(o.n)];})
-          .concat(E.sansN?[[{t:'Sans étiquette',col:'#9a9ca5'},'',{t:fmt(E.sans),col:'#9a9ca5'},'',{t:String(E.sansN),col:'#9a9ca5'}]]:[]));
-      note(`Total Plaisirs ${fmt(E.totP)}. Une dépense à plusieurs étiquettes compte dans chacune.`);
-    }
+// --- Données du rapport ---
+function rapDonnees(Y){
+  const B=calcBilan(Y),n=B.mois.length;
+  const s=a=>(a||[]).reduce((t,x)=>t+(x.montant||0),0);
+  const mois=B.mois.map(k=>{const b=D.budgets[k];return{k,m:MS[parseInt(k.slice(5))-1],rev:s(b.revenus),ch:s(b.charges),ab:s(b.abonnements),ep:s(b.epargne),pl:s(b.plaisirs),co:b._hideCourses?0:ct(b),P:plDecoupe(b),epL:(b.epargne||[]).map(x=>({n:x.nom||'',m:x.montant||0})),
+    coSem:(b._hideCourses||!b.courses)?null:(b.courses.semaines||[]).map(w=>w.reel),coVir:b.courses&&b.courses.virementSem};});
+  const lignes=cat=>{const L={};B.mois.forEach(k=>(D.budgets[k][cat]||[]).forEach(x=>{const c=(x.nom||'').trim()||'Sans nom';const q=L[c]=L[c]||{n:c,tot:0,nb:0};q.tot+=x.montant||0;q.nb++;}));return Object.values(L).filter(x=>x.tot>0).sort((a,b)=>b.tot-a.tot);};
+  const pl=[];B.mois.forEach(k=>(D.budgets[k].plaisirs||[]).forEach(x=>{const tg=(x.tags||[]).map(etq).filter(Boolean);
+    pl.push({k,n:x.nom||'',m:x.montant||0,d:x.date||'',tags:tg.map(e=>e.nom),col:(tg[0]||{}).col,sej:(sejourDe(x)||{}).nom||null,exc:!!x.exc,gros:grosDe(x),max:MAX_RE.test(x.nom||'')});}));
+  const remb=[],retr=[];B.mois.forEach(k=>(D.budgets[k].revenus||[]).forEach(x=>{if(rembDe(x))remb.push({k,n:x.nom||'',m:x.montant||0,pour:rembPour(x)});if(x.retrait)retr.push({k,n:x.nom||'',m:x.montant||0});}));
+  const etqCol={};(D.etiquettes||[]).forEach(e=>etqCol[e.nom]=e.col);
+  return{Y,B,n,mois,revL:lignes('revenus'),charges:lignes('charges'),abos:lignes('abonnements'),pl,remb,retr,etqCol};
+}
+
+// --- Construction ---
+function rapPdf(Y){
+  const R=rapDonnees(Y),B=R.B,N=R.n;
+  if(!N)throw new Error('aucun mois clos dans le Budget en '+Y+'. Le rapport a besoin d\'au moins un mois clos.');
+  const doc=new PdfDoc(),X0=34,X1=PDF_W-34,LW=X1-X0,HAUT=66,BAS=PDF_H-44;
+  const d=new Date(),edite=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  const fmt=v=>(v<0?'−':'')+Math.abs(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+  const fk=v=>(v<0?'−':'')+Math.round(Math.abs(v)).toLocaleString('fr-FR')+' €';
+  const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+  const sgk=v=>(v>0?'+':v<0?'−':'')+Math.round(Math.abs(v)).toLocaleString('fr-FR')+' €';
+  const pc=(v,dd=1)=>(isFinite(v)?v:0).toLocaleString('fr-FR',{minimumFractionDigits:dd,maximumFractionDigits:dd})+' %';
+  const cl=v=>v>=0?RP.ve:RP.rd;
+  const ml=k=>MN[parseInt(k.slice(5))-1].toLowerCase();
+  const meta=[];            // par page : {ch, titre}
+  let y=HAUT,ch='',titrePage='';
+  const CHAP={S:'Synthèse',B:'Budget',P:'Plaisirs & Autres',V:'Moments de vie',E:'Épargne',A:'Patrimoine',X:'Annexe'};
+  const debutChap={};
+  // ---------- mise en page ----------
+  const nouvellePage=()=>{doc.ajouterPage();meta.push({ch,titre:''});y=HAUT;};
+  // Un titre de sous-partie suit toujours son contenu : s'il reste seul en bas de page, il passe à la page suivante
+  let dernierSous=null;
+  const nouvellePageBloc=()=>{const s=dernierSous,pg=doc.pages.length-1;
+    if(s&&s.page===pg&&s.opFin===doc.ops.length){doc.ops.splice(s.opDebut);if(s.titrePose)meta[pg].titre='';nouvellePage();dernierSous=null;sousDessin(...s.args);}
+    else nouvellePage();};
+  const place=h=>{if(y+h>BAS)nouvellePageBloc();};
+  const marquerTitre=t=>{const m=meta[meta.length-1];if(m&&!m.titre)m.titre=t;};
+  // Texte avec retour à la ligne ; **gras** autorisé. Renvoie le nombre de lignes.
+  const decoupe=(txt,w,sz)=>{
+    const mots=[];String(txt).split(/(\*\*[^*]+\*\*)/).forEach(seg=>{if(!seg)return;const b=/^\*\*/.test(seg),t=b?seg.slice(2,-2):seg;t.split(/(\s+)/).forEach(m=>{if(m)mots.push({t:m,b});});});
+    const L=[];let cur=[],cw=0;
+    mots.forEach(m=>{const mw=pdfLarg(m.t,sz,m.b);if(/^\s+$/.test(m.t)){if(cur.length){cur.push(m);cw+=mw;}return;}
+      if(cw+mw>w&&cur.length){while(cur.length&&/^\s+$/.test(cur[cur.length-1].t))cur.pop();L.push(cur);cur=[];cw=0;}cur.push(m);cw+=mw;});
+    if(cur.length)L.push(cur);return L;
+  };
+  const para=(x,yy,txt,w,o)=>{o=o||{};const sz=o.size||8.1,lh=o.lh||sz*1.5,L=decoupe(txt,w,sz);
+    L.forEach((ln,i)=>{let xx=x;ln.forEach(m=>{xx+=doc.texte(xx,yy+i*lh,m.t,{size:sz,bold:m.b||o.bold,col:o.col||RP.tx,italic:o.italic});});});
+    return L.length*lh;};
+  const hPara=(txt,w,sz,lh)=>decoupe(txt,w,sz||8.1).length*(lh||(sz||8.1)*1.5);
+  // Ouverture de chapitre (bloc bleu nuit)
+  const ouverture=(c,num,titre,intro,subs)=>{
+    ch=c;if(y>HAUT+4)nouvellePage();else meta[meta.length-1].ch=c;
+    debutChap[c]=doc.pages.length;
+    const hi=hPara(intro,LW-36,8.4,13),sw=[];let lx=0,nl=1;subs.forEach(t=>{const w=pdfLarg(t,7.3)+12;if(lx+w>LW-36){nl++;lx=0;}lx+=w;});
+    const h=16+34+hi+6+nl*11+8;
+    doc.rrect(X0,y,LW,h,10,RP.nv);
+    doc.texte(X0+18,y+44,num,{size:34,bold:true,col:RP.gd});
+    const tw=pdfLarg(num,34,true);
+    doc.texte(X0+18+tw+14,y+30,titre.toUpperCase(),{size:16,bold:true,col:'#ffffff',cs:1.5});
+    para(X0+18,y+62,intro,LW-36,{size:8.4,lh:13,col:'#E4E2EA'});
+    let sx=X0+18,sy=y+62+hi+6;subs.forEach(t=>{const w=pdfLarg(t,7.3)+12;if(sx+w>X1-18){sx=X0+18;sy+=11;}doc.texte(sx,sy,t,{size:7.3,col:RP.gd});sx+=w;});
+    y+=h+6;
+  };
+  // Sous-partie : lettrine corail + titre + explication
+  const sous=(num,titre,expl)=>{const he=expl?hPara(expl,LW-4,8.1,12.2)+6:0;place(30+he+40);sousDessin(num,titre,expl);};
+  const sousDessin=(num,titre,expl)=>{
+    const pg=doc.pages.length-1,opDebut=doc.ops.length,titrePose=!meta[pg].titre;
+    y+=16;marquerTitre(titre);
+    const L=titre[0].toUpperCase(),reste=titre.slice(1).toUpperCase();
+    doc.cercle(X0+12,y-9,11,RP.co);
+    const lw=doc.texte(X0+5,y+3,L,{size:19,bold:true,col:RP.tx});
+    const rw=doc.texte(X0+5+lw+4,y,reste,{size:10,bold:true,col:RP.co,cs:.4});
+    if(num)doc.texte(X0+5+lw+4+rw+7,y,num,{size:7,col:'#B5A27A'});
+    y+=8;
+    if(expl){y+=4;y+=para(X0+2,y+6,expl,LW-4,{size:8.1,lh:12.2,col:'#3A3A3A'});}
+    y+=4;
+    dernierSous={page:pg,opDebut,opFin:doc.ops.length,titrePose,args:[num,titre,expl]};
+  };
+  // Note méthode (italique)
+  const note=t=>{const h=hPara(t,LW-4,7,10.5);place(h+4);y+=4;para(X0+2,y+5,t,LW-4,{size:7,lh:10.5,col:'#555555',italic:true});y+=h;};
+  // Encadré crème : ampoule (info) ou triangle (vigilance)
+  const encadre=(titre,items,vig)=>{
+    const w=LW-50,arr=Array.isArray(items)?items:[items];
+    const hs=arr.map(t=>hPara(t,Array.isArray(items)?w-10:w,8.1,12.4));
+    const h=12+12+hs.reduce((a,b)=>a+b,0)+(arr.length-1)*2+8;
+    place(h+8);y+=8;
+    doc.rrect(X0,y,LW,h,8,RP.cr);
+    if(vig)rpTriangle(doc,X0+12,y+11);else rpAmpoule(doc,X0+12,y+9);
+    doc.texte(X0+38,y+17,titre+' :',{size:8.1,bold:true});
+    let yy=y+29;arr.forEach((t,i)=>{if(Array.isArray(items)){doc.cercle(X0+41,yy-2.6,1.2,RP.tx);para(X0+48,yy,t,w-10,{size:8.1,lh:12.4});}else para(X0+38,yy,t,w,{size:8.1,lh:12.4});yy+=hs[i]+2;});
+    y+=h;
+  };
+  // Tuiles de chiffres clés
+  const tuiles=(L,cols)=>{
+    const g=7,w=(LW-g*(cols-1))/cols,h=46;
+    for(let i=0;i<L.length;i+=cols){place(h+8);y+=i?7:9;
+      L.slice(i,i+cols).forEach((k,j)=>{const x=X0+j*(w+g);doc.rrect(x,y,w,h,8,RP.gy);
+        doc.texte(x+w/2,y+13,k[0].toUpperCase(),{size:6.6,bold:true,col:RP.co,align:'c',cs:.3});
+        doc.texte(x+w/2,y+29,k[1],{size:14,bold:true,col:k[3]||RP.gd,align:'c'});
+        if(k[2])doc.texte(x+w/2,y+39.5,k[2],{size:7,col:RP.tx2,align:'c'});});
+      y+=h;}
+    y+=6;
+  };
+  // Tableau : cols [{w (part), a:'l'|'r', sep}] ; cellules : texte | {t,col,bold,sub,bar:[part,couleur],dot,tag}
+  const tableau=(cols,tete,lignes,o)=>{
+    o=o||{};const tot=cols.reduce((a,c)=>a+c.w,0),W=cols.map(c=>c.w/tot*LW),xs=[];let x=X0;W.forEach(w=>{xs.push(x);x+=w;});
+    const HH=15,RH=l=>l.some(c=>c&&typeof c==='object'&&c.sub)?22:15.5;
+    const bordures=(yy,h)=>{W.forEach((w,i)=>doc.rect(xs[i],yy,w,h,null,RP.bd,.8));W.forEach((w,i)=>{if(cols[i].sep)doc.ligne(xs[i],yy,xs[i],yy+h,RP.sep,1.6);});};
+    const entete=()=>{
+      if(o.groupes){place(HH*2+RH(lignes[0]||[])+2);o.groupes.forEach(g=>{const gx=xs[g[0]],gw=W.slice(g[0],g[1]+1).reduce((a,b)=>a+b,0);doc.rect(gx,y,gw,13,'#ffffff',RP.bdh,.8);doc.texte(gx+gw/2,y+9,g[2].toUpperCase(),{size:6.2,bold:true,col:'#8A7A55',align:'c'});if(cols[g[0]].sep)doc.ligne(gx,y,gx,y+13,RP.sep,1.6);});y+=13;}
+      else place(HH+RH(lignes[0]||[])+2);
+      W.forEach((w,i)=>{doc.rect(xs[i],y,w,HH,RP.cr,RP.bdh,.8);const t=(tete[i]||'').toUpperCase();if(t)doc.texte(cols[i].a==='r'?xs[i]+w-6:xs[i]+6,y+10,t,{size:6.3,bold:true,align:cols[i].a==='r'?'r':'l'});});
+      W.forEach((w,i)=>{if(cols[i].sep)doc.ligne(xs[i],y,xs[i],y+HH,RP.sep,1.6);});
+      y+=HH;
+    };
+    {const hT=7+(o.groupes?13:0)+HH+lignes.reduce((a,l)=>a+RH(l.c||l),0);if(y+hT>BAS&&hT<(BAS-HAUT)*.6)nouvellePageBloc();}
+    y+=7;entete();
+    lignes.forEach(l=>{
+      const tl=l.tot,cells=l.c||l,h=RH(cells);
+      if(y+h>BAS){nouvellePageBloc();y+=4;entete();}
+      if(tl)W.forEach((w,i)=>doc.rect(xs[i],y,w,h,RP.yl));
+      bordures(y,h);
+      cells.forEach((c,i)=>{if(c===null||c===undefined||c==='')return;const w=W[i],a=cols[i].a==='r';
+        if(typeof c==='object'&&c.stack){const bx=xs[i]+6,bw=w-12,T=c.stack.reduce((a,p)=>a+p[0],0)||1;let xx=bx;c.stack.forEach(([v,cc])=>{const ww=v/T*bw;if(ww>0)doc.rect(xx,y+h/2-4,Math.max(.5,ww-1.2),8,cc);xx+=ww;});return;}
+        if(typeof c==='object'&&c.bar){const bx=xs[i]+6,bw=w-12;doc.rrect(bx,y+h/2-3,bw,6,3,RP.bg);if(c.bar[0]>0)doc.rrect(bx,y+h/2-3,Math.max(3,bw*Math.min(1,c.bar[0])),6,3,c.bar[1]);return;}
+        const t=typeof c==='object'?c.t:c,oo=typeof c==='object'?c:{};
+        let tx=a?xs[i]+w-6:xs[i]+6;
+        if(oo.dot){doc.rrect(tx,y+(oo.sub?7:5),6,6,1.5,oo.dot);tx+=10;}
+        const ty=oo.sub?y+10:y+10.5;
+        const tw=doc.texte(tx,ty,t,{size:8.1,bold:oo.bold||tl,col:oo.col||RP.tx,align:a?'r':'l'});
+        if(oo.tag){const gw=pdfLarg(oo.tag,6.2)+8;doc.rrect(tx+tw+5,y+4,gw,9,2.5,RP.cr);doc.texte(tx+tw+9,y+10.5,oo.tag,{size:6.2,col:'#6B5A32'});}
+        if(oo.sub)doc.texte(a?xs[i]+w-6:xs[i]+6+(oo.dot?10:0),y+18.5,oo.sub,{size:7,col:RP.gr,align:a?'r':'l'});
+      });
+      y+=h;});
+  };
+  // Légende
+  const legende=L=>{place(12);y+=10;let x=X0+2;L.forEach(([t,c])=>{if(c){doc.rrect(x,y-6,7,7,2,c);x+=11;}x+=doc.texte(x,y,t,{size:7.2,col:RP.tx2})+12;});y+=4;};
+  // Barre empilée
+  const empile=(parts,h)=>{place((h||12)+10);y+=8;const T=parts.reduce((a,p)=>a+p[1],0)||1;let x=X0;parts.forEach(([n,v,c])=>{const w=v/T*LW;if(w>0){doc.rect(x,y,Math.max(0,w-1.5),h||12,c);x+=w;}});y+=(h||12);};
+
+  // ================= COUVERTURE =================
+  meta.push({ch:'C',titre:''});
+  {const cx=PDF_W/2;
+   doc.texte(cx,PDF_H-60,'FORTIS',{font:'serif',size:96,cs:18,col:'#F1EFF3',align:'c'});
+   doc.rrect(cx-38,236,76,76,16,RP.nv);rpMarque(doc,cx-26,248,52,'#ffffff',RP.gd);
+   doc.texte(cx+6,348,'FORTIS',{font:'serif',size:30,cs:12,col:RP.nv,align:'c'});
+   doc.texte(cx,364,'FORTIS FORTUNA ADIUVAT',{font:'serif',size:8.5,cs:3,col:RP.gd,align:'c'});
+   doc.rrect(40,398,PDF_W-80,92,12,RP.nv);
+   doc.texte(cx,450,'RAPPORT ANNUEL '+Y,{size:21,col:'#ffffff',align:'c',cs:1.5});
+   doc.texte(cx,528,'Raphaël BOTTO',{size:15,bold:true,col:RP.gd,align:'c',cs:1});
+   const m0=B.mois[0],m1=B.mois[N-1];
+   doc.texte(cx,548,'Budget · Épargne · Patrimoine',{size:9.5,col:RP.tx2,align:'c'});
+   doc.texte(cx,563,`Budget : ${ml(m0)} à ${ml(m1)} ${Y} (${N} mois clos)`,{size:9.5,col:RP.tx2,align:'c'});
+   const Cc=biPatCalc(Y);let yc=578;
+   if(Cc){doc.texte(cx,yc,`Patrimoine : fin ${MS[parseInt(Cc.base.slice(5))-1].toLowerCase()} ${Cc.base.slice(0,4)} à fin ${MS[parseInt(Cc.fin.slice(5))-1].toLowerCase()} ${Cc.fin.slice(0,4)}`,{size:9.5,col:RP.tx2,align:'c'});yc+=15;}
+   doc.texte(cx,yc,'Édité le '+edite,{size:9.5,col:RP.tx2,align:'c'});
   }
-  // ===== Page 2 : patrimoine =====
+  // ================= SOMMAIRE (rempli à la fin) =================
+  nouvellePage();meta[meta.length-1]={ch:'SOM',titre:'Sommaire'};const pageSom=doc.pages.length-1;const sousParChap={};
+  const sousOrig=sous;
   nouvellePage();
-  const C=biPatCalc(Y);
-  if(!C)titre(`Bilan annuel ${Y} · Patrimoine`,`Aucun mois de patrimoine figé en ${Y}.`);
-  else{
-    const P0=C.pts[0],P1=C.pts[C.pts.length-1],dN=P1.net-P0.net;
-    titre(`Bilan annuel ${Y} · Patrimoine`,(C.pts.length>1?`De ${C.aDec?'fin décembre '+(parseInt(Y)-1):nomK(C.base).toLowerCase()+' '+Y} à fin ${nomK(C.fin).toLowerCase()} ${Y}`:`Fin ${nomK(C.fin).toLowerCase()} ${Y}`)+' · comptes courants exclus');
-    kpis([['Patrimoine net',(P1.net<0?'−':'')+fmk(Math.abs(P1.net))],['Évolution du net',sgk(dN),sgnC(dN)],['Actifs',fmk(P1.actifs)],['Passifs',fmk(P1.passifs)]]);
-    if(C.pts.length>1){
-      section('Actifs mois par mois');place(100);
-      const h=70,v=C.pts.map(p=>p.actifs);let mn=Math.min(...v),mx=Math.max(...v);if(mx-mn<1){mx++;mn--;}
-      const pad=(mx-mn)*.15;mn-=pad;mx+=pad;const n=C.pts.length;
-      const px=i=>X0+6+i*(LW-12)/(n-1),py=val=>y+(mx-val)/(mx-mn)*h;
-      const pts=C.pts.map((p,i)=>[px(i),py(p.actifs)]);
-      doc.chemin(pts.concat([[px(n-1),y+h],[px(0),y+h]]),null,0,'#E8E6F8');
-      doc.chemin(pts,VI,1.6);
-      pts.forEach(q=>doc.rect(q[0]-1.6,q[1]-1.6,3.2,3.2,VI));
-      C.pts.forEach((p,i)=>doc.texte(px(i),y+h+11,MS[parseInt(p.k.slice(5))-1],{size:7,col:GR,align:i===0?'l':i===n-1?'r':'c'}));
-      y+=h+24;
-      const cw=(LW-60)/n;
-      tableau([{w:60}].concat(C.pts.map(()=>({w:cw,a:'r'}))),['MOIS'].concat(C.pts.map(p=>MS[parseInt(p.k.slice(5))-1].toUpperCase())),
-        [['Actifs'].concat(C.pts.map(p=>fmk(p.actifs))),['Net'].concat(C.pts.map(p=>(p.net<0?'−':'')+fmk(Math.abs(p.net))))]);
-    }
-    const ps=C.postes.filter(o=>o.sec!=='passifs').sort((a,b)=>(b.fin-b.deb)-(a.fin-a.deb)).concat(C.postes.filter(o=>o.sec==='passifs'));
-    section('Évolution par poste');
-    tableau([{w:175},{w:90,a:'r'},{w:90,a:'r'},{w:90,a:'r'},{w:70,a:'r'}],['POSTE','DÉBUT','FIN','ÉCART','%'],
-      ps.map(o=>{const e=o.fin-o.deb,bon=o.sec==='passifs'?e<0:e>0;
-        return[o.nom+(o.sec==='passifs'?' (passif)':''),fmt(o.deb),fmt(o.fin),{t:e?sgn(e):'0 €',col:!e?GR:bon?VE:RO},{t:o.deb>0&&e?pc1(e/o.deb*100):'—',col:GR}];}));
-    const E=C.ev;
-    section('Épargne vs performance');
-    if(!E.mois.length)note('Pas de mois avec budget et patrimoine figé consécutifs.');
-    else{
-      tableau([{w:380},{w:135,a:'r'}],null,[
-        ['Variation des placements',{t:sgn(E.delta),col:sgnC(E.delta)}],
-        ['Versé (budget Épargne)',sgn(E.vers)]].concat(E.ret>0?[['Retiré (retraits d\'épargne)',sgn(-E.ret)]]:[]).concat([
-        ['Rendement des placements',{t:sgn(E.perf),col:sgnC(E.perf)}]]));
-      note(`Calculé sur ${E.mois.length} mois avec budget (${E.mois.map(k=>MS[parseInt(k.slice(5))-1]).join(', ')}).`);
-    }
-    const L=[];
-    if(C.peaI)L.push(['PEA · valeur fin '+nomK(C.fin).toLowerCase(),fmt(C.peaI.val)],['PEA · plus-value latente',{t:`${sgn(C.peaI.pv)} (${pc1(C.peaI.pct)})`,col:sgnC(C.peaI.pv)}]);
-    if(C.peaI||C.peaDiv)L.push(['PEA · dividendes reçus en '+Y,fmt(C.peaDiv)]);
-    if(C.bricks){L.push(['Bricks · dividendes reçus',fmt(C.bricks.div)]);if(C.bricks.achat)L.push(['Bricks · investi',fmt(C.bricks.achat)]);if(C.bricks.retrait)L.push(['Bricks · retraits',fmt(C.bricks.retrait)]);}
-    if(C.obj)L.push(['Objectif patrimoine (actifs)',`${fmk(C.obj.act)} / ${fmk(C.obj.cible)} · ${Math.round(C.obj.act/C.obj.cible*100)} %`]);
-    if(L.length){section('PEA · Bricks · Objectif');tableau([{w:380},{w:135,a:'r'}],null,L);}
+  const sousNote=(num,titre,expl)=>{(sousParChap[ch]=sousParChap[ch]||[]).push(titre);sousOrig(num,titre,expl);};
+
+  // ================= 00 · SYNTHÈSE =================
+  const ep=B.cats.epargne,rev=B.rev,dep=B.dep,revNet=rev-B.retr-B.remb;
+  const PLc=R.mois.reduce((a,m)=>a+m.P.cour,0),PLmoy=PLc/N;
+  const cour=R.pl.filter(x=>!x.sej&&!x.exc&&!x.gros);
+  const parEtq=L=>{const T={};L.forEach(x=>{const t=x.tags.length?x.tags:['Sans étiquette'];t.forEach(nm=>{const o=T[nm]=T[nm]||{n:nm,tot:0,nb:0,mois:{}};o.tot+=x.m;o.nb++;o.mois[x.k]=(o.mois[x.k]||0)+x.m;});});return Object.values(T).sort((a,b)=>b.tot-a.tot);};
+  const Ec=parEtq(cour),Ecn=Ec.filter(e=>e.n!=='Sans étiquette');
+  const abT=R.abos.reduce((a,x)=>a+x.tot,0);
+  const tx20=Math.max(0,(0.2*revNet-ep)/N);
+  const C=biPatCalc(Y),P0=C&&C.pts[0],P1=C&&C.pts[C.pts.length-1],obj=D.objectifPatrimoine||0;
+  ouverture('S','00','Synthèse',`L'essentiel de ton année en une page : les chiffres clés, ce qu'ils racontent et ce que tu peux en faire en ${+Y+1}. Chaque point renvoie au chapitre qui le détaille.`,['Chiffres clés','Constats','Pistes']);
+  sousNote('','Les chiffres clés','');
+  tuiles([['Taux d\'épargne',pc(B.tx),'objectif 20 %',RP.nv],['Épargne versée',fk(ep),fk(ep/N)+' par mois'],['Plaisirs courants',fk(PLmoy),'par mois, hors séjours'],
+    ['Patrimoine net',P1?fk(P1.net):'—',P1?sgk(P1.net-P0.net)+' sur la période':'',P1?cl(P1.net):RP.gd],['Rendement des placements',C?sgk(C.ev.perf):'—','après versements et retraits',C?cl(C.ev.perf):RP.gd],
+    ['Objectif patrimoine',obj&&P1?Math.round(P1.actifs/obj*100)+' %':'—',obj&&P1?fk(P1.actifs)+' sur '+fk(obj):'']],3);
+  const best=B.lignes.slice().sort((a,b)=>(b.tx||0)-(a.tx||0))[0],worst=B.lignes.slice().sort((a,b)=>(a.tx||0)-(b.tx||0))[0];
+  const sejT=R.mois.reduce((a,m)=>a+m.P.sej,0),grosT=R.mois.reduce((a,m)=>a+m.P.gros,0),top=Ecn[0];
+  sousNote('','Ce que racontent ces chiffres','');
+  const constats=[`**Les Plaisirs pèsent ${Math.round(B.cats.plaisirs/dep*100)} % de tes sorties** (${fk(B.cats.plaisirs)})${sejT+grosT>0?`, dont ${fk(sejT)} de séjours et ${fk(grosT)} de gros achats`:''}. Voir chapitre 2.`];
+  if(top)constats.push(`**${top.n}** est ton premier poste du quotidien : ${fk(top.tot/N)} par mois, ${top.nb} achats à ${fmt(top.tot/top.nb)} en moyenne. Voir 2.3.`);
+  constats.push(`**Ton taux d'épargne ${best.tx-worst.tx>10?'varie beaucoup':'est régulier'}** : ${pc(best.tx)} en ${ml(best.k)}, ${pc(worst.tx)} en ${ml(worst.k)}.${B.retr>0?` Retraits d'épargne : ${fk(B.retr)} pour ${fk(ep)} versés.`:''} Voir chapitre 4.`);
+  encadre('Constats',constats);
+  sousNote('','Les pistes pour '+(+Y+1),'');
+  const pistes=[[{t:'Épargner 20 % de tes revenus',bold:true,sub:'versement mensuel'},fk(ep/N)+' / mois',{t:fk(ep/N+tx20)+' / mois',bold:true},{t:'+'+fk(tx20*12),col:RP.ve,bold:true}]];
+  if(top)pistes.push([{t:top.n+' −20 %',bold:true,sub:'ton premier poste courant'},fk(top.tot/N)+' / mois',{t:fk(top.tot/N*.8)+' / mois',bold:true},{t:'+'+fk(top.tot/N*.2*12),col:RP.ve,bold:true}]);
+  if(abT>0)pistes.push([{t:'Abonnements −20 %',bold:true,sub:'en coupant ou renégociant'},fk(abT/N)+' / mois',{t:fk(abT/N*.8)+' / mois',bold:true},{t:'+'+fk(abT/N*.2*12),col:RP.ve,bold:true}]);
+  tableau([{w:2.3,a:'l'},{w:1,a:'r'},{w:1,a:'r'},{w:1,a:'r'}],['Piste','Aujourd\'hui','Cible','Gain par an'],pistes);
+  note('« Gain par an » = ce que la piste libère sur 12 mois, à verser en épargne. Les pistes se cumulent en partie : la première dépend des autres.');
+
+  // ================= 01 · BUDGET =================
+  ouverture('B','01','Budget',`Ce qui entre, ce qui sort et où ça part. Ce chapitre regarde tes ${N} mois clos ligne à ligne : l'équilibre de chaque mois, tes revenus, puis le détail des dépenses fixes, celles que tu paies sans y penser.`,['1.1 Vue d\'ensemble','1.2 Solde mois par mois','1.3 Revenus','1.4 Où part l\'argent','1.5 Charges fixes','1.6 Abonnements']);
+  sousNote('1.1','Vue d\'ensemble','Chaque mois, trois barres : ce que tu as reçu, ce que tu as dépensé et ce que tu as mis de côté. Le pourcentage en gras sous chaque mois est ton taux d\'épargne.');
+  {const L=B.lignes,mx=Math.max(1,...L.map(x=>Math.max(x.r,x.d))),H=100,bw=LW/L.length;place(H+40);y+=6;const y0=y;
+   [0,.5,1].forEach(f=>{const yy=y0+H-f*H;doc.ligne(X0,yy,X1,yy,'#ECEEF2',.6);if(f)doc.texte(X0,yy-2,fk(mx*f),{size:6.5,col:'#9A9CA5'});});
+   L.forEach((x,i)=>{const x0=X0+i*bw+bw*.24,w=Math.min(18,bw*.16);[[x.r,RP.nv],[x.d-x.ep,RP.co],[x.ep,RP.gd]].forEach(([v,c],j)=>{const h=Math.max(0,v/mx*H);if(h>0)doc.rrect(x0+j*(w+3),y0+H-h,w,h,1.5,c);});
+    doc.texte(X0+i*bw+bw/2,y0+H+12,x.m,{size:7.5,col:'#555A66',align:'c'});doc.texte(X0+i*bw+bw/2,y0+H+23,pc(x.tx),{size:7.5,bold:true,col:RP.nv,align:'c'});});
+   y=y0+H+26;legende([['Entrées',RP.nv],['Dépenses hors épargne',RP.co],['Épargne versée',RP.gd]]);}
+  sousNote('1.2','Solde mois par mois','Le solde est ce qui reste sur le compte courant une fois tout payé, épargne comprise. Les retraits sont l\'argent repris sur ton épargne : ils gonflent les entrées sans être un vrai revenu.');
+  tableau([{w:.8,a:'l'},{w:1.1,a:'r'},{w:1.1,a:'r'},{w:1.1,a:'r'},{w:1,a:'r'},{w:.8,a:'r'},{w:1,a:'r'}],['Mois','Entrées','Sorties','dont épargne','Retraits','Taux','Solde'],
+    B.lignes.map(x=>[MN[parseInt(x.k.slice(5))-1],fmt(x.r),fmt(x.d),fmt(x.ep),{t:x.rt?fmt(x.rt):'—',col:RP.gr},{t:pc(x.tx),bold:true,col:RP.nv},{t:sg(x.s),col:cl(x.s)}]).concat([{tot:true,c:['Total',fmt(rev),fmt(dep),fmt(ep),fmt(B.retr),pc(B.tx),{t:sg(rev-dep),col:cl(rev-dep)}]}]));
+  {const neg=B.lignes.filter(x=>x.s<0),mRt=B.lignes.filter(x=>x.rt>0).map(x=>ml(x.k));
+   const it=[neg.length?`${neg.length} mois finissent dans le rouge : ${neg.map(x=>ml(x.k)).join(', ')}.`:`Tous les mois finissent à l'équilibre ou au-dessus : ${sg(rev-dep)} sur la période.`];
+   if(B.retr>0)it.push(`${fk(B.retr)} de retraits d'épargne ont servi à financer des dépenses (${mRt.join(', ')}).`);
+   encadre('À retenir',it);}
+  sousNote('1.3','Tes revenus','D\'où vient l\'argent qui entre. Les retraits d\'épargne et les remboursements apparaissent ici mais ne comptent pas dans le taux d\'épargne.');
+  {const L=R.revL.slice(0,8),m0=L[0]?L[0].tot:1;tableau([{w:2.2,a:'l'},{w:.6,a:'r'},{w:1.1,a:'r'},{w:.6,a:'r'},{w:1.4,a:'l'}],['Libellé','Mois','Total','Part',''],
+    L.map(x=>[x.n,{t:String(x.nb),col:RP.gr},fmt(x.tot),{t:Math.round(x.tot/rev*100)+' %',col:RP.gr},{bar:[x.tot/m0,RP.nv]}]));
+   note(R.revL.length>8?`Les 8 plus gros revenus de la période, sur ${R.revL.length}.`:'Tous les revenus de la période.');}
+  sousNote('1.4','Où part l\'argent','La répartition de tes sorties, puis le même découpage mois par mois. Une case corail signale un mois au-dessus de la moyenne de la catégorie, une case verte un mois en dessous.');
+  const CAT={charges:['Charges fixes','#d95926'],abonnements:['Abonnements','#199e70'],courses:['Courses','#c98500'],plaisirs:['Plaisirs & Autres','#d55181'],epargne:['Épargne','#3987e5']};
+  {const ct2=Object.entries(B.cats).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),mx=ct2[0][1];
+   tableau([{w:1.6,a:'l'},{w:2,a:'l'},{w:1.1,a:'r'},{w:.6,a:'r'},{w:.9,a:'r'}],['Catégorie','','Total','Part','Par mois'],
+     ct2.map(([k,v])=>[{t:CAT[k][0],dot:CAT[k][1]},{bar:[v/mx,CAT[k][1]]},fmt(v),{t:Math.round(v/dep*100)+' %',col:RP.gr},fk(v/N)]).concat([{tot:true,c:['Total des sorties','',fmt(dep),'100 %',fk(dep/N)]}]));
+   // Carte de chaleur catégories × mois
+   const rows=['charges','abonnements','courses','plaisirs','epargne'],val=(m,c)=>({charges:m.ch,abonnements:m.ab,courses:m.co,plaisirs:m.pl,epargne:m.ep})[c];
+   const cols=[{w:1.5,a:'l'}].concat(R.mois.map(()=>({w:.75,a:'r'}))).concat([{w:.9,a:'r',sep:true}]);
+   const mixRGB=(a,f)=>{const n=parseInt(a.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255,m=v=>Math.round(255+(v-255)*f);return'#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join('');};
+   const hm=rows.map(c=>{const v=R.mois.map(m=>val(m,c)),moy=v.reduce((a,b)=>a+b,0)/N;return{c,v,moy};});
+   // tableau avec fonds colorés : dessiné à la main pour les teintes
+   const tot=cols.reduce((a,c)=>a+c.w,0),W=cols.map(c=>c.w/tot*LW),xs=[];let x=X0;W.forEach(w=>{xs.push(x);x+=w;});
+   place(15+hm.length*15.5+10);y+=7;
+   ['Catégorie × mois'].concat(R.mois.map(m=>m.m)).concat(['Moyenne']).forEach((t,i)=>{doc.rect(xs[i],y,W[i],15,RP.cr,RP.bdh,.8);doc.texte(i?xs[i]+W[i]-6:xs[i]+6,y+10,t.toUpperCase(),{size:6.3,bold:true,align:i?'r':'l'});});
+   doc.ligne(xs[W.length-1],y,xs[W.length-1],y+15,RP.sep,1.6);y+=15;
+   hm.forEach(r=>{r.v.forEach((v,j)=>{const q=r.moy>0?v/r.moy:0;let f=null;if(q>1.15)f=mixRGB(RP.co,Math.min(1,(q-1)*1.1));else if(q<.85&&v>0)f='#E2F3E9';doc.rect(xs[j+1],y,W[j+1],15.5,f||'#ffffff',RP.bd,.8);doc.texte(xs[j+1]+W[j+1]-6,y+10.5,fk(v),{size:8.1,align:'r',col:q>1.6?'#ffffff':RP.tx,bold:q>1.6});});
+     doc.rect(xs[0],y,W[0],15.5,null,RP.bd,.8);doc.rrect(xs[0]+6,y+5,6,6,1.5,CAT[r.c][1]);doc.texte(xs[0]+16,y+10.5,CAT[r.c][0],{size:8.1});
+     const l=W.length-1;doc.rect(xs[l],y,W[l],15.5,null,RP.bd,.8);doc.ligne(xs[l],y,xs[l],y+15.5,RP.sep,1.6);doc.texte(xs[l]+W[l]-6,y+10.5,fk(r.moy),{size:8.1,align:'r',col:RP.gr});y+=15.5;});
+   // Ce que ça dit : mois le plus au-dessus de sa moyenne pour 2-3 catégories, mois sans épargne
+   const it=[];hm.map(r=>{let j=r.v.indexOf(Math.max(...r.v));return{r,j,q:r.moy>0?r.v[j]/r.moy:0};}).filter(o=>o.q>1.3).sort((a,b)=>b.q-a.q).slice(0,2)
+     .forEach(o=>it.push(`${CAT[o.r.c][0]} : **${fk(o.r.v[o.j])} en ${ml(R.mois[o.j].k)}**, pour ${fk(o.r.moy)} en moyenne${o.r.c==='plaisirs'&&R.mois[o.j].P.sej>0?` (dont ${fk(R.mois[o.j].P.sej)} de séjour)`:''}.`));
+   const sansEp=R.mois.filter(m=>m.ep<=0).map(m=>ml(m.k));if(sansEp.length)it.push(`Aucun versement d'épargne en ${sansEp.join(', ')}.`);
+   if(it.length)encadre('À retenir',it);}
+  sousNote('1.5','Charges fixes','Les dépenses qui reviennent quoi qu\'il arrive. « Par an » ramène chaque ligne sur 12 mois pour comparer ce qui est mensuel et ce qui ne l\'est pas.');
+  {const L=R.charges,T=L.reduce((a,x)=>a+x.tot,0);
+   tableau([{w:2.4,a:'l'},{w:.9,a:'r'},{w:1,a:'r'},{w:1,a:'r'},{w:.9,a:'r'}],['Libellé','Présent','Par mois','Par an','% revenus'],
+     L.map(x=>[x.n,{t:x.nb+'/'+N+' mois',col:RP.gr},fmt(x.tot/x.nb),{t:fk(x.tot/x.nb*12),bold:true},{t:pc(x.tot/rev*100),col:RP.gr}]).concat([{tot:true,c:['Total','',fmt(T/N),fk(T/N*12),pc(T/rev*100)]}]));}
+  sousNote('1.6','Abonnements','Petits montants, mais prélevés chaque mois sans y penser : c\'est souvent là que se cache l\'épargne la plus facile. La colonne « Cible −20 % » montre le montant mensuel à viser.');
+  {const L=R.abos;
+   tableau([{w:2.2,a:'l'},{w:1,a:'r'},{w:1,a:'r'},{w:1.1,a:'r',sep:true},{w:1,a:'r'}],['Abonnement','Par mois','Par an','Cible −20 %','Gain / an'],
+     L.map(x=>{const m=x.tot/x.nb;return[x.n,fmt(m),{t:fk(m*12),bold:true},fmt(m*.8),{t:'+'+fk(m*.2*12),col:RP.ve}];}).concat([{tot:true,c:['Total',fmt(abT/N),fk(abT/N*12),fmt(abT/N*.8),{t:'+'+fk(abT/N*.2*12),col:RP.ve}]}]));
+   if(L.length)encadre('À questionner',`Les ${Math.min(4,L.length)} plus chers coûtent **${fk(L.slice(0,4).reduce((a,x)=>a+x.tot/x.nb*12,0))} par an** : ${L.slice(0,4).map(x=>x.n).join(', ')}. Pour chacun : est-ce que je l'utilise chaque semaine ? Existe-t-il une offre moins chère ?`,true);}
+
+  // ---------- outils communs étapes 2 et 3 ----------
+  const teinte=(a,f)=>{const n=parseInt(a.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255,m=v=>Math.round(255+(v-255)*f);return'#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join('');};
+  const dd=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'—';
+  const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
+  const coupe=(t,w,sz)=>{t=String(t||'');sz=sz||8.1;if(pdfLarg(t,sz)<=w)return t;while(t.length>1&&pdfLarg(t+'…',sz)>w)t=t.slice(0,-1);return t.trimEnd()+'…';};
+  const cE=n=>R.etqCol[n]||'#9A9CA5';
+  const largCol=(cols,i)=>cols[i].w/cols.reduce((a,c)=>a+c.w,0)*LW;
+  // Graphique en barres simple (une valeur par mois)
+  const barresMois=(vals,col,o)=>{o=o||{};const H=o.H||70,LM=o.marge||0,n=vals.length,mx=Math.max(1,...vals,o.moy||0),bw=(LW-LM)/n;
+    place(H+36);y+=10;const y0=y;doc.ligne(X0,y0+H,X0+LW-LM+4,y0+H,'#DCD8D0',.6);
+    if(o.moy){const ym=y0+H-o.moy/mx*H;doc.tirets(X0,ym,X0+LW-LM+4,ym,RP.nv,.8);doc.texte(X1-LM+8,ym-1,'moyenne',{size:7,col:RP.nv});doc.texte(X1-LM+8,ym+8,fk(o.moy),{size:7.5,bold:true,col:RP.nv});}
+    vals.forEach((v,i)=>{const h=v/mx*H,w=Math.min(44,bw*.42),x=X0+i*bw+(bw-w)/2,yy=y0+H-h;
+      if(h>0)doc.rrect(x,yy,w,h,2,col);
+      if(o.dedans&&h>16)doc.texte(x+w/2,yy+11,fk(v),{size:7.5,bold:true,col:'#ffffff',align:'c'});else doc.texte(x+w/2,yy-3.5,fk(v),{size:7.5,bold:true,align:'c'});
+      doc.texte(X0+i*bw+bw/2,y0+H+12,R.mois[i].m,{size:7.5,col:'#555A66',align:'c'});});
+    y=y0+H+16;};
+
+  // ================= 02 · PLAISIRS & AUTRES =================
+  {const somP=k=>R.mois.reduce((a,m)=>a+m.P[k],0),PT=somP('tot'),rembPl=somP('remb');
+   const k3=R.mois.slice(-3).map(m=>m.k),k2=R.mois.slice(0,-3).map(m=>m.k);
+   const lev=Ecn.slice(0,8),petits=Ec.filter(e=>e.tot/e.nb<20&&e.nb>=Math.max(4,Math.round(N*1.6))).slice(0,6);
+   if(PT>0){
+   const premier=Object.entries(B.cats).sort((a,b)=>b[1]-a[1])[0][0]==='plaisirs';
+   ouverture('P','02','Plaisirs & Autres',`${premier?'Ton plus gros poste.':'Le poste le plus libre de ton budget.'} On commence par séparer le quotidien de l'exceptionnel, parce que les séjours et les gros achats faussent la lecture. Ensuite : où va le quotidien, et où tu peux agir sans te priver.`,
+     ['2.1 Quotidien ou exceptionnel','2.2 Mois par mois','2.3 Par étiquette','2.4 Plus grosses dépenses','2.5 Leviers d\'économie'].concat(petits.length?['2.6 Petites dépenses']:[]));
+   // 2.1
+   sousNote('2.1','Quotidien ou exceptionnel',`Sur ${fk(PT)} de Plaisirs, ${PLc/PT<.75?'seuls ':''}${fk(PLc)} relèvent du quotidien. Le reste, ce sont des séjours, des gros achats et des dépenses exceptionnelles${rembPl>0?`, moins les remboursements reçus (${fk(rembPl)})`:''}.`);
+   {const parts=[['Courants',PLc,RP.co],['Séjours',somP('sej'),RP.nv],['Gros achats',somP('gros'),RP.gd],['Exceptionnelles',somP('exc'),'#D9D4CC']].filter(p=>p[1]>0),T2=parts.reduce((a,p)=>a+p[1],0);
+    empile(parts,13);legende(parts.map(p=>[`${p[0]} ${fk(p[1])} · ${Math.round(p[1]/T2*100)} %`,p[2]]));}
+   // 2.2
+   sousNote('2.2','Plaisirs courants mois par mois','Le quotidien seul, mois après mois. La ligne pointillée est ta moyenne : c\'est elle qui sert de référence dans le Budget.');
+   barresMois(R.mois.map(m=>m.P.cour),RP.co,{H:84,marge:70,moy:PLmoy,dedans:true});
+   {const hi=R.mois.reduce((a,m)=>m.P.cour>a.P.cour?m:a),lo=R.mois.reduce((a,m)=>m.P.cour<a.P.cour?m:a);
+    const it=[`Ta moyenne de Plaisirs courants est de **${fk(PLmoy)} par mois**.`];
+    if(N>1)it.push(`${cap(ml(hi.k))} est le mois le plus haut (${fk(hi.P.cour)}) ; ${ml(lo.k)} le plus bas (${fk(lo.P.cour)})${lo.P.sej>lo.P.cour?', parce que l\'essentiel est parti en séjour':''}.`);
+    encadre('À retenir',it);}
+   // 2.3
+   sousNote('2.3','Par étiquette',`Le quotidien découpé par étiquette. Le panier moyen est le montant moyen d'un achat${N>=4?' ; la tendance compare les 3 derniers mois aux mois d\'avant':''}.`);
+   {const L=Ec.slice(0,15),m0=L[0]?L[0].tot:1;
+    const tend=e=>{if(N<4)return null;const a=k2.reduce((t,k)=>t+(e.mois[k]||0),0)/k2.length,b=k3.reduce((t,k)=>t+(e.mois[k]||0),0)/3;return{a,d:a>0?(b-a)/a*100:0};};
+    tableau([{w:1.7,a:'l'},{w:1.1,a:'l'},{w:1,a:'r'},{w:.85,a:'r'},{w:.65,a:'r'},{w:.95,a:'r'},{w:.85,a:'r'}],['Étiquette','','Total','Par mois','Achats','Panier moyen','Tendance'],
+      L.map(e=>{const t=tend(e);return[{t:e.n,dot:cE(e.n)},{bar:[e.tot/m0,cE(e.n)]},fmt(e.tot),{t:fk(e.tot/N),bold:true},{t:String(e.nb),col:RP.gr},fmt(e.tot/e.nb),
+        !t?{t:'—',col:RP.gr}:t.a>0?{t:(t.d>=0?'+':'−')+Math.abs(Math.round(t.d))+' %',col:Math.abs(t.d)<10?RP.gr:t.d>0?RP.rd:RP.ve,bold:Math.abs(t.d)>=25}:{t:'nouveau',col:RP.gr}];}));
+    const it=[];const t3=Ecn.slice(0,3);
+    if(t3.length===3)it.push(`**${t3[0].n}**, **${t3[1].n}** et **${t3[2].n}** font ${Math.round(t3.reduce((a,e)=>a+e.tot,0)/PLc*100)} % de ton quotidien.`);
+    const hausse=N>=4?Ecn.filter(e=>e.tot>=PLc*.04).map(e=>({e,t:tend(e)})).filter(o=>o.t.a>0&&o.t.d>=25).sort((a,b)=>b.t.d-a.t.d)[0]:null;
+    if(hausse)it.push(`**${hausse.e.n}** est en forte hausse sur les 3 derniers mois (+${Math.round(hausse.t.d)} %).`);
+    const baisse=N>=4?Ecn.filter(e=>e.tot>=PLc*.04).map(e=>({e,t:tend(e)})).filter(o=>o.t.a>0&&o.t.d<=-25).sort((a,b)=>a.t.d-b.t.d)[0]:null;
+    if(baisse)it.push(`**${baisse.e.n}** baisse nettement (${Math.round(baisse.t.d)} %) : ${baisse.t.d<-60?'presque plus rien ces derniers mois':'l\'effort se voit'}.`);
+    if(it.length)encadre('À retenir',it);}
+   // 2.4
+   sousNote('2.4','Les plus grosses dépenses','Les 10 achats les plus chers de la période, toutes catégories de Plaisirs confondues. L\'étiquette grise indique s\'ils sont rangés dans un séjour ou comptés comme gros achat.');
+   {const cols=[{w:.6,a:'l'},{w:3,a:'l'},{w:1.3,a:'l'},{w:1,a:'r'}],wl=largCol(cols,1)-12;
+    tableau(cols,['Date','Libellé','Étiquette','Montant'],R.pl.slice().sort((a,b)=>b.m-a.m).slice(0,10).map(x=>{const tg=x.sej||(x.gros?'gros achat':x.exc?'except.':'');
+      return[{t:dd(x.d),col:RP.gr},{t:coupe(x.n,wl-(tg?pdfLarg(tg,6.2)+14:0)),tag:tg},{t:x.tags[0]||'—',col:RP.gr},{t:fmt(x.m),bold:true}];}));}
+   // 2.5
+   sousNote('2.5','Leviers d\'économie',`Pour chaque étiquette du quotidien : ton montant actuel, le **montant mensuel à viser** pour une baisse de 10 % ou de 20 %, et ce que ça libère sur un an. La dernière colonne montre ton taux d'épargne si tu verses ce gain.`);
+   {const txSi=m=>pc((ep+m*.2*N)/revNet*100);
+    const ligne=(nom,m,tot)=>[tot?nom:{t:nom,dot:cE(nom)},{t:fk(m),bold:true},fk(m*.9),{t:'+'+fk(m*.1*12),col:RP.ve},{t:fk(m*.8),bold:true},{t:'+'+fk(m*.2*12),col:RP.ve,bold:true},{t:txSi(m),col:RP.nv,bold:true}];
+    const mT=lev.reduce((a,e)=>a+e.tot,0)/N;
+    tableau([{w:1.8,a:'l'},{w:1,a:'r'},{w:1,a:'r',sep:true},{w:.9,a:'r'},{w:1,a:'r',sep:true},{w:.9,a:'r'},{w:1.1,a:'r',sep:true}],['Étiquette','Aujourd\'hui','Cible / mois','Gain / an','Cible / mois','Gain / an','Taux si −20 %'],
+      lev.map(e=>ligne(e.n,e.tot/N)).concat([{tot:true,c:ligne(`Les ${lev.length} ensemble`,mT,true)}]),{groupes:[[2,3,'Baisse de 10 %'],[4,5,'Baisse de 20 %']]});
+    note(`Taux d'épargne actuel : ${pc(B.tx)}. Calcul sur tes ${N} mois clos ; « par mois » = total de la période ÷ ${N}.`);}
+   // 2.6
+   if(petits.length){
+    sousNote('2.6','Les petites dépenses fréquentes',`Des achats de moins de 20 € en moyenne, mais au moins ${Math.max(4,Math.round(N*1.6))} fois sur la période. Pris un par un, ils ne comptent pas ; additionnés, ils pèsent. Le levier ici, c'est la fréquence : la cible se lit aussi en nombre d'achats par semaine.`);
+    const f1=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:1});
+    tableau([{w:1.6,a:'l'},{w:.8,a:'r'},{w:.85,a:'r'},{w:.8,a:'r'},{w:.85,a:'r',sep:true},{w:.8,a:'r'},{w:.85,a:'r',sep:true},{w:.75,a:'r'},{w:.8,a:'r'}],
+      ['Étiquette','Panier','Achats / sem.','Par mois','Cible / mois','Gain / an','Cible / mois','Soit / sem.','Gain / an'],
+      petits.map(e=>{const m=e.tot/N,f=e.nb/(N*4.33);return[{t:e.n,dot:cE(e.n)},fmt(e.tot/e.nb),f1(f),{t:fk(m),bold:true},fk(m*.9),{t:'+'+fk(m*.1*12),col:RP.ve},{t:fk(m*.8),bold:true},f1(f*.8),{t:'+'+fk(m*.2*12),col:RP.ve,bold:true}];}),
+      {groupes:[[4,5,'Baisse de 10 %'],[6,8,'Baisse de 20 %']]});
+    encadre('Comment s\'en servir','Choisis **un seul** levier pour le trimestre, note la cible mensuelle, et regarde chaque fin de mois dans le Budget si tu es dessous. Une baisse tenue 3 mois devient une habitude.');}
+  }}
+
+  // ================= 03 · MOMENTS DE VIE =================
+  {const sejL=sejours().filter(p=>(p.du||'').slice(0,4)===String(Y)||(p.au||'').slice(0,4)===String(Y)).reverse().map(p=>({p,c:sejourCout(p)})).filter(o=>o.c.paye>0);
+   const gros=R.pl.filter(x=>x.gros&&!x.sej&&!x.exc).sort((a,b)=>a.d<b.d?-1:1),gT=gros.reduce((a,x)=>a+x.m,0);
+   const M=biMaxDonnees(B),co=R.mois.filter(m=>m.coSem&&m.coSem.some(v=>v!==null&&v!==undefined));
+   const subs=[];if(sejL.length)subs.push('3.1 Séjours');if(gros.length)subs.push('3.2 Gros achats');if(R.remb.length)subs.push('3.3 Remboursements');if(M.L.length)subs.push('3.4 Avec Max');if(co.length)subs.push('3.5 Courses');
+   if(subs.length){
+   ouverture('V','03','Moments de vie',`Ce qui sort de l'ordinaire : les séjours, les gros achats, l'argent qu'on te rembourse, ce que tu partages avec Max, et les courses. Ces dépenses sont sorties de la moyenne des Plaisirs pour ne pas la fausser.`,subs);
+   // 3.1
+   if(sejL.length){
+    sousNote('3.1','Séjours','Chaque séjour regroupe les Plaisirs datés entre son début et sa fin. Le coût net retire ce qu\'on t\'a remboursé ; le coût par jour permet de comparer des séjours de durées différentes.');
+    sejL.forEach(({p,c})=>{const j=Math.max(1,Math.round((new Date(p.au)-new Date(p.du))/864e5)+1);
+      const E=parEtq(c.L.map(q=>({m:q.x.montant||0,tags:(q.x.tags||[]).map(etq).filter(Boolean).map(e=>e.nom),k:q.k})));
+      tableau([{w:2.6,a:'l'},{w:1,a:'r'},{w:1,a:'r'},{w:1,a:'r'},{w:.9,a:'r'}],[`${p.nom} · du ${dd(p.du)} au ${dd(p.au)} · ${j} jour${j>1?'s':''}`,'Payé','Remboursé','Coût net','Par jour'],
+        [[{stack:E.map(e=>[e.tot,cE(e.n)])},fmt(c.paye),{t:c.remb?'−'+fmt(c.remb):'—',col:c.remb?RP.ve:RP.gr},{t:fmt(c.net),bold:true},{t:fk(c.net/j),bold:true}]]);
+      legende(E.slice(0,6).map(e=>[`${e.n} ${fk(e.tot)}`,cE(e.n)]));y+=4;});
+    if(sejL.length>1){const T=sejL.reduce((a,o)=>a+o.c.net,0);encadre('À retenir',`${sejL.length} séjours pour **${fk(T)} net**, soit ${Math.round(T/dep*100)} % de tes sorties de la période.`);}}
+   // 3.2
+   if(gros.length){
+    sousNote('3.2','Gros achats',`Achats de ${GROS_SEUIL} € ou plus en Vêtements, Tech, Cadeaux ou Divers. Ils sont comptés dans le mois mais pas dans la moyenne des Plaisirs.`);
+    const cols=[{w:.6,a:'l'},{w:3,a:'l'},{w:1.3,a:'l'},{w:1,a:'r'}],wl=largCol(cols,1)-12;
+    tableau(cols,['Date','Libellé','Étiquette','Montant'],gros.map(x=>[{t:dd(x.d),col:RP.gr},coupe(x.n,wl),{t:x.tags[0]||'—',col:RP.gr},fmt(x.m)])
+      .concat([{tot:true,c:['Total',`${gros.length} achat${gros.length>1?'s':''}`,fk(gT/N)+' / mois',fmt(gT)]}]));}
+   // 3.3
+   if(R.remb.length){
+    sousNote('3.3','Remboursements','L\'argent qu\'on t\'a rendu, rangé selon ce qu\'il rembourse. Il n\'est pas compté comme un revenu dans le taux d\'épargne.');
+    const G={};R.remb.forEach(x=>{const s=x.pour!=='pl'&&x.pour!=='exc'?(D.projets||[]).find(p=>p.id===x.pour):null;
+      const k=x.pour==='pl'?'Tes Plaisirs':x.pour==='exc'?'Dépenses exceptionnelles':'Séjour'+(s?' · '+s.nom:'s');const o=G[k]=G[k]||{n:0,t:0,max:0};o.n++;o.t+=x.m;if(MAX_RE.test(x.n))o.max+=x.m;});
+    const L=Object.entries(G).sort((a,b)=>b[1].t-a[1].t),T=L.reduce((a,[,o])=>a+o.t,0),TM=L.reduce((a,[,o])=>a+o.max,0),TN=L.reduce((a,[,o])=>a+o.n,0);
+    tableau([{w:2.6,a:'l'},{w:.8,a:'r'},{w:1,a:'r'},{w:1.1,a:'r'}],['Ce qu\'ils remboursent','Nombre','dont Max','Total'],
+      L.map(([k,o])=>[k,{t:String(o.n),col:RP.gr},o.max?fk(o.max):{t:'—',col:RP.gr},{t:fmt(o.t),col:RP.ve,bold:true}]).concat([{tot:true,c:['Total',String(TN),fk(TM),fmt(T)]}]));
+    note('Liste complète en annexe A.4.');}
+   // 3.4
+   if(M.L.length){
+    place(230);
+    sousNote('3.4','Avec Max','Les dépenses dont le libellé contient « Max », ce que Max t\'a remboursé, et ce qui reste à ta charge.');
+    const charge=M.paye-M.remb;
+    tuiles([['Payé',fk(M.paye),`${M.L.length} dépense${M.L.length>1?'s':''}`],['Remboursé par Max',fk(M.remb),M.paye?Math.round(M.remb/M.paye*100)+' % du payé':'',RP.ve],['À ta charge',fk(charge),fk(charge/N)+' par mois',RP.nv]],3);
+    const pm=R.mois.map(m=>M.L.filter(o=>o.k===m.k).reduce((a,o)=>a+(o.x.montant||0),0));
+    barresMois(pm,RP.nv,{H:60});
+    const E=parEtq(M.L.map(o=>({m:o.x.montant||0,tags:(o.x.tags||[]).map(etq).filter(Boolean).map(e=>e.nom),k:o.k})));
+    tableau([{w:1.6,a:'l'},{w:2,a:'l'},{w:1,a:'r'},{w:.7,a:'r'}],['Étiquette','','Payé','Achats'],E.slice(0,6).map(e=>[{t:e.n,dot:cE(e.n)},{bar:[e.tot/E[0].tot,cE(e.n)]},fmt(e.tot),{t:String(e.nb),col:RP.gr}]));
+    const iMx=pm.indexOf(Math.max(...pm)),sh=M.paye?pm[iMx]/M.paye:0;
+    if(N>1&&sh>=.5){const sj=M.L.filter(o=>o.k===R.mois[iMx].k&&sejourDe(o.x)),sjT=sj.reduce((a,o)=>a+(o.x.montant||0),0),reste=(M.paye-pm[iMx])/(N-1);
+      encadre('À retenir',`${cap(ml(R.mois[iMx].k))} concentre l'essentiel (${fk(pm[iMx])})${sjT>0?`, dont ${fk(sjT)} pour ${sejourDe(sj[0].x).nom}`:''}. Les autres mois, ce que vous partagez reste autour de ${fk(reste)} par mois.`);}
+    else encadre('À retenir',`Vos dépenses partagées sont plutôt régulières : ${fk(M.paye/N)} par mois en moyenne, dont ${fk(charge/N)} restent à ta charge.`);}
+   // 3.5
+   if(co.length){
+    const vir=co[0].coVir||0,nS=Math.max(...co.map(m=>m.coSem.length));
+    sousNote('3.5','Courses',`Le réel de chaque semaine face au virement prévu de ${fmt(vir)} par semaine. En rouge, une semaine au-dessus du prévu ; un écart positif est de l'argent non dépensé.`);
+    const cols=[{w:1,a:'l'}].concat(Array.from({length:nS},()=>({w:.9,a:'r'}))).concat([{w:1,a:'r',sep:true},{w:.9,a:'r'},{w:.9,a:'r'}]);
+    tableau(cols,['Mois'].concat(Array.from({length:nS},(_,i)=>'Sem. '+(i+1))).concat(['Réel','Prévu','Écart']),
+      co.map(m=>{const v=m.coVir||0,r=m.coSem.reduce((a,x)=>a+(x||0),0),p=v*m.coSem.length;
+        return[MN[parseInt(m.k.slice(5))-1]].concat(Array.from({length:nS},(_,i)=>{const x=m.coSem[i];return x===null||x===undefined?{t:'—',col:RP.gr}:{t:fmt(x),col:x>v?RP.rd:RP.tx};}))
+          .concat([{t:fmt(r),bold:true},{t:fmt(p),col:RP.gr},{t:sg(p-r),col:cl(p-r)}]);}));
+    const cach=R.mois.filter(m=>D.budgets[m.k]._hideCourses).map(m=>m.m);
+    if(cach.length)note(`${cach.join(', ')} : courses masquées dans le Budget, elles ne figurent pas ici.`);}
+  }}
+
+  // ================= 04 · ÉPARGNE =================
+  {const env=n=>/\bPEA\b/i.test(n)?'PEA':/\b(AV|ASV|assurance)/i.test(n)?'Assurance vie':/LDD/i.test(n)?'LDDS':/\bLEP\b/i.test(n)?'LEP':/\bPER\b/i.test(n)?'PER':/livret/i.test(n)?'Livret Jeune':'Autre';
+   const E={};R.mois.forEach(m=>m.epL.forEach(x=>{if(!(x.m>0))return;const e=env(x.n);E[e]=E[e]||{};E[e][m.k]=(E[e][m.k]||0)+x.m;}));
+   const projets=(D.projets||[]).filter(p=>p.type!=='sejour');
+   ouverture('E','04','Épargne','Combien tu mets de côté, sur quelles enveloppes, et ce que tu en reprends. L\'épargne nette (versé − retiré) est le vrai chiffre : c\'est ce qui fait grandir ton patrimoine.',
+     ['4.1 Taux d\'épargne','4.2 Versements par enveloppe'].concat(projets.length?['4.3 Projets']:[]));
+   // 4.1
+   sousNote('4.1','Taux d\'épargne mois par mois','La part de tes revenus réellement mise de côté chaque mois. La zone dorée est au-dessus de l\'objectif de 20 %.');
+   {const L=B.lignes,H=80,mx=Math.max(25,...L.map(x=>x.tx||0))*1.15,n=L.length,X=i=>n>1?X0+24+i*(LW-48)/(n-1):X0+LW/2;
+    place(H+40);y+=14;const y0=y,Yy=v=>y0+H-Math.max(0,v)/mx*H;
+    doc.rect(X0,y0,LW,Yy(20)-y0,teinte(RP.gd,.14));
+    doc.ligne(X0,y0+H,X1,y0+H,'#DCD8D0',.6);
+    doc.tirets(X0,Yy(20),X1,Yy(20),RP.or2,.8);doc.texte(X1-2,Yy(20)-3,'objectif 20 %',{size:7,col:RP.or2,align:'r'});
+    for(let i=1;i<n;i++)doc.ligne(X(i-1),Yy(L[i-1].tx||0),X(i),Yy(L[i].tx||0),RP.nv,1.6);
+    L.forEach((x,i)=>{const yy=Yy(x.tx||0);doc.cercle(X(i),yy,2.6,RP.nv);doc.texte(X(i),yy-6,pc(x.tx||0),{size:7.5,bold:true,col:RP.nv,align:'c'});doc.texte(X(i),y0+H+12,x.m,{size:7.5,col:'#555A66',align:'c'});});
+    y=y0+H+16;
+    const au=L.filter(x=>(x.tx||0)>=20).map(x=>ml(x.k));
+    encadre('À retenir',[`Taux d'épargne sur la période : **${pc(B.tx)}**${B.tx>=20?', au-dessus de l\'objectif':`, soit ${pc(20-B.tx)} sous l'objectif`}.`,
+      au.length?`Objectif tenu en ${au.join(', ')} (${au.length} mois sur ${N}).`:`Objectif de 20 % jamais atteint sur la période.`]);}
+   // 4.2
+   sousNote('4.2','Versements par enveloppe','Où est allé chaque euro épargné, puis ce qui en a été retiré.');
+   {const rM=m=>R.retr.filter(x=>x.k===m.k).reduce((a,x)=>a+x.m,0);
+    const cols=[{w:1.5,a:'l'}].concat(R.mois.map(()=>({w:.8,a:'r'}))).concat([{w:1,a:'r',sep:true}]);
+    const rows=Object.entries(E).sort((a,b)=>Object.values(b[1]).reduce((s,v)=>s+v,0)-Object.values(a[1]).reduce((s,v)=>s+v,0))
+      .map(([e,o])=>[e].concat(R.mois.map(m=>o[m.k]?fk(o[m.k]):{t:'—',col:RP.gr})).concat([{t:fk(Object.values(o).reduce((a,b)=>a+b,0)),bold:true}]));
+    rows.push({tot:true,c:['Total versé'].concat(R.mois.map(m=>fk(m.ep))).concat([fk(ep)])});
+    rows.push([{t:'Retraits',col:RP.rd}].concat(R.mois.map(m=>{const r=rM(m);return r?{t:'−'+fk(r),col:RP.rd}:{t:'—',col:RP.gr};})).concat([{t:B.retr?'−'+fk(B.retr):'—',col:RP.rd,bold:true}]));
+    rows.push({tot:true,c:['Épargne nette'].concat(R.mois.map(m=>{const v=m.ep-rM(m);return{t:sgk(v),col:cl(v)};})).concat([{t:sgk(ep-B.retr),col:cl(ep-B.retr)}])});
+    tableau(cols,['Enveloppe'].concat(R.mois.map(m=>m.m)).concat(['Total']),rows);
+    const it=[B.retr>0?`Tu as versé ${fk(ep)} mais repris ${fk(B.retr)} : ton épargne nette est de **${sgk(ep-B.retr)}** sur la période.`:`Aucun retrait sur la période : tes ${fk(ep)} versés sont restés placés.`];
+    if(B.tx<20)it.push(`Pour atteindre 20 %, il faudrait verser environ **${fk(ep/N+tx20)} par mois**${B.retr>0?', sans retrait':''}.`);
+    encadre('À retenir',it);}
+   // 4.3
+   if(projets.length){
+    sousNote('4.3','Projets','Où en est chaque projet, et ce qu\'il demande pour être tenu à temps.');
+    const cols=[{w:1.9,a:'l'},{w:1.1,a:'l'},{w:.8,a:'r'},{w:.8,a:'r'},{w:2.6,a:'l'}],wp=largCol(cols,4)-12;
+    tableau(cols,['Projet','','Atteint','Cible','Où tu en es'],projets.map(p=>{const S=pjEtat(p);
+      const ph=p.fini?'terminé':(S.phrase||'')+(p.echeance?' · '+ml(p.echeance)+' '+p.echeance.slice(0,4):'');
+      return[{t:coupe(p.nom,largCol(cols,0)-60),tag:p.type==='depense'?'dépense':'épargne'},{bar:[S.pc/100,S.pc>=100?RP.ve:RP.gd]},fk(S.a),{t:fk(S.c),col:RP.gr},{t:coupe(ph,wp,8.1),col:RP.tx2}];}));}
   }
-  // Pieds de page
-  const n=doc.pages.length;
-  doc.pages.forEach((ops,i)=>{doc.ops=ops;doc.ligne(X0,PDF_H-34,X1,PDF_H-34,FI,.5);
-    doc.texte(X0,PDF_H-24,'Fortis · Bilan '+Y,{size:7,col:'#9a9ca5'});doc.texte(X1,PDF_H-24,(i+1)+' / '+n,{size:7,col:'#9a9ca5',align:'r'});});
+
+  // ================= 05 · PATRIMOINE =================
+  const moisL=k=>MN[parseInt(k.slice(5))-1].toLowerCase()+' '+k.slice(0,4);
+  const moisC=k=>MS[parseInt(k.slice(5))-1].toLowerCase()+' '+k.slice(0,4);
+  if(C){const S=D.patrimoine.snapshots,pts=C.pts,courant=String(new Date().getFullYear())===String(Y);
+   const pea=(S[C.fin]&&S[C.fin]._pea)||(courant?D.pea:null),posP=pea?(pea.positions||[]).filter(p=>peaVal(p)>0):[];
+   const snapF=S[C.fin]||{},avL=(snapF.epargne||[]).filter(x=>x.type==='av'&&x.valeur>0),livL=(snapF.epargne||[]).filter(x=>(x.type==='livret'||x.type==='ldd')&&x.valeur>0);
+   const pr=D.pret&&D.pret.capital>0?D.pret:null,obj=D.objectifPatrimoine||0;
+   const subs=['5.1 Évolution','5.2 Répartition','5.3 Rendement par enveloppe'];if(posP.length)subs.push('5.4 PEA');if(avL.length||livL.length)subs.push('5.5 Assurance vie & livrets');if(pr)subs.push('5.6 Prêt étudiant');if(obj)subs.push('5.7 Objectif');
+   ouverture('A','05','Patrimoine','Ce que tu possèdes, ce que tu dois, et comment tes placements se sont comportés. Les comptes courants sont exclus : on ne regarde que l\'épargne, les placements et le prêt.',subs);
+   tuiles([['Patrimoine net',fk(P1.net),'fin '+moisL(C.fin),cl(P1.net)],['Évolution du net',sgk(P1.net-P0.net),'depuis fin '+moisL(C.base),cl(P1.net-P0.net)],['Actifs',fk(P1.actifs),'hors comptes courants',RP.nv],['Passifs',fk(P1.passifs),pr?'prêt étudiant':'',RP.rd]],4);
+   // 5.1
+   sousNote('5.1','Évolution mois par mois','Tes actifs à la fin de chaque mois figé, la variation par rapport au mois précédent, et le patrimoine net une fois le prêt déduit.');
+   {const n=pts.length,H=84,v=pts.map(p=>p.actifs),mn=Math.min(...v)*.95,mx=Math.max(...v)*1.04||1,X=i=>n>1?X0+14+i*(LW-28)/(n-1):X0+LW/2;
+    place(H+40);y+=14;const y0=y,Yy=a=>y0+H-(a-mn)/((mx-mn)||1)*H;
+    if(n>1)doc.chemin(pts.map((p,i)=>[X(i),Yy(p.actifs)]).concat([[X(n-1),y0+H],[X(0),y0+H]]),null,0,teinte(RP.gd,.3));
+    doc.ligne(X0,y0+H,X1,y0+H,'#DCD8D0',.6);
+    for(let i=1;i<n;i++)doc.ligne(X(i-1),Yy(v[i-1]),X(i),Yy(v[i]),RP.nv,1.6);
+    pts.forEach((p,i)=>{doc.cercle(X(i),Yy(p.actifs),2.2,RP.nv);doc.texte(X(i),y0+H+12,MS[parseInt(p.k.slice(5))-1],{size:7,col:'#555A66',align:'c'});});
+    const iM=v.indexOf(Math.max(...v)),im=v.indexOf(Math.min(...v));
+    doc.texte(X(iM),Yy(v[iM])-6,fk(v[iM]),{size:7.5,bold:true,align:'c'});if(im!==iM)doc.texte(X(im),Yy(v[im])+12,fk(v[im]),{size:7.5,align:'c'});
+    y=y0+H+16;
+    tableau([{w:1.4,a:'l'},{w:1.1,a:'r'},{w:1,a:'r'},{w:1.1,a:'r',sep:true},{w:1.2,a:'r'}],['Mois','Actifs','Variation','Passifs','Patrimoine net'],
+      pts.map((p,i)=>{const d=i?p.actifs-pts[i-1].actifs:null;return[cap(moisL(p.k)),{t:fmt(p.actifs),bold:true},d===null?{t:'—',col:RP.gr}:{t:sg(d),col:cl(d)},{t:fmt(p.passifs),col:RP.gr},{t:fmt(p.net),col:cl(p.net)}];}));}
+   // 5.2
+   const COLT={pea:RP.nv,av:RP.gd,livret:RP.co,ldd:'#9D97B5',immo:'#C98500'};
+   sousNote('5.2','Répartition des actifs','Le poids de chaque enveloppe au début et à la fin de la période.');
+   {const lst=k=>((S[k]||{}).epargne||[]).concat((S[k]||{}).immobilier||[]).filter(x=>x.valeur>0);
+    const L0=lst(C.base),L1=lst(C.fin),T0=L0.reduce((a,x)=>a+x.valeur,0)||1,T1=L1.reduce((a,x)=>a+x.valeur,0)||1;
+    const noms=[...new Set(L1.concat(L0).map(x=>x.nom))],val=(L,nm)=>L.filter(x=>x.nom===nm).reduce((a,x)=>a+x.valeur,0),typ=nm=>(L1.concat(L0).find(x=>x.nom===nm)||{}).type;
+    tableau([{w:1.6,a:'l'},{w:1,a:'r'},{w:.6,a:'r'},{w:1,a:'r',sep:true},{w:.6,a:'r'},{w:1.4,a:'l'}],['Enveloppe','Fin '+moisC(C.base),'Poids','Fin '+moisC(C.fin),'Poids',''],
+      noms.sort((a,b)=>val(L1,b)-val(L1,a)).map(nm=>{const a=val(L0,nm),b=val(L1,nm),c=COLT[typ(nm)]||'#9A9CA5';return[{t:nm,dot:c},fk(a),{t:Math.round(a/T0*100)+' %',col:RP.gr},{t:fk(b),bold:true},Math.round(b/T1*100)+' %',{bar:[b/T1,c]}];})
+      .concat([{tot:true,c:['Total des actifs',fk(T0),'100 %',fk(T1),'100 %','']}]));}
+   // 5.3
+   sousNote('5.3','Rendement par enveloppe','La question clé : ton patrimoine a-t-il grandi parce que tu as versé, ou parce que tes placements ont travaillé ? Le rendement retire tes versements et rajoute tes retraits ; il ne reste que ce que l\'enveloppe a gagné ou perdu toute seule.');
+   {const cleN=n=>/\bPEA\b/i.test(n)?'pea':/\b(AV|ASV)\b|assurance/i.test(n)?'av':/LDD/i.test(n)?'ldd':/livret/i.test(n)?'livret':null;
+    const po=C.postes.filter(o=>o.sec!=='passifs'),cleP=o=>o.type==='pea'||o.type==='av'||o.type==='ldd'||o.type==='livret'?o.type:null;
+    const V={},Rt={};let nonV=0,nonR=0;
+    (C.ev.mois||[]).forEach(k=>{const b=D.budgets[k];if(!b)return;
+      (b.epargne||[]).forEach(x=>{const c=cleN(x.nom||'');if(c&&po.some(o=>cleP(o)===c))V[c]=(V[c]||0)+(x.montant||0);else nonV+=x.montant||0;});
+      (b.revenus||[]).filter(x=>x.retrait).forEach(x=>{const c=cleN(x.nom||'');if(c&&po.some(o=>cleP(o)===c))Rt[c]=(Rt[c]||0)+(x.montant||0);else nonR+=x.montant||0;});});
+    const vu={};const rows=po.map(o=>{const c=cleP(o),pris=c&&!vu[c];if(pris)vu[c]=1;const vv=pris?V[c]||0:0,r=pris?Rt[c]||0:0;return{o,vv,r,rd:o.fin-o.deb-vv+r};});
+    tableau([{w:1.6,a:'l'},{w:1,a:'r'},{w:1,a:'r'},{w:1,a:'r'},{w:1,a:'r'},{w:1.1,a:'r',sep:true}],['Enveloppe','Début','+ Versé','− Retiré','Fin','Rendement'],
+      rows.map(({o,vv,r,rd})=>[{t:o.nom,dot:COLT[o.type]||'#9A9CA5'},fk(o.deb),vv?'+'+fk(vv):{t:'—',col:RP.gr},r?'−'+fk(r):{t:'—',col:RP.gr},fk(o.fin),{t:sgk(rd),col:cl(rd),bold:true}])
+      .concat([{tot:true,c:['Total','','+'+fk(C.ev.vers),'−'+fk(C.ev.ret),'',{t:sgk(C.ev.perf),col:cl(C.ev.perf)}]}]));
+    const pos=rows.filter(x=>x.rd>=1).sort((a,b)=>b.rd-a.rd),neg=rows.filter(x=>x.rd<=-1).sort((a,b)=>a.rd-b.rd),it=[];
+    if(pos.length)it.push(`${pos.map(x=>`${x.o.nom} (${sgk(x.rd)})`).join(', ')} ${pos.length>1?'ont':'a'} travaillé.`);
+    if(neg.length)it.push(`${neg.map(x=>`${x.o.nom} (${sgk(x.rd)})`).join(', ')} ${neg.length>1?'ont':'a'} perdu de la valeur hors versements.`);
+    if(nonV+nonR>=1)it.push(`${nonV?fk(nonV)+' versés':''}${nonV&&nonR?' et ':''}${nonR?fk(nonR)+' retirés':''} n'ont pas pu être rattachés à une enveloppe (libellé sans PEA, AV, LDDS ou Livret) : ils pèsent sur le total sans apparaître sur une ligne.`);
+    if(it.length)encadre('À retenir',it);}
+   // 5.4
+   if(posP.length){
+    const pt=posP.reduce((a,p)=>a+peaVal(p),0),pvt=posP.reduce((a,p)=>a+peaPV(p),0),liq=Math.max(0,pea.liquidites||0);
+    const planCles=PEA_PLAN.detenues.concat(PEA_PLAN.ouvrir),dansPlan=p=>planCles.some(x=>x[1].split('|').some(k=>sansAccent(p.nom).includes(k)));
+    const tenues=planCles.filter(x=>planPos(posP,x[1])).length;
+    const libres=PEA_PLAN.ouvrir.slice(0,PEA_PLAN.libre).filter(x=>!planPos(posP,x[1]));
+    const proch=(libres.find(x=>x[1]===D.peaPlanChoix)||libres.slice().sort((a,b)=>planCours(a[1],a[3])-planCours(b[1],b[3]))[0]||PEA_PLAN.ouvrir.find(x=>!planPos(posP,x[1]))||[])[0];
+    const vise=PEA_PLAN.poids;
+    sousNote('5.4','PEA',`Tes lignes ${courant?'aujourd\'hui':'à fin '+moisL(C.fin)}, leur poids, leur plus-value, et l'avancement du plan ${PEA_PLAN.version} (${planCles.length} lignes à ${pc(vise)} chacune).`);
+    const cols=[{w:1.6,a:'l'},{w:1.3,a:'l'},{w:1,a:'r'},{w:.7,a:'r'},{w:.6,a:'r'},{w:1,a:'r',sep:true},{w:.7,a:'r'}];
+    tableau(cols,['Ligne','Secteur','Valeur','Poids','Visé','Plus-value','%'],
+      posP.slice().sort((a,b)=>peaVal(b)-peaVal(a)).map(p=>{const inv=(p.qte||0)*(p.pru||0);return[coupe(p.nom,largCol(cols,0)-12),{t:coupe(secteurDe(p).replace('Biens de consommation','Conso.'),largCol(cols,1)-12),col:RP.gr},fmt(peaVal(p)),{t:pc(peaVal(p)/pt*100),bold:true},{t:dansPlan(p)?pc(vise):'—',col:RP.gr},{t:sg(peaPV(p)),col:cl(peaPV(p))},{t:inv?pc(peaPV(p)/inv*100):'—',col:RP.gr}];})
+      .concat([{tot:true,c:['Titres','',fmt(pt),'','',{t:sg(pvt),col:cl(pvt)},'']}]));
+    tuiles([['Liquidités',fmt(liq),'sur le PEA',RP.nv],['Dividendes '+Y,fmt(C.peaDiv||0),'',RP.ve],['Total versé',courant?fk(peaVerse()):'—','depuis l\'ouverture',RP.nv],['Plan '+PEA_PLAN.version,tenues+' / '+planCles.length,proch?'prochaine : '+proch:'plan complet']],4);
+    const lourdes=posP.filter(p=>dansPlan(p)&&peaVal(p)/pt*100>vise*2).length,it=[];
+    if(lourdes)it.push(`${lourdes} ligne${lourdes>1?'s pèsent':' pèse'} plus du double des ${pc(vise)} visés : c'est normal en début de plan, elles se diluent à chaque ouverture.`);
+    if(pea.ouverture||D.pea.ouverture){const o=pea.ouverture||D.pea.ouverture,a5=(+o.slice(0,4)+5)+o.slice(4);
+      it.push(a5>new Date().toISOString().slice(0,10)?`Le PEA aura 5 ans le **${a5.slice(8,10)}/${a5.slice(5,7)}/${a5.slice(0,4)}** : après cette date, retraits possibles sans clôture et gains exonérés d'impôt (prélèvements sociaux dus).`:`Ton PEA a plus de 5 ans depuis le ${a5.slice(8,10)}/${a5.slice(5,7)}/${a5.slice(0,4)} : retraits possibles sans clôture, gains exonérés d'impôt (prélèvements sociaux dus).`);}
+    if(it.length)encadre('À retenir',it);}
+   // 5.5
+   if(avL.length||livL.length){
+    sousNote('5.5','Assurance vie & livrets','Les enveloppes sans risque ou peu risquées : ce qu\'elles valent et ce qu\'elles rapportent.');
+    const dfr=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+    const rows=avL.map(it=>{const c=patConf(it.id)||{},ve=avVerse(it,C.fin),h8=c.ouverture?(+c.ouverture.slice(0,4)+8)+c.ouverture.slice(4):'';
+      return[it.nom,fmt(it.valeur),{t:(ve?'versé '+fk(ve):'versé non renseigné')+(h8?' · 8 ans le '+dfr(h8):''),col:RP.tx2},ve?{t:sg(it.valeur-ve),col:cl(it.valeur-ve)}:{t:'—',col:RP.gr}];})
+     .concat(livL.map(it=>{const c=patConf(it.id)||{},i=livInterets(it,+Y);
+      return[it.nom,fmt(it.valeur),{t:c.taux?`taux ${String(c.taux).replace('.',',')} % · intérêts estimés au 31/12`:'taux non renseigné',col:RP.tx2},i?{t:'~ '+sg(i),col:RP.ve}:{t:'—',col:RP.gr}];}));
+    tableau([{w:1.4,a:'l'},{w:1,a:'r'},{w:2.6,a:'l'},{w:1,a:'r'}],['Enveloppe','Valeur','Détail','Gain'],rows);}
+   // 5.6
+   if(pr){
+    const auj=new Date().toISOString().slice(0,7),diff=pr.debut&&auj<pr.debut,revM=rev/N;
+    const ech=pretEch(),dueAuj=!diff&&ech.length?(ech.find(e=>e.k===auj)||ech[ech.length-1]):null;
+    sousNote('5.6','Prêt étudiant',diff?`Le seul passif. Il ne baisse pas pendant le différé : tu ne paies que les intérêts. L'amortissement commence en ${moisL(pr.debut)}.`:`Le seul passif : il baisse chaque mois avec les échéances.${dueAuj?` Capital restant : ${fmt(dueAuj.avant)}.`:''}`);
+    tableau([{w:1,a:'l'},{w:1.2,a:'r'},{w:1.2,a:'r'},{w:.9,a:'r'},{w:1.3,a:'r',sep:true}],['Capital',diff?'Aujourd\'hui':'Taux','Dès '+moisC(pr.debut||auj),'Fin','Poids dans tes revenus'],
+      [[{t:fmt(pr.capital),bold:true},diff?fmt(pr.differe||0)+' / mois':String(pr.taux||0).replace('.',',')+' %',{t:fmt(pr.mensualite||0)+' / mois',bold:true},pr.fin?moisC(pr.fin):'—',{t:pc((pr.mensualite||0)/revM*100),col:RP.rd,bold:true}]]);
+    note(`Poids calculé sur tes revenus moyens de ${Y} (${fk(revM)} par mois). Il baissera avec ton premier salaire à temps plein.`);}
+   // 5.7
+   if(obj){
+    const Rt=rythmePat(),reste=obj-P1.actifs;let proj='';
+    if(reste<=0)proj='objectif atteint';
+    else if(Rt&&Rt.parMois>0){const m=Math.ceil(reste/Rt.parMois),[yy,mm]=C.fin.split('-').map(Number),t=yy*12+mm-1+m;proj=`au rythme actuel : ${MN[t%12].toLowerCase()} ${Math.floor(t/12)}`;}
+    else if(Rt)proj='progression négative : l\'objectif s\'éloigne';
+    sousNote('5.7','Objectif patrimoine',`Ton objectif porte sur les actifs, prêt non déduit.${Rt&&Rt.parMois>0&&reste>0?` La date est une projection : tes actifs ont progressé de ${fk(Rt.parMois)} par mois sur les ${Rt.mois} derniers mois.`:''}`);
+    const pcO=Math.min(1,P1.actifs/obj);
+    tableau([{w:1.4,a:'l'},{w:2.2,a:'l'},{w:.6,a:'r'},{w:1.9,a:'r'}],['Atteint / cible','','',''],[[{t:fk(P1.actifs)+' / '+fk(obj),bold:true},{bar:[pcO,pcO>=1?RP.ve:RP.gd]},{t:Math.round(P1.actifs/obj*100)+' %',bold:true},{t:proj,col:RP.tx2}]]);}
+  }
+
+  // ================= ANNEXE =================
+  {const exc=R.pl.filter(x=>x.exc).sort((a,b)=>a.d<b.d?-1:1),subs=['A.1 Méthode'];
+   if(R.retr.length)subs.push('A.2 Retraits');if(exc.length)subs.push('A.3 Exceptionnelles');if(R.remb.length)subs.push('A.4 Remboursements');
+   ouverture('X','A','Annexe','Les définitions de chaque chiffre du rapport et les listes complètes, pour vérifier ou retrouver une opération.',subs);
+   sousNote('A.1','Comment c\'est calculé','');
+   {const L=[['Mois pris en compte','Seuls les mois clos du Budget. Un mois ouvert fausserait les totaux.'],['Taux d\'épargne','Épargne versée ÷ (revenus − retraits d\'épargne − remboursements).'],['Plaisirs courants','Plaisirs − séjours − gros achats − exceptionnelles − remboursements fléchés Plaisirs.'],['Gros achat',`Dès ${GROS_SEUIL} € en Vêtements, Tech, Cadeaux ou Divers ; modifiable ligne par ligne.`],['Séjour','Plaisirs datés entre le début et la fin du séjour.'],['Cible −10 % / −20 %','Montant mensuel actuel × 0,9 ou × 0,8. Gain par an = la différence × 12.'],['Rendement','Variation de l\'enveloppe − versé + retiré.'],['Patrimoine net','Actifs (hors comptes courants) − passifs.'],['Tendance','Moyenne des 3 derniers mois comparée aux mois précédents.']];
+    const w1=150,w2=LW-w1;y+=7;
+    L.forEach(([a,b])=>{const h=hPara(b,w2-12,8.1,11.5)+7;place(h);doc.rect(X0,y,w1,h,RP.cr,RP.bd,.8);doc.rect(X0+w1,y,w2,h,null,RP.bd,.8);
+      doc.texte(X0+6,y+11,a,{size:8.1,bold:true});para(X0+w1+6,y+11,b,w2-12,{size:8.1,lh:11.5});y+=h;});}
+   const liste=(num,titre,cols,tete,L,tot)=>{sousNote(num,titre,'');tableau(cols,tete,L.concat([{tot:true,c:tot}]));};
+   if(R.retr.length){const T=R.retr.reduce((a,x)=>a+x.m,0);
+    liste('A.2','Retraits d\'épargne',[{w:.9,a:'l'},{w:3.4,a:'l'},{w:1,a:'r'}],['Mois','Libellé','Montant'],R.retr.map(x=>[{t:MN[parseInt(x.k.slice(5))-1],col:RP.gr},coupe(x.n,330),fmt(x.m)]),['Total',`${R.retr.length} retrait${R.retr.length>1?'s':''}`,fmt(T)]);}
+   if(exc.length){const T=exc.reduce((a,x)=>a+x.m,0);
+    liste('A.3','Dépenses exceptionnelles',[{w:.9,a:'l'},{w:3.4,a:'l'},{w:1,a:'r'}],['Date','Libellé','Montant'],exc.map(x=>[{t:dd(x.d),col:RP.gr},coupe(x.n,330),fmt(x.m)]),['Total',`${exc.length} dépense${exc.length>1?'s':''}`,fmt(T)]);}
+   if(R.remb.length){const T=R.remb.reduce((a,x)=>a+x.m,0),pour=x=>{if(x.pour==='pl')return'Plaisirs';if(x.pour==='exc')return'Except.';const s=(D.projets||[]).find(p=>p.id===x.pour);return s?s.nom:'Séjour';};
+    liste('A.4','Tous les remboursements',[{w:.9,a:'l'},{w:2.6,a:'l'},{w:1,a:'l'},{w:1,a:'r'}],['Mois','Libellé','Rembourse','Montant'],R.remb.map(x=>[{t:MN[parseInt(x.k.slice(5))-1],col:RP.gr},coupe(x.n,260),{t:pour(x),col:RP.gr},fmt(x.m)]),['Total',`${R.remb.length} remboursement${R.remb.length>1?'s':''}`,'',fmt(T)]);}
+  }
+
+  // ================= QUATRIÈME DE COUVERTURE =================
+  ch='BK';nouvellePage();
+  {const cx=PDF_W/2;doc.rect(0,0,PDF_W,PDF_H,RP.nv);
+   rpMarque(doc,cx-35,330,70,'#ffffff',RP.gd);
+   doc.texte(cx+7,448,'FORTIS',{font:'serif',size:34,cs:14,col:'#ffffff',align:'c'});
+   doc.texte(cx,466,'FORTIS FORTUNA ADIUVAT',{font:'serif',size:9,cs:3,col:RP.gd,align:'c'});
+   doc.texte(cx,480,'« La fortune sourit aux audacieux »',{size:9,italic:true,col:'#A9A6B8',align:'c'});
+   doc.texte(cx,PDF_H-34,`Rapport annuel ${Y} · Raphaël BOTTO · édité le ${edite} avec Fortis`,{size:8,col:'#8C89A0',align:'c'});}
+
+
+  // ================= SOMMAIRE =================
+  {doc.ops=doc.pages[pageSom];let yy=104;
+   const NUM={S:'0',B:'1',P:'2',V:'3',E:'4',A:'5',X:'A'};
+   ['S','B','P','V','E','A','X'].filter(c=>debutChap[c]).forEach(c=>{
+     const num=NUM[c];
+     doc.texte(X0+24,yy,num,{size:17,bold:true,col:'#9A97A8',align:'c'});
+     doc.texte(X0+48,yy-2,CHAP[c].toUpperCase(),{size:9,bold:true,cs:.6});
+     doc.texte(X1-14,yy-2,'p. '+debutChap[c],{size:9,col:'#9A97A8',align:'r'});
+     yy+=14;const L=sousParChap[c]||[],half=Math.ceil(L.length/2);
+     L.forEach((t,j)=>{const col=j<half?0:1,row=j<half?j:j-half;doc.cercle(X0+52+col*230,yy+row*11-2.6,1.6,RP.gd);doc.texte(X0+58+col*230,yy+row*11,t,{size:8,col:RP.tx2});});
+     yy+=half*11+14;});}
+  // ================= BARRES DE TITRE ET PIEDS DE PAGE =================
+  doc.pages.forEach((ops,i)=>{if(i===0||(meta[i]||{}).ch==='BK')return;doc.ops=ops;const m=meta[i]||{};
+    const t=m.ch==='SOM'?'Sommaire':(CHAP[m.ch]||'')+(m.titre?' — '+m.titre:'');
+    doc.rrect(18,20,PDF_W-36,32,9,RP.gd);doc.texte(34,41,t,{size:14.5,bold:true});
+    doc.texte(PDF_W-34,40,'FORTIS',{font:'serif',size:9.5,cs:3,col:RP.nv,align:'r'});rpMarque(doc,PDF_W-34-(6*9.5*.62+18)-20,28,16,RP.nv,'#ffffff');
+    doc.rrect(X0,PDF_H-31,18,15,4,RP.gd);doc.texte(X0+9,PDF_H-20.5,String(i+1),{size:7.5,bold:true,col:'#ffffff',align:'c'});
+    rpMarque(doc,X0+25,PDF_H-29,10,RP.nv,RP.gd);const w=doc.texte(X0+38,PDF_H-20.5,'FORTIS',{font:'serif',size:8,cs:2.5,col:RP.nv});
+    doc.texte(X0+42+w,PDF_H-20.5,'· Rapport annuel '+Y+' · document personnel',{size:6.8,col:'#555555'});});
   return doc.octets();
 }
 async function biPdfPartager(){
   const nom='Bilan_Fortis_'+biAn+'.pdf';
   let octets;
-  try{octets=biPdfConstruire(biAn);}catch(e){closeOv();setTimeout(()=>openOv('Export PDF',`<div style="font-size:14px;color:var(--tx2)">La création du PDF a échoué : ${e.message}</div>`,null),70);return;}
+  try{octets=rapPdf(biAn);}catch(e){closeOv();setTimeout(()=>openOv('Export PDF',`<div style="font-size:14px;color:var(--tx2)">La création du PDF a échoué : ${e.message}</div>`,null),70);return;}
   const blob=new Blob([octets],{type:'application/pdf'});
   try{
     const f=new File([blob],nom,{type:'application/pdf'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Bilan Fortis '+biAn});closeOv();return;}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});closeOv();return;}
   }catch(e){if(e&&e.name==='AbortError'){closeOv();return;}}
   // Repli : téléchargement direct
   try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();a.remove();}catch(e){}
@@ -4966,7 +5438,7 @@ function csvAn(Y){
   const nom='fortis_operations_'+(Y||'tout')+'.csv',blob=new Blob(['\uFEFF'+L.join('\r\n')],{type:'text/csv;charset=utf-8'});
   closeOv();
   try{const f=new File([blob],nom,{type:'text/csv'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Opérations Fortis'}).catch(()=>{});return;}}catch(e){}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return;}}catch(e){}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();a.remove();}catch(e){}
 }
 
@@ -6936,7 +7408,7 @@ function exportData(){
     const f=new File([blob],nom,{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){
       partage=true;
-      navigator.share({files:[f],title:'Données Fortis'}).catch(e=>{if(!e||e.name!=='AbortError')telechargement();});
+      navigator.share({files:[f]}).catch(e=>{if(!e||e.name!=='AbortError')telechargement();});
     }
   }catch(e){partage=false;}
   if(!partage)telechargement();
