@@ -1225,6 +1225,7 @@ function newMonth(prev,mk){
   });
   if(!p._nonReportes.length)delete p._nonReportes;
   p.plaisirs=[];p.courses.semaines.forEach(s=>{s.reel=null;});
+  (p.revenus||[]).forEach(i=>{if(cbLigne(i)){i.montant=0;i.cbAuto=1;}});   // cashback Metal : réestimé pour le nouveau mois
   p.epargne.forEach(i=>{i.statut='Planifié';i.date=dateMoisSuivant(i.date,mk);});
   p._isNew=true;return p;
 }
@@ -1279,6 +1280,7 @@ function sv(){
   _svN++;
   try{peaSync();}catch(e){}
   try{peaLiqSync();}catch(e){}
+  try{cbSync();}catch(e){}
   try{localStorage.setItem('bb3',JSON.stringify(D));}catch(e){ok=false;}
   svAlerte(!ok);
 }
@@ -1715,6 +1717,7 @@ function apresClotureGo(nk,ev){
 }
 
 function renderB(){
+  try{cbSync();}catch(e){}
   setTimeout(majFab,0);
   setTimeout(majEpingleUI,0);
   setTimeout(renderFinMois,0);
@@ -1796,7 +1799,7 @@ function renderB(){
     its.forEach(item=>{
       const pl=item.statut==='Planifié',stAut=item.statut&&!pl&&item.statut!=='Débité'&&item.statut!=='Fait'?item.statut:'';
       const et=cat.key==='plaisirs'?etqInline(item.tags):'';
-      const meta=cat.ns?item.compte||'':[pl?'<span class="rpl">Planifié</span>':'',dCourt(item.date),item.compte,stAut,et].filter(Boolean).join(' · ');
+      const meta=cat.ns?[item.cbAuto?'<span class="rpl">Planifié</span> cashback estimé':'',item.compte].filter(Boolean).join(' · '):[pl?'<span class="rpl">Planifié</span>':'',dCourt(item.date),item.compte,stAut,et].filter(Boolean).join(' · ');
       const dot='';
       const stBtn=(!cat.ns&&pl&&!readonly)?stBouton(cat.key,item):'';
       rowsH.push(`<div class="row${readonly?'':' tap'}" onclick="rowTap('${cat.key}',${item.id},${!!readonly})"${readonly?'':` onpointerdown="lpStart('${cat.key}',${item.id},event)" onpointerup="lpStop()" onpointercancel="lpStop()" onpointermove="lpStop()" oncontextmenu="return false"`}>${stBtn}${ligneIcone(cat,item)}<div class="ri"><div class="rn">${item.nom}</div><div class="rm">${meta}</div>${item.ponctuel?`<div><span class="ptag"><i class="ti ti-pin"></i>ponctuelle</span></div>`:''}${item.exc?`<div><span class="ptag xtag"><i class="ti ti-sparkles"></i>exceptionnelle</span></div>`:''}${cat.key==='epargne'?projTag(item):''}${cat.key==='plaisirs'?plTags(item):cat.key==='revenus'&&item.retrait?`<div><span class="rtag"><i class="ti ti-arrows-exchange"></i>Retrait d'épargne</span></div>`:cat.key==='revenus'?rembTag(item):''}</div>
@@ -3727,7 +3730,9 @@ function rapPdf(Y){
   sousNote('1.3','Tes revenus','D\'où vient l\'argent qui entre. Les retraits d\'épargne et les remboursements apparaissent ici mais ne comptent pas dans le taux d\'épargne.');
   {const L=R.revL.slice(0,8),m0=L[0]?L[0].tot:1;tableau([{w:2.2,a:'l'},{w:.6,a:'r'},{w:1.1,a:'r'},{w:.6,a:'r'},{w:1.4,a:'l'}],['Libellé','Mois','Total','Part',''],
     L.map(x=>[x.n,{t:String(x.nb),col:RP.gr},fmt(x.tot),{t:Math.round(x.tot/rev*100)+' %',col:RP.gr},{bar:[x.tot/m0,RP.nv]}]));
-   note(R.revL.length>8?`Les 8 plus gros revenus de la période, sur ${R.revL.length}.`:'Tous les revenus de la période.');}
+   note(R.revL.length>8?`Les 8 plus gros revenus de la période, sur ${R.revL.length}.`:'Tous les revenus de la période.');
+   {const cbR=B.mois.reduce((a,k)=>a+(D.budgets[k].revenus||[]).filter(x=>cbLigne(x)&&!x.cbAuto).reduce((t,x)=>t+(x.montant||0),0),0);
+    if(cbR>0)note(`Cashback Metal : ${fmt(cbR)} reçus sur la période (0,2 % des paiements carte débités sur ${CB.compte}).`);}}
   sousNote('1.4','Où part l\'argent','La répartition de tes sorties, puis le même découpage mois par mois. Une case corail signale un mois au-dessus de la moyenne de la catégorie, une case verte un mois en dessous.');
   const CAT={charges:['Charges fixes','#d95926'],abonnements:['Abonnements','#199e70'],courses:['Courses','#c98500'],plaisirs:['Plaisirs & Autres','#d55181'],epargne:['Épargne','#3987e5']};
   {const ct2=Object.entries(B.cats).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),mx=ct2[0][1];
@@ -4829,11 +4834,55 @@ function pjSave(){
   if(i>=0)D.projets[i]=F;else D.projets.push(F);
   sv();closeOv();render();
 }
+
+// ============ CASHBACK METAL (0,2 % des paiements carte en € débités sur Bourso) ============
+const CB={compte:'Bourso',debut:'2026-04',taux:.2,plafond:20};   // carte Metal depuis avril 2026, 1er cashback en mai
+const CB_RE=/(avantage|cashback)/i,CB_RE2=/m[ée]tal/i;
+function cbLigne(x){return!!x&&CB_RE.test(x.nom||'')&&CB_RE2.test(x.nom||'')&&!/parrainage/i.test(x.nom||'');}
+function cbMoisSuiv(k){let[y,m]=k.split('-').map(Number);m++;if(m>12){m=1;y++;}return y+'-'+String(m).padStart(2,'0');}
+// Base et cashback d'un mois : Plaisirs et Abonnements débités sur Bourso (hors planifié et compte joint) + Courses réelles
+function cbMois(k){
+  const b=D.budgets&&D.budgets[k];if(!b||k<CB.debut)return null;
+  const ok=x=>x.compte===CB.compte&&x.statut!=='Planifié'&&(x.montant||0)>0;
+  const pl=(b.plaisirs||[]).filter(x=>ok(x)&&!(x.tags||[]).includes('joint')).reduce((a,x)=>a+x.montant,0);
+  const ab=(b.abonnements||[]).filter(ok).reduce((a,x)=>a+x.montant,0);
+  const co=b._hideCourses||!b.courses?0:(b.courses.semaines||[]).filter(w=>w.reel!==null&&w.reel!==undefined).reduce((a,w)=>a+(w.reel||0),0);
+  const base=pl+ab+co,cb=Math.min(CB.plafond,Math.round(base*CB.taux)/100);
+  return{pl,ab,co,base,cb,nbCo:b.courses?(b.courses.semaines||[]).filter(w=>w.reel!==null&&w.reel!==undefined).length:0};
+}
+// Préremplit la ligne « Avantages Bourso MÉTAL » du mois suivant (estimation tant que tu n'as pas saisi le vrai montant)
+function cbSync(){
+  Object.keys(D.budgets||{}).forEach(k=>{const b=D.budgets[k];if(!b||b._closed)return;
+    const kp=moisPrecCle(k);if(kp<CB.debut||!D.budgets[kp])return;
+    const L=(b.revenus||[]).find(cbLigne);if(!L||!(L.cbAuto||!(L.montant>0)))return;
+    const E=cbMois(kp);if(!E)return;L.montant=E.cb;L.cbAuto=1;});
+}
+function cbPuce(){
+  const k=bk(cm,cy),E=cbMois(k);if(!E)return'';
+  return`<button type="button" onclick="cbDetail()"><i class="ti ti-credit-card"></i>Cashback ≈ ${fmt(E.cb)} · en ${MS[parseInt(cbMoisSuiv(k).slice(5))-1].toLowerCase()}</button>`;
+}
+function cbDetail(){
+  const k=bk(cm,cy),E=cbMois(k);if(!E)return;const ks=cbMoisSuiv(k),mS=MN[parseInt(ks.slice(5))-1].toLowerCase();
+  const auj=new Date(),enCours=k===auj.getFullYear()+'-'+String(auj.getMonth()+1).padStart(2,'0');
+  const nj=new Date(+k.slice(0,4),+k.slice(5),0).getDate(),proj=enCours&&auj.getDate()<nj?Math.min(CB.plafond,Math.round(E.base/auj.getDate()*nj*CB.taux)/100):null;
+  const L=D.budgets[ks]&&(D.budgets[ks].revenus||[]).find(cbLigne);
+  const ligne=(col,t,s,v,c)=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid var(--bd1)"><span style="width:8px;height:8px;border-radius:50%;background:${col};flex-shrink:0"></span><div style="flex:1"><div style="font-size:14px">${t}</div><div style="font-size:12px;color:var(--tx2)">${s}</div></div><div style="text-align:right;font-size:14px">${fmt(v)}<div style="font-size:12px;color:var(--tx2)">+${fmt(c)}</div></div></div>`;
+  const pc=v=>Math.round(v*CB.taux)/100;
+  let h=`<div style="font-size:32px;font-weight:600;letter-spacing:-.02em">${fmt(E.cb)}</div>
+    <div style="font-size:13px;color:var(--tx2);margin:2px 0 10px">0,2 % de ${fmt(E.base)} débités sur ${CB.compte}${enCours?' à ce jour':''}${proj!==null?` · ≈ <b style="color:var(--tx1)">${fmt(proj)}</b> fin ${MN[cm].toLowerCase()} au même rythme`:''}</div>`;
+  h+=ligne('#d55181','Plaisirs & Autres','débités sur '+CB.compte+', hors compte joint',E.pl,pc(E.pl));
+  h+=ligne('#c98500','Courses',E.nbCo?E.nbCo+' semaine'+(E.nbCo>1?'s':'')+' saisie'+(E.nbCo>1?'s':''):'aucune semaine saisie',E.co,pc(E.co));
+  if(E.ab>0)h+=ligne('#199e70','Abonnements','débités sur '+CB.compte,E.ab,pc(E.ab));
+  h+=`<div style="font-size:12.5px;color:var(--tx2);line-height:1.5;padding:10px 0 4px;border-top:.5px solid var(--bd1)">Ne comptent pas : charges fixes (prélèvements et virements), compte joint, ce qui est débité sur un autre compte. Plafond : ${CB.plafond} € par mois.</div>`;
+  h+=`<div style="font-size:12.5px;color:var(--tx2);line-height:1.5;padding-bottom:6px"><i class="ti ti-arrow-right"></i> Versé en ${mS}${L?(L.cbAuto?` : la ligne « ${L.nom} » est préremplie avec cette estimation.`:` : « ${L.nom} » ${fmt(L.montant||0)} saisi.`):'.'}</div>`;
+  openOv('Cashback Metal · '+MN[cm].toLowerCase()+' '+cy,h,null);
+}
 // --- Puces des projets épinglés dans la carte Solde ---
 function renderProjChips(){
   const z=document.getElementById('pchips');if(!z)return;
   const L=(D.projets||[]).filter(p=>p.epingle&&!p.termine);
-  z.innerHTML=L.length?`<div class="pchips">${L.map(p=>`<button type="button" onclick="pjOuvrirDepuisSolde('${p.id}')"><i class="ti ${p.icon||'ti-target'}"></i>${p.nom} ${Math.round(pjEtat(p).pc)} %</button>`).join('')}</div>`:'';
+  let cbH='';try{cbH=cbPuce();}catch(e){}
+  z.innerHTML=L.length||cbH?`<div class="pchips">${cbH}${L.map(p=>`<button type="button" onclick="pjOuvrirDepuisSolde('${p.id}')"><i class="ti ${p.icon||'ti-target'}"></i>${p.nom} ${Math.round(pjEtat(p).pc)} %</button>`).join('')}</div>`:'';
 }
 function pjOuvrirDepuisSolde(id){go('projets');setTimeout(()=>openProjet(id),60);}
 // --- Rappel « à verser » dans la carte Épargne du budget ---
@@ -7354,6 +7403,7 @@ function svB(){
       if(obj.rembPour)a[i].rembPour=obj.rembPour;else delete a[i].rembPour;}
     if(cat==='epargne'){if(obj.projet)a[i].projet=obj.projet;else delete a[i].projet;}
     if(cat==='revenus'&&obj.retrait!==undefined)a[i].retrait=obj.retrait;
+    if(cat==='revenus'&&a[i].cbAuto&&anc&&montant!==anc.montant)delete a[i].cbAuto;
     if(cat==='charges'||cat==='abonnements'){if(obj.ponctuel)a[i].ponctuel=true;else delete a[i].ponctuel;}
     if(cat==='plaisirs'||cat==='charges'){if(obj.exc)a[i].exc=true;else delete a[i].exc;}}}
   else{b[cat].push(obj);goc().add(cat);}
