@@ -441,10 +441,10 @@ html[data-theme="dark"] .rtag{color:#7cb3f0}
 .rxck{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--bd2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;color:#fff}
 .rxck.on{background:var(--acc);border-color:var(--acc)}
 .rxh{font-size:11px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.07em;margin:12px 2px 6px}
-.rav{background:rgba(255,255,255,.13);border-radius:13px;padding:10px 12px;margin-top:12px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.rav{background:rgba(255,255,255,.13);border-radius:13px;padding:9px 12px 10px;margin-top:8px;cursor:pointer;-webkit-user-select:none;user-select:none}
 .rav-r1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .rav-a{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.78)}
-.rav-b{font-size:20px;font-weight:600;color:#fff;white-space:nowrap}
+.rav-b{font-size:17px;font-weight:600;color:#fff;white-space:nowrap}
 .rav-jg{height:6px;background:rgba(255,255,255,.22);border-radius:3px;margin-top:8px;overflow:hidden}
 .rav-jg i{display:block;height:100%;background:#fff;border-radius:3px}
 .rav-c{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:rgba(255,255,255,.82);margin-top:6px}
@@ -488,7 +488,7 @@ html[data-theme="dark"] .ab{color:#8B7CF0}
 .exr .b2.pos{color:var(--pos)}.exr .b2.neg{color:var(--neg)}
 .exi{width:112px;flex-shrink:0;text-align:right;background:var(--bg2);border:1px solid var(--bd2);border-radius:10px;padding:8px 10px;font-size:16px;color:var(--tx1);font-family:inherit;font-variant-numeric:tabular-nums;outline:none}
 .exi.ch{border-color:#8B7CF0;background:rgba(108,92,231,.13)}
-.sjl{margin-top:11px;border-top:.5px solid var(--bd1)}.sjl>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;border-bottom:.5px solid var(--bd1);font-size:14px;color:var(--tx1)}.sjl>div:last-child{border-bottom:0;margin-bottom:-8px}.sjl small{font-size:12px;color:var(--tx2);margin-left:6px;white-space:nowrap}.sjl b{font-weight:600;white-space:nowrap}
+.sjl{margin-top:11px;border-top:.5px solid var(--bd1)}.sjl>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;border-bottom:.5px solid var(--bd1);font-size:14px;color:var(--tx1)}.sjl>div:last-child{border-bottom:0;margin-bottom:-8px}.sjl.plat{margin:0;border:0}.sjl.plat>div:last-child{margin-bottom:0}.sjl small{font-size:12px;color:var(--tx2);margin-left:6px;white-space:nowrap}.sjl b{font-weight:600;white-space:nowrap}
 .etq small{font-size:11px;opacity:.75;margin-left:1px;position:relative;top:1px}.etq.sjp{border-style:dashed;background:transparent}
 .pjc{background:var(--bg1);border:.5px solid var(--bd1);border-radius:16px;padding:12px 13px;margin-bottom:9px;cursor:pointer}
 .pjc.fini{opacity:.55}
@@ -542,9 +542,9 @@ html[data-theme="dark"] .ab{color:#8B7CF0}
 .h3c span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.75)}
 .h3c b{display:block;font-size:16px;font-weight:600;color:#fff;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .evp{color:#b6f5cc;font-weight:600}.evn{color:#ffc2cc;font-weight:600}
-.pbar{height:7px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.22);margin-top:11px}
-.pbar i{display:block;height:100%;background:#4ade80;border-radius:4px 0 0 4px}
-.pbarl{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.85);margin-top:5px}
+.pbar{height:7px;border-radius:4px;overflow:hidden;background:var(--neg)}
+.pbar i{display:block;height:100%;background:#1D9E75;border-radius:4px 0 0 4px}
+.pbarl{display:flex;justify-content:space-between;font-size:13px;color:var(--tx1);margin-top:7px}
 .wkh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px 7px;font-size:11px;color:var(--tx2);border-bottom:1px solid var(--bd1);cursor:pointer}
 .wkh span{display:flex;align-items:center;gap:5px;min-width:0}
 .wkh b{color:var(--tx1);font-weight:600;font-size:12px;white-space:nowrap}
@@ -686,6 +686,16 @@ html[data-theme="light"] .rth button{color:#5B4BD6}
 
 /* ===== Patrimoine : versé AV, taux livrets ===== */
 .pr.prw{flex-wrap:wrap}
+.pr2{min-height:57px;cursor:pointer}.pr2 .pi{width:36px;height:36px;border-radius:11px;font-size:18px}.pr2 .pa{font-size:15px}.pr2 .pv{font-size:15px;font-weight:600}.pr2 .pe{display:block;margin:1px 0 0;font-size:12px;text-align:right}
+.fil{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;margin:-4px 0 11px;color:#B5822A;cursor:pointer}.fil.vio{color:#8B7CF0}.fil .rapx{position:static}
+html[data-theme="dark"] .fil:not(.vio){color:#E0A32E}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) .fil:not(.vio){color:#E0A32E}}
+#bcats .card{margin-bottom:8px}#bcats .ch{min-height:58px;padding:10px 13px;gap:12px}#bcats .ci{width:36px;height:36px;border-radius:11px;font-size:18px}#bcats .ct{font-size:15px}#bcats .repc{margin:4px 13px 8px}
+.avl{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:.5px solid var(--bd1);font-size:14px;color:var(--tx1)}.avl:first-child{border-top:0}.avl>div{flex:1;min-width:0}.avl small{display:block;font-size:12px;color:var(--tx2)}.avl b{font-weight:600;white-space:nowrap}.avl .ckb{margin:0}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}.tuiles button{background:var(--bg1);border:.5px solid var(--bd1);border-radius:15px;padding:12px 13px;text-align:left;font-family:inherit;color:var(--tx1);font-size:14px;font-weight:600;cursor:pointer}.tuiles i{display:block;font-size:20px;margin-bottom:5px}.tuiles small{display:block;font-size:12px;font-weight:400;color:var(--tx2);margin-top:1px}
+.hcl{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.82);margin-top:3px}
+.obm{background:var(--bg1);border:.5px solid var(--bd1);border-radius:15px;padding:12px 14px;margin-bottom:10px;cursor:pointer;font-size:14px;color:var(--tx1)}.obm>div:first-child{display:flex;justify-content:space-between;gap:8px}.obm b{font-weight:600;color:var(--pos)}.obm .op-tr{height:7px;margin:9px 0 1px}
+.acr{display:grid;grid-template-columns:minmax(0,1fr) 76px 84px;gap:8px;align-items:center;padding:10px 13px;border-top:.5px solid var(--bd1);font-size:13.5px;color:var(--tx1)}.acr:first-child{border-top:0;font-size:12px;color:var(--tx2)}.acr>*:not(:first-child){text-align:right;white-space:nowrap}.acr small{display:block;font-size:12px;color:var(--tx2)}
 .pfoot{flex-basis:100%;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 0 0 42px;padding-top:8px;border-top:.5px dashed var(--bd1);font-size:12px;color:var(--tx2)}
 .pfoot b{font-weight:600;white-space:nowrap}.pfoot em{font-style:normal;font-weight:500;opacity:.85;margin-left:5px}
 /* ===== Historique : journal des mois ===== */
@@ -830,7 +840,7 @@ html[data-theme="dark"] .pjc .ph.amb{color:#E0A32E}
 
 
 #scr-bilan .mhdr{justify-content:center;gap:18px}
-#scr-bilan .mhdr .ar{width:32px;height:32px;border-radius:50%;border:none;background:var(--bg2);color:var(--tx1);font-size:16px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-family:inherit;-webkit-appearance:none;appearance:none}
+#scr-bilan .ar{width:32px;height:32px;border-radius:50%;border:none;background:transparent;color:var(--tx1);font-size:16px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-family:inherit;-webkit-appearance:none;appearance:none}
 #scr-bilan .mhdr .mtitle{font-size:20px;font-weight:600}
 
 </style>
@@ -850,25 +860,16 @@ html[data-theme="dark"] .pjc .ph.amb{color:#E0A32E}
     <div id="finMois"></div>
     <div id="rob"></div>
     <div id="rappelB"></div>
-    <div class="hero" id="bHero">
+    <div class="hero" id="bHero" onclick="openMois()" style="cursor:pointer">
       <div class="hero-lbl" id="tsolLbl">Solde du mois</div>
       <div class="hero-val" id="tsol">0 €</div>
       <div class="h3c" id="hsub"><div><span>Revenus</span><b id="trev">0 €</b></div><div><span>Dépenses</span><b id="tdep">0 €</b></div><div><span>Épargne</span><b id="tepa">0 €</b></div></div>
       <div id="rav"></div>
-      <div id="pchips"></div>
     </div>
-    <div id="stRetard"></div>
     <div id="bFiltre"></div>
     <div id="bcats"></div>
+    <div id="btuiles"></div>
     <div id="bact"></div>
-    <!-- Graphique budget -->
-    <div class="stl" style="margin-top:8px">Répartition du budget</div>
-    <div class="chart-card">
-      <div id="bbars"></div>
-      <div class="chart-info" id="bInfo"></div>
-      <div id="bAlerte" style="margin-top:10px"></div>
-      <div class="tot2"><div class="l1"><span>Sorties</span><b id="btot">0 €</b></div><div class="l2" id="btot2"></div></div>
-    </div>
   </div>
 
   <!-- PATRIMOINE -->
@@ -880,34 +881,11 @@ html[data-theme="dark"] .pjc .ph.amb{color:#E0A32E}
     </div>
     <div id="pinBadgeP" class="pin-badge-zone"></div>
     <div id="pinInfoP"></div>
-    <div class="hero"><div class="hero-lbl">Patrimoine net</div><div class="hero-val" id="pnet">0 €</div><div class="hero-sub" id="psub"></div><div id="pevo"></div></div>
-    <div id="peb"></div>
+    <div class="hero" id="pHero" onclick="openAnalyses()" style="cursor:pointer"><div class="hero-lbl">Patrimoine net</div><div class="hero-val" id="pnet">0 €</div><div class="hero-sub" id="psub"></div><div id="pcourbe"></div></div>
     <div id="objPat"></div>
     <div id="snap-zone"></div>
     <div id="psecs"></div>
-    <!-- Graphique patrimoine -->
-    <div class="stl" style="margin-top:8px">Évolution du patrimoine</div>
-    <div class="chart-card" id="sparkcard">
-      <div class="spark-head">
-        <div>
-          <div class="spark-lbl">Épargne + immobilier</div>
-          <div class="spark-val" id="sparkval">—</div>
-        </div>
-        <span class="spark-chip" id="sparkchip"></span>
-      </div>
-      <div class="sp-per" id="sparkper"></div>
-      <div id="sparkwrap"></div>
-      <div class="spark-x" id="sparkx"></div>
-    </div>
-    <div class="stl" style="margin-top:8px">Répartition de l'épargne</div>
-    <div class="chart-card">
-      <div id="pdonut"></div>
-      <div class="chart-info" id="pInfo"></div>
-      <div id="pleg" style="display:none"></div><span id="ptot" style="display:none"></span><span id="pdtot" style="display:none"></span>
-    </div>
-    <!-- Épargne mensuelle moyenne -->
-    <div class="stl" style="margin-top:8px">Épargne livrets</div>
-    <div class="card" id="moy-card"></div>
+    <div id="ptuiles"></div>
   </div>
 
   <!-- HISTORIQUE -->
@@ -990,19 +968,68 @@ html[data-theme="dark"] .pjc .ph.amb{color:#E0A32E}
 <!-- SOUS-PAGE BILAN ANNUEL -->
 <div class="subpage" id="scr-bilan">
   <div class="snav">
-    <button class="bk" onclick="closeBilan()"><i class="ti ti-chevron-left"></i></button>
-    <span class="ttl">Bilan</span>
-    <button type="button" class="bipdf" onclick="biPDF()" aria-label="Exporter en PDF"><i class="ti ti-file-type-pdf"></i></button>
-  </div>
-  <div class="mhdr">
-    <button class="ar" onclick="chgAn(-1)"><i class="ti ti-chevron-left"></i></button>
-    <div class="mtitle" id="biAn">2026</div>
-    <button class="ar" onclick="chgAn(1)"><i class="ti ti-chevron-right"></i></button>
+    <button class="bk" onclick="biRetour()" aria-label="Retour"><i class="ti ti-chevron-left"></i></button>
+    <span class="ttl" id="biTtl">Bilan</span>
+    <button class="ar" onclick="chgAn(-1)" aria-label="Année précédente"><i class="ti ti-chevron-left"></i></button>
+    <b id="biAn" style="font-size:15px;font-weight:600;color:var(--tx1)">2026</b>
+    <button class="ar" onclick="chgAn(1)" aria-label="Année suivante"><i class="ti ti-chevron-right"></i></button>
+    <button type="button" class="bipdf" style="margin-left:6px" onclick="biPDF()" aria-label="Exporter en PDF"><i class="ti ti-file-type-pdf"></i></button>
   </div>
   <div id="biCorps"></div>
 </div>
 
 <!-- SOUS-PAGE PEA -->
+<div class="subpage" id="scr-mois">
+  <div class="snav">
+    <button class="bk" onclick="closeMois()" aria-label="Retour"><i class="ti ti-chevron-left"></i></button>
+    <span class="ttl" id="moisTitle">Analyse du mois</span>
+  </div>
+    <!-- Graphique budget -->
+    <div class="stl" style="margin-top:0">Répartition du budget</div>
+    <div class="chart-card">
+      <div id="bbars"></div>
+      <div class="chart-info" id="bInfo"></div>
+      <div id="bAlerte" style="margin-top:10px"></div>
+      <div class="tot2"><div class="l1"><span>Sorties</span><b id="btot">0 €</b></div><div class="l2" id="btot2"></div></div>
+    </div>
+    <div id="pchips"></div>
+    <div id="mact" style="margin-top:14px"></div>
+</div>
+
+<div class="subpage" id="scr-analyses">
+  <div class="snav">
+    <button class="bk" onclick="closeAnalyses()" aria-label="Retour"><i class="ti ti-chevron-left"></i></button>
+    <span class="ttl" id="anaTitle">Analyses</span>
+  </div>
+    <!-- Graphique patrimoine -->
+    <div class="stl" style="margin-top:0">Évolution du patrimoine</div>
+    <div class="chart-card" id="sparkcard">
+      <div class="spark-head">
+        <div>
+          <div class="spark-lbl">Épargne + immobilier</div>
+          <div class="spark-val" id="sparkval">—</div>
+        </div>
+        <span class="spark-chip" id="sparkchip"></span>
+      </div>
+      <div class="sp-per" id="sparkper"></div>
+      <div id="sparkwrap"></div>
+      <div class="spark-x" id="sparkx"></div>
+    </div>
+    <div class="stl" style="margin-top:8px">Répartition de l'épargne</div>
+    <div class="chart-card">
+      <div id="pdonut"></div>
+      <div class="chart-info" id="pInfo"></div>
+      <div id="pleg" style="display:none"></div><span id="ptot" style="display:none"></span><span id="pdtot" style="display:none"></span>
+    </div>
+    <!-- Épargne mensuelle moyenne -->
+    <div class="stl" style="margin-top:8px">Épargne livrets</div>
+    <div class="card" id="moy-card"></div>
+    <div class="stl" style="margin-top:8px">Évolution par compte</div>
+    <div class="card" id="anaCpt"></div>
+    <div class="stl" style="margin-top:8px">Actifs et passifs</div>
+    <div class="card" id="pevo" style="padding:13px"></div>
+</div>
+
 <div class="subpage" id="scr-pea">
   <div class="snav">
     <button class="bk" onclick="closePea()"><i class="ti ti-chevron-left"></i></button>
@@ -1715,7 +1742,7 @@ function majEpingleUI(){
   const hero=document.getElementById('bHero'),lbl=document.getElementById('tsolLbl');
   const st=b?statutEpingle(k):null;
   if(btn){
-    btn.style.display=b?'':'none';
+    btn.style.display=b&&st!=='epingle'?'':'none';
     btn.className='pin-btn'+(st==='epingle'?' on':'');
     btn.innerHTML=`<i class="ti ${st==='epingle'?'ti-pin-filled':'ti-pin'}"></i>`;
   }
@@ -1723,7 +1750,7 @@ function majEpingleUI(){
     bz.innerHTML=st==='prep'?`<span class="pbdg prep"><i class="ti ti-clock"></i> En préparation</span>`:'';
   }
   if(hero)hero.classList.toggle('prep',st==='prep');
-  if(lbl)lbl.textContent=st==='prep'?'Solde prévu':'Solde du mois';
+  if(lbl)lbl.textContent=b&&b._closed?'Solde · mois clos':st==='prep'?'Solde prévu':'Solde du mois';
 }
 function epingleAppui(){
   const k=bk(cm,cy);
@@ -1779,7 +1806,7 @@ function majEpingleUIP(){
   const k=sk(pm,py),epi=(k===D.epingle);
   const btn=document.getElementById('pinBtnP'),bz=document.getElementById('pinBadgeP'),inf=document.getElementById('pinInfoP');
   if(btn){
-    btn.className='pin-btn'+(epi?' on':'');
+    btn.className='pin-btn'+(epi?' on':'');btn.style.display=epi?'none':'';
     btn.innerHTML=`<i class="ti ${epi?'ti-pin-filled':'ti-pin'}"></i>`;
   }
   if(bz)bz.innerHTML='';
@@ -1858,23 +1885,22 @@ function renderB(){
   else if(!b||!isNew){bnr.classList.add('hidden');}
 
   // Bandeau lecture seule
-  document.getElementById('rob').innerHTML=readonly
-    ?`<div class="ro-banner"><i class="ti ti-lock"></i> ${MN[cm]} ${cy} — mois clos · lecture seule</div>`:'';
+  document.getElementById('rob').innerHTML='';   // le mois clos est indiqué dans le bloc violet et la tuile
+  document.getElementById('moisTitle').textContent='Analyse · '+MN[cm].toLowerCase()+' '+cy;
 
   if(!b){
     document.getElementById('trev').textContent='—';document.getElementById('tdep').textContent='—';
     document.getElementById('tsol').textContent='—';document.getElementById('tepa').textContent='—';
     document.getElementById('bcats').innerHTML='';
     const rz=document.getElementById('rav');if(rz)rz.innerHTML='';
-    const pz=document.getElementById('pchips');if(pz)pz.innerHTML='';
-    document.getElementById('bstack').innerHTML='';
+    ['pchips','mact','btuiles','bFiltre','rappelB'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML='';});
     document.getElementById('bbars').innerHTML='';
     document.getElementById('btot').textContent='—';
     document.getElementById('bact').innerHTML=`<button class="creer-btn" onclick="creerMoisSuivant()"><i class="ti ti-plus"></i> Créer le budget de ${MN[cm]} ${cy}</button>`;
     return;
   }
 
-  const oc=goc();let rv=0,dp=0,ep=0,html=_fStat?'':repCarte(b,readonly);
+  const oc=goc();let rv=0,dp=0,ep=0,html='';
   const repM=(repLigne(b)||{}).montant||0;
   CATS.forEach(cat=>{
     if(cat.key==='courses'&&b._hideCourses)return; // courses masquées pour ce mois
@@ -1886,14 +1912,14 @@ function renderB(){
       const sai=c.semaines.filter(s=>s.reel!==null).length;
       html+=`<div class="card"><div class="ch${op?' open':''}" onclick="tc('courses')">
         <div class="ci" style="background:${softGrad('#D98A1F')};box-shadow:inset 0 0 0 1px #D98A1F26"><i class="ti ti-shopping-cart" style="color:#D98A1F"></i></div>
-        <div class="cn"><div class="ct">Courses</div><div class="cs">${sai}/4 semaines</div></div>
+        <div class="cn"><div class="ct">Courses</div></div>
         <div class="cv r">−${fmt(tot)}</div>
         <i class="ti ti-chevron-down cc${op?' open':''}"></i>
       </div><div class="cb${op?' open':''}">
         <div class="csh">
           <div class="cbr"><span class="cbl">Prévu</span><span class="cbv">${fmt(prev)}</span></div>
           <div class="cpb"><div class="cpf" style="width:${pct}%;background:${bc}"></div></div>
-          <div class="cpc">${pct}% utilisé</div>
+          <div class="cpc">${pct} % utilisé · ${sai}/4 semaines saisies</div>
         </div>
         ${c.semaines.map((sem,i)=>{
           const hs=sem.reel!==null,df=hs?sem.reel-c.virementSem:null,ov=df!==null&&df>0;
@@ -1916,10 +1942,10 @@ function renderB(){
     if(cat.key==='plaisirs'){const r=etqBlocMois(raw,its);etqH=r.html;its=r.its;etqF=r.fE;etqBan=etqBandeau();}
     html+=`<div class="card"><div class="ch${op?' open':''}" onclick="tc('${cat.key}')">
       <div class="ci" style="background:${softGrad(cat.col)};box-shadow:inset 0 0 0 1px ${cat.col}26"><i class="ti ${cat.icon}" style="color:${cat.col}"></i></div>
-      <div class="cn"><div class="ct">${cat.label}</div><div class="cs">${etqF?`Filtré · ${its.length} sur ${nbAv}`:`${its.length} ligne${its.length>1?'s':''}`}</div></div>
+      <div class="cn"><div class="ct">${cat.label}</div>${etqF||_fStat?`<div class="cs">${etqF?`Filtré · ${its.length} sur ${nbAv}`:`${its.length} ligne${its.length>1?'s':''}`}</div>`:''}</div>
       <div class="cv${cat.ac==='g'?' g':''}">${cat.sign}${fmk(tot)}</div>
       <i class="ti ti-chevron-down cc${op?' open':''}"></i>
-    </div>${etqBan}<div class="cb${op?' open':''}">${etqH}`;
+    </div>${etqBan}<div class="cb${op?' open':''}">${cat.key==='revenus'&&!_fStat?repCarte(b,readonly):''}${etqH}`;
     const rowsH=[];
     its.forEach(item=>{
       const pl=item.statut==='Planifié',stAut=item.statut&&!pl&&item.statut!=='Débité'&&item.statut!=='Fait'?item.statut:'';
@@ -1936,7 +1962,7 @@ function renderB(){
     html+='</div></div>';
   });
   renderFiltre(b);
-  renderRetard(b,readonly);
+  renderTuiles(b,readonly);
   document.getElementById('bcats').innerHTML=html;
   dp+=ep;const sol=rv-dp;
   document.getElementById('trev').innerHTML=fmk(rv-repM)+(Math.abs(repM)>=.5?`<span style="display:block;font-size:11px;font-weight:400;letter-spacing:0;text-transform:none">${repM<0?'−':'+'} ${fmk(Math.abs(repM))} report</span>`:'');
@@ -1948,11 +1974,12 @@ function renderB(){
   renderProjChips();
   renderRappelB();
 
-  // Actions en bas
-  let acts='';
-  if(!readonly)acts+=`<button class="clore-btn" onclick="closerMois()"><i class="ti ti-lock"></i> Clore ${MN[cm]} ${cy}</button>`;
-  if(!nextExists)acts+=`<button class="creer-btn" onclick="creerMoisSuivant()"><i class="ti ti-plus"></i> Créer le budget de ${MN[n.m]} ${n.y}</button>`;
-  document.getElementById('bact').innerHTML=acts;
+  // Clore et créer le mois suivant : à l'écran quand le mois se termine ou est passé, sinon dans l'analyse du mois
+  const kB=bk(cm,cy),aujB=moisAujourdhui(),finB=kB<aujB||(kB===aujB&&parseInt(todayISO().slice(8),10)>=28);
+  const acts=(readonly?'':`<button class="clore-btn" onclick="closerMois()"><i class="ti ti-lock"></i> Clore ${MN[cm].toLowerCase()}</button>`)+
+    (nextExists?'':`<button class="creer-btn" onclick="closeMois();creerMoisSuivant()"><i class="ti ti-plus"></i> Créer le budget de ${MN[n.m].toLowerCase()} ${n.y}</button>`);
+  document.getElementById('mact').innerHTML=finB?'':acts;
+  document.getElementById('bact').innerHTML=finB?acts:'';
 
   // Répartition du budget — barre empilée
   const charg=b.charges.reduce((a,x)=>a+x.montant,0)+(b._hideCourses?0:ct(b));
@@ -2214,115 +2241,117 @@ function getED(){const k=sk(pm,py);if(k===D.patrimoine.editingMonth)return D.pat
 
 function renderP(){
   setTimeout(majEpingleUIP,0);
-  document.getElementById('pmd').innerHTML=MN[pm]+' '+py+' <i class="ti ti-calendar" style="font-size:14px;vertical-align:-1px"></i>';
-  const res=gpd(),prev=gppd();
+  const $p=id=>document.getElementById(id);
+  $p('pmd').innerHTML=MN[pm]+' '+py+' <i class="ti ti-calendar" style="font-size:14px;vertical-align:-1px"></i>';
+  $p('anaTitle').textContent='Analyses · '+MN[pm].toLowerCase()+' '+py;
+  const res=gpd(),prev=gppd(),k=sk(pm,py);
   if(!res){
-    document.getElementById('pnet').textContent='—';document.getElementById('pnet').className='hero-val';
-    document.getElementById('psub').textContent='Aucune donnée';
-    document.getElementById('peb').innerHTML='';
-    document.getElementById('pevo').innerHTML='';
+    $p('pnet').textContent='—';$p('pnet').className='hero-val';$p('psub').textContent='Aucune donnée';
+    ['pcourbe','pevo','anaCpt','objPat','ptuiles','psecs'].forEach(id=>$p(id).innerHTML='');
     const em=D.patrimoine.editingMonth,emL=em?MN[parseInt(em.slice(5))-1].toLowerCase()+' '+em.slice(0,4):'';
-    document.getElementById('snap-zone').innerHTML=em&&sk(pm,py)>em
+    $p('snap-zone').innerHTML=em&&k>em
       ?`<div class="snap-saved" style="background:var(--bg2);color:var(--tx2)"><i class="ti ti-lock"></i> Fige d'abord ${emL} pour saisir ce mois</div>`
       :`<button class="snap-btn prim" onclick="createDraft()"><i class="ti ti-plus"></i> Créer le patrimoine de ${MN[pm]} ${py}</button>`;
-    document.getElementById('psecs').innerHTML='';
     renderMoyenne();renderPatrimChart(null);renderSpark();return;
   }
   const snap=res.data,status=res.status,isEd=(status==='current'||status==='draft'),isSnap=(status==='snapshot');
-  if(isEd&&pretSync(snap,sk(pm,py)))sv();   // passif suivi par l'échéancier
-  const tC=snap.comptes.reduce((a,x)=>a+x.valeur,0),tE=snap.epargne.reduce((a,x)=>a+x.valeur,0),tI=snap.immobilier.reduce((a,x)=>a+x.valeur,0),tP=snap.passifs.reduce((a,x)=>a+x.valeur,0),tA=tE+tI,net=tA-tP;
-  const pn=document.getElementById('pnet');
-  pn.className='hero-val';
-  if(net<0)pn.textContent='−'+fmk(Math.abs(net));else if(net>0)pn.textContent='+'+fmk(net);else pn.textContent='0 €';
+  if(isEd&&pretSync(snap,k))sv();   // passif suivi par l'échéancier
+  const som=l=>l.reduce((a,x)=>a+x.valeur,0),tP=som(snap.passifs),tA=som(snap.epargne)+som(snap.immobilier),net=tA-tP;
+  $p('pnet').className='hero-val';
+  $p('pnet').textContent=net<0?'−'+fmk(Math.abs(net)):net>0?'+'+fmk(net):'0 €';
 
   // Évolutions (actifs) : ce mois et depuis le premier mois figé de l'année
-  const curKey=sk(pm,py);
-  const yrKeys=Object.keys(D.patrimoine.snapshots).filter(k=>k.startsWith(py+'-')).sort();
-  const evo=[];
+  const yrKeys=Object.keys(D.patrimoine.snapshots).filter(q=>q.startsWith(py+'-')).sort(),evo=[];
   if(prev)evo.push({d:tA-ta(prev),t:'ce mois'});
-  if(yrKeys.length&&yrKeys[0]!==curKey&&yrKeys[0]<curKey)evo.push({d:tA-ta(D.patrimoine.snapshots[yrKeys[0]]),t:'depuis '+MN[parseInt(yrKeys[0].slice(5))-1].toLowerCase()});
+  if(yrKeys.length&&yrKeys[0]<k)evo.push({d:tA-ta(D.patrimoine.snapshots[yrKeys[0]]),t:'depuis '+MN[parseInt(yrKeys[0].slice(5))-1].toLowerCase()});
   const ev=e=>`<span class="${e.d>=0?'evp':'evn'}">${e.d>=0?'▲ +':'▼ −'}${fmk(Math.abs(e.d))}</span> ${e.t}`;
-  document.getElementById('psub').innerHTML=evo.length?evo.map(ev).join(' · '):`Actifs : ${fmk(tA)}`;
-  const pa=tA+tP>0?tA/(tA+tP)*100:100;
-  document.getElementById('pevo').innerHTML=tP>0
-    ?`<div class="pbar"><i style="width:${pa}%"></i></div><div class="pbarl"><span>Actifs ${fmk(tA)}</span><span>Passifs ${fmk(tP)}</span></div>`
-    :`<div class="pbarl"><span>Actifs ${fmk(tA)}</span><span>Aucun passif</span></div>`;
-  document.getElementById('peb').innerHTML='';
+  $p('psub').innerHTML=evo.length?evo.map(ev).join(' · '):`Actifs : ${fmk(tA)}`;
+  $p('pcourbe').innerHTML=heroCourbe(k);
   renderObjPat(tA);   // objectif fondé sur les actifs, pas sur le net
 
-  // Zone snapshot
-  let sz='';
-  if(isSnap){
-    const cap=snap._capture;
-    let quand='';
-    if(cap&&/^\d{4}-\d{2}-\d{2}$/.test(cap)){
-      const[Y,M,J]=cap.split('-');
-      quand=` · capturé le ${J}/${M}`;
-    }
-    sz=`<div class="snap-saved"><i class="ti ti-check"></i> Patrimoine figé pour ${MN[pm]} ${py}${quand}</div>`+
-      (peutDefiger(sk(pm,py))?`<button type="button" class="defig-btn" onclick="defigerConfirm()"><i class="ti ti-lock-open"></i> Défiger ${MN[pm].toLowerCase()}</button>`:'');
-  }
-  else{const duo=`<div class="snap-row"><button class="snap-btn exp-btn" onclick="openExpress()"><i class="ti ti-bolt"></i> Mise à jour</button><button class="snap-btn" onclick="svSnap()"${figerAvant(sk(pm,py))?' style="opacity:.55"':''}><i class="ti ti-lock"></i> ${figerAvant(sk(pm,py))?figerNom(figerAvant(sk(pm,py))).replace(/^./,c=>c.toUpperCase())+" d'abord":'Figer '+MN[pm].toLowerCase()}</button></div>`;
-    sz=(status==='draft'?`<div class="ro-banner al"><i class="ti ti-pencil"></i> Brouillon de ${MN[pm].toLowerCase()} ${py}</div>`:'')+duo;}
-  document.getElementById('snap-zone').innerHTML=sz;
+  // Figer : visible quand le mois se termine ou qu'il est passé ; sinon dans « Mise à jour »
+  const auj=moisAujourdhui(),finMois=k<auj||(k===auj&&parseInt(todayISO().slice(8),10)>=28);
+  $p('snap-zone').innerHTML=(status==='draft'?`<div class="ro-banner al"><i class="ti ti-pencil"></i> Brouillon de ${MN[pm].toLowerCase()} ${py}</div>`:'')+
+    (isEd&&finMois?`<button class="snap-btn prim" onclick="svSnap()"${figerAvant(k)?' style="opacity:.6"':''}><i class="ti ti-lock"></i> ${figerTexte(k)}</button>`:'');
 
-  // Référence à 12 mois pour l'évolution annuelle
-  const _refAn=refAnnuelle();
-  function patSec(items,sec,cls,isp){
-    let h='';
-    items.forEach(item=>{
-      let ev='';
-      if(prev&&!isp){const a=prev[sec]||[],p=a.find(x=>x.id===item.id);if(p){const df=item.valeur-p.valeur;if(Math.abs(df)>0.5){const sg=df>0?'+':'';const ec=df>0?'var(--pos)':'var(--neg)';ev=`<span class="pe" style="color:${ec}">${sg}${fmk(df)}</span>`;}}}
-      // Évolution sur la fenêtre annuelle
-      let ev12='';
-      if(_refAn){
-        const av=(_refAn.snap[sec]||[]).find(x=>x.id===item.id);
-        if(!av||av.valeur===0){
-          // ligne absente il y a un an, ou partie de zéro
-          ev12=`<div class="pe12 mut">nouveau</div>`;
-        } else {
-          const pc=(item.valeur-av.valeur)/Math.abs(av.valeur)*100;
-          if(Math.abs(pc)>=0.5){
-            // Sur un passif, une hausse est défavorable
-            const fav=isp?pc<0:pc>0;
-            const col=fav?'var(--pos)':'var(--neg)';
-            ev12=`<div class="pe12" style="color:${col}">${pc>0?'+':'−'}${Math.abs(Math.round(pc))} % sur ${_refAn.lbl}</div>`;
-          }
-        }
-      }
-      const clic=isBricksLine(item)?` onclick="openBricks(${item.id})" style="cursor:pointer"`
-                 :(item.type==='pea'?` onclick="openPea()" style="cursor:pointer"`
-                 :(item.type==='av'&&sec==='epargne'?` onclick="openAV(${item.id})" style="cursor:pointer"`
-                 :(isp&&item.ech?` onclick="openPret()" style="cursor:pointer"`:'')));
-      // Gain estimé : bandeau pleine largeur sous la ligne (AV : plus-value / livrets : intérêts au 31 déc.)
-      let sub=item.banque,foot='';
-      if(sec==='epargne'&&item.type==='av'&&patConf(item.id).verse){const vs=avVerse(item),pf=item.valeur-vs,sg=pf>=0?'+':'−';
-        sub=(sub?sub+' · ':'')+'<span style="white-space:nowrap">versé '+fmk(vs)+'</span>';
-        foot=`<div class="pfoot"><span>Plus-value depuis l'ouverture</span><b style="color:${pf>=0?'var(--pos)':'var(--neg)'}">${sg}${fmt(Math.abs(pf))}<em>${sg}${Math.abs(vs?pf/vs*100:0).toFixed(1).replace('.',',')} %</em></b></div>`;}
-      if(sec==='epargne'&&(item.type==='livret'||item.type==='ldd')&&patConf(item.id).taux){const it=livInterets(item,py);
-        sub=(sub?sub+' · ':'')+String(patConf(item.id).taux).replace('.',',')+' %';
-        foot=`<div class="pfoot"><span>Intérêts estimés au 31 déc.</span><b style="color:var(--pos)">≈ +${fmt(it)}</b></div>`;}
-      h+=`<div class="pr${foot?' prw':''}"${clic}>${piH(item.type)}<div class="pn"><div class="pa">${item.nom}</div><div class="pb">${sub}${isp&&item.ech?(sub?' · ':'')+'<span style="color:var(--acc2)">'+(D.pret?fmt(D.pret.mensualite).replace(' €','\u00a0€/mois')+(pretDiffere()?' dès '+MSHORT[parseInt(D.pret.debut.slice(5))-1].toLowerCase()+' '+D.pret.debut.slice(0,4):''):'échéancier')+'</span>':''}</div></div>
-        <div style="text-align:right"><div class="pv ${cls}">${isp?'−':''}${fmt(item.valeur)}</div>${ev}${ev12}</div>
-        ${isEd&&!(item.type==='pea'&&peaAuto())&&!(isp&&item.ech&&D.pret)?`<button class="rb" onclick="event.stopPropagation();oEP('${sec}',${item.id})"><i class="ti ti-edit"></i></button>`:''}
-        ${(isBricksLine(item)||item.type==='pea'||(item.type==='av'&&sec==='epargne')||(isp&&item.ech))?`<i class="ti ti-chevron-right" style="color:var(--acc);font-size:16px"></i>`:''}
-      ${foot}</div>`;
-    });
-    if(isEd)h+=`<button class="ab" onclick="oAP('${sec}')"><i class="ti ti-plus"></i>Ajouter</button>`;
-    return h;
-  }
-  const secs=[{t:'Épargne',id:'epargne',cls:'g',p:false},{t:'Immobilier',id:'immobilier',cls:'g',p:false},{t:'Passifs',id:'passifs',cls:'r',p:true}];
-  const noteAn=_refAn?`<span class="mut" style="text-transform:none;letter-spacing:0;font-size:11px">évolution sur ${_refAn.lbl}</span>`:'';
-  let ph='';secs.forEach((s,i)=>{
-    ph+=`<div class="stl" style="display:flex;justify-content:space-between;align-items:center">
-      <span>${s.t}</span>${i===0?noteAn:''}</div>
-      <div class="card">${patSec(snap[s.id],s.id,s.cls,s.p)}</div>`;});
-  if(isSnap)ph+=`<div style="font-size:11px;color:var(--tx2);text-align:center;padding:8px 0 4px">Données figées — lecture seule</div>`;
-  document.getElementById('psecs').innerHTML=ph;
+  // Comptes : valeur et évolution du mois ; le reste est dans la fiche. Un compte à 0 € n'est pas listé.
+  const ligne=(sec,item)=>{
+    const pv=sec!=='passifs'&&prev?(prev[sec]||[]).find(x=>x.id===item.id):null,df=pv?item.valeur-pv.valeur:0;
+    const f=isBricksLine(item)?`openBricks(${item.id})`:item.type==='pea'?'openPea()':item.type==='av'&&sec==='epargne'?`openAV(${item.id})`:sec==='passifs'&&item.ech?'openPret()':`openCompte('${sec}',${item.id})`;
+    return`<div class="pr pr2" onclick="${f}">${piH(item.type)}<div class="pn"><div class="pa">${item.nom}</div></div>
+      <div><div class="pv" style="text-align:right">${sec==='passifs'?'−':''}${fmk(item.valeur)}</div>${Math.abs(df)>=.5?`<span class="pe" style="color:${df>0?'var(--pos)':'var(--neg)'}">${df>0?'+':'−'}${fmk(Math.abs(df))}</span>`:''}</div>
+      <i class="ti ti-chevron-right" style="color:var(--tx2);font-size:16px"></i></div>`;
+  };
+  const vu=sec=>(snap[sec]||[]).filter(x=>x.valeur).slice().sort((x,y)=>y.valeur-x.valeur),E=vu('epargne'),I=vu('immobilier'),P=vu('passifs');
+  $p('psecs').innerHTML=(E.length?`<div class="stl">Épargne</div><div class="card">${E.map(x=>ligne('epargne',x)).join('')}</div>`:'')+
+    (I.length||P.length?`<div class="stl">${I.length&&P.length?'Immobilier et prêt':I.length?'Immobilier':'Prêt'}</div><div class="card">${I.map(x=>ligne('immobilier',x)).join('')}${P.map(x=>ligne('passifs',x)).join('')}</div>`:'')+
+    (E.length||I.length||P.length?'':'<div class="card"><div class="bi-empty">Aucun compte. Touche « Mise à jour » pour en ajouter un.</div></div>');
 
+  // Tuiles
+  const cap=isSnap&&isISO(snap._capture)?'figé le '+snap._capture.slice(8)+'/'+snap._capture.slice(5,7):'lecture seule';
+  $p('ptuiles').innerHTML=`<div class="tuiles"><button type="button" onclick="openAnalyses()"><i class="ti ti-chart-pie" style="color:#8B7CF0"></i>Analyses<small>courbe, répartition, livrets</small></button>
+    ${isEd?`<button type="button" onclick="openMaj()"><i class="ti ti-bolt" style="color:#E0A32E"></i>Mise à jour<small>montants, comptes, figer</small></button>`
+      :peutDefiger(k)?`<button type="button" onclick="defigerConfirm()"><i class="ti ti-lock-open" style="color:#1D9E75"></i>Mois figé<small>${cap==='lecture seule'?'':cap+' · '}défiger</small></button>`
+      :`<button type="button" style="cursor:default"><i class="ti ti-lock" style="color:#1D9E75"></i>Mois figé<small>${cap}</small></button>`}</div>`;
+
+  // Page Analyses
+  $p('pevo').innerHTML=tP>0?`<div class="pbar"><i style="width:${tA+tP>0?tA/(tA+tP)*100:100}%"></i></div><div class="pbarl"><span>Actifs ${fmk(tA)}</span><span>Passifs ${fmk(tP)}</span></div>`:`<div class="pbarl" style="margin:0"><span>Actifs ${fmk(tA)}</span><span>Aucun passif</span></div>`;
+  $p('anaCpt').innerHTML=analyseComptes(snap);
   renderPatrimChart(snap);
   renderSpark();
   renderMoyenne();
+}
+function figerTexte(k){const av=figerAvant(k);return av?figerNom(av).replace(/^./,c=>c.toUpperCase())+" d'abord":'Figer '+MN[parseInt(k.slice(5))-1].toLowerCase();}
+// Petite courbe des actifs dans le bloc violet (12 derniers mois ; pointillé : mois non figé)
+function heroCourbe(cur){
+  const M=patMois(),S=D.patrimoine.snapshots||{},ks=Object.keys(M).sort().filter(q=>q<=cur).slice(-12);if(ks.length<2)return'';
+  const v=ks.map(q=>ta(M[q])),a=Math.min(...v),b=Math.max(...v),n=ks.length,P=v.map((x,i)=>[(4+i/(n-1)*302).toFixed(1),(b>a?47-(x-a)/(b-a)*39:27).toFixed(1)]);
+  const tr=l=>l.map((q,i)=>(i?'L':'M')+q.join(' ')).join(''),f=ks.findIndex(q=>!S[q]),pl=f<0?P:P.slice(0,f),nf=f<0?[]:P.slice(Math.max(0,f-1)),lb=q=>MSHORT[parseInt(q.slice(5))-1].toLowerCase()+' '+q.slice(2,4),z=P[n-1];
+  return`<svg viewBox="0 0 310 54" width="100%" style="display:block;margin-top:10px" role="img" aria-label="Évolution de l'épargne et de l'immobilier"><path d="${tr(P)}L${z[0]} 54L4 54Z" fill="#fff" opacity=".12"/>${pl.length>1?`<path d="${tr(pl)}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`:''}${nf.length>1?`<path d="${tr(nf)}" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="4 4" stroke-linejoin="round"/>`:''}<circle cx="${z[0]}" cy="${z[1]}" r="4" fill="#fff"/></svg>
+    <div class="hcl"><span>${lb(ks[0])}</span><span>épargne + immobilier</span><span>${lb(ks[n-1])}</span></div>`;
+}
+// Évolutions d'un compte : ce mois et sur un an (ou depuis le plus ancien mois connu)
+function compteEvo(sec,item){
+  const prev=gppd(),ref=refAnnuelle(),pas=sec==='passifs',col=d=>(pas?d<0:d>0)?'var(--pos)':'var(--neg)',o={mois:null,an:null,lbl:ref?ref.lbl:''};
+  const p=prev?(prev[sec]||[]).find(x=>x.id===item.id):null;
+  if(p){const d=item.valeur-p.valeur;o.mois=Math.abs(d)>=.5?`<span style="color:${col(d)}">${d>0?'+':'−'}${fmk(Math.abs(d))}</span>`:'stable';}
+  if(ref){const a=(ref.snap[sec]||[]).find(x=>x.id===item.id);
+    if(!a||!a.valeur)o.an='nouveau';else{const c=(item.valeur-a.valeur)/Math.abs(a.valeur)*100;o.an=Math.abs(c)>=.5?`<span style="color:${col(c)}">${c>0?'+':'−'}${Math.abs(Math.round(c))} %</span>`:'stable';}}
+  return o;
+}
+function analyseComptes(snap){
+  const r=refAnnuelle(),L=['epargne','immobilier','passifs'].flatMap(sec=>(snap[sec]||[]).map(x=>({sec,x})));if(!L.length)return'';
+  return`<div class="acr"><span>Compte</span><span>Ce mois</span><span>${r?'Sur '+r.lbl:'Sur 1 an'}</span></div>`+L.map(({sec,x})=>{const e=compteEvo(sec,x);
+    return`<div class="acr"><span>${x.nom}${x.banque?`<small>${x.banque}</small>`:''}</span><span>${e.mois||'—'}</span><span>${e.an||'—'}</span></div>`;}).join('');
+}
+// Fiche d'un compte sans page à lui (livrets, immobilier, autre crédit)
+function openCompte(sec,id){
+  const r=gpd(),it=r?((r.data[sec]||[]).find(x=>x.id===id)):null;if(!it)return;
+  const e=compteEvo(sec,it),c=patConf(id),kv=(l,v)=>v?`<div class="kv" style="font-size:14px;padding:11px 0"><span style="color:var(--tx2)">${l}</span><b>${v}</b></div>`:'';
+  openOv(it.nom,`<div class="card" style="padding:2px 14px;margin-bottom:12px">${kv('Valeur',(sec==='passifs'?'−':'')+fmt(it.valeur))}${kv('Ce mois-ci',e.mois)}${kv('Sur '+(e.lbl||'1 an'),e.an)}
+    ${(it.type==='livret'||it.type==='ldd')&&c.taux?kv('Taux',String(c.taux).replace('.',',')+' %')+kv('Intérêts estimés au 31 déc.','≈ '+fmt(livInterets(it,py))):''}${kv(sec==='immobilier'?'Plateforme':'Banque',it.banque)}</div>
+    ${r.status!=='snapshot'?`<button type="button" class="sbtn" onclick="compteModifier('${sec}',${id})">Modifier</button>`:'<div style="font-size:12px;color:var(--tx2);text-align:center">Mois figé, en lecture seule</div>'}`,null);
+}
+function compteModifier(sec,id){closeOv();setTimeout(()=>oEP(sec,id),60);}
+// Tout ce qui sert à changer le patrimoine du mois
+function openMaj(){
+  const d=getED();if(!d)return;const k=sk(pm,py);
+  const L=['epargne','immobilier','passifs'].flatMap(sec=>(d[sec]||[]).filter(x=>!(x.type==='pea'&&peaAuto())&&!(sec==='passifs'&&x.ech&&D.pret)).map(x=>({sec,x})));
+  const pc=(l,f)=>`<span class="etq" onclick="${f}">${l}</span>`;
+  openOv('Mise à jour',`<button type="button" class="sbtn" onclick="openExpress()"><i class="ti ti-bolt"></i> Saisir les montants</button>
+    <button type="button" class="sbtn" style="background:var(--bg2);color:var(--tx1);margin-top:8px" onclick="closeOv();svSnap()"><i class="ti ti-lock"></i> ${figerTexte(k)}</button>
+    <label class="fl" style="margin-top:18px">Ajouter un compte</label><div class="etqs">${pc('Épargne',"oAP('epargne')")}${pc('Immobilier',"oAP('immobilier')")}${pc('Crédit',"oAP('passifs')")}</div>
+    ${L.length?`<label class="fl" style="margin-top:16px">Modifier un compte</label><div class="etqs">${L.map(({sec,x})=>pc(x.nom+(x.valeur?'':' · 0 €'),`compteModifier('${sec}',${x.id})`)).join('')}</div>`:''}`,null);
+}
+let _anaY=0;
+function openAnalyses(){
+  if(!gpd())return;_anaY=window.scrollY||0;
+  document.getElementById('scr-patrim').classList.remove('on');document.getElementById('scr-analyses').classList.add('on');
+  setTimeout(majFab,0);try{window.scrollTo(0,0);}catch(e){}
+}
+function closeAnalyses(){
+  document.getElementById('scr-analyses').classList.remove('on');document.getElementById('scr-patrim').classList.add('on');
+  renderP();try{window.scrollTo(0,_anaY);}catch(e){}
 }
 
 
@@ -2828,14 +2857,15 @@ function renderObjPat(actifsCourants){
   } else {
     projection=`Fige au moins deux mois pour estimer une date d'atteinte.`;
   }
-  box.innerHTML=`<div class="op-card" onclick="openObjPat()">
-    <div class="op-h"><span class="op-l">Objectif de patrimoine</span>
-      <span class="op-p">${Math.round(pct)} %</span></div>
-    <div class="op-v">${fmk(net)} <span class="op-s">sur ${fmk(obj)} d'actifs</span></div>
-    <div class="op-tr"><i style="width:${pct}%;background:${'#1D9E75'}"></i></div>
-    ${reste>0?`<div class="op-r">Il reste <b>${fmk(reste)}</b></div>`:''}
-    <div class="op-pj">${projection}</div>
-  </div>`;
+  _objInfo={net,obj,reste,pct,projection};
+  box.innerHTML=`<div class="obm" onclick="openObjInfo()"><div><span>Objectif ${fmk(obj)}</span><b>${Math.round(pct)} %</b></div><div class="op-tr"><i style="width:${pct}%;background:#1D9E75"></i></div></div>`;
+}
+let _objInfo=null;
+function openObjInfo(){
+  const o=_objInfo;if(!o)return;const kv=(l,v)=>`<div class="kv" style="font-size:14px;padding:11px 0"><span style="color:var(--tx2)">${l}</span><b>${v}</b></div>`;
+  openOv('Objectif de patrimoine',`<div class="card" style="padding:2px 14px;margin-bottom:12px">${kv('Tes actifs',fmk(o.net))}${kv('Objectif',fmk(o.obj))}${o.reste>0?kv('Il reste',fmk(o.reste)):''}${kv('Avancement',Math.round(o.pct)+' %')}</div>
+    <div class="op-pj" style="border:0;margin:0 2px 14px;padding:0">${o.projection}</div>
+    <button type="button" class="sbtn" onclick="openObjPat()">Modifier l'objectif</button>`,null);
 }
 function openObjPat(){
   const cur=D.objectifPatrimoine||0;
@@ -2980,6 +3010,7 @@ function fStat(k,ev){
 function renderFiltre(b){
   const box=document.getElementById('bFiltre');
   if(!box)return;
+  if(!_fStat){box.innerHTML='';return;}   // on l'ouvre depuis « À venir »
   const cats=['revenus','charges','abonnements','epargne','plaisirs'];
   const n={},somme={};
   let total=0;
@@ -3118,7 +3149,7 @@ function openBilan(){
   // Dernière année qui a un mois clos (janvier créé d'avance ne doit pas ouvrir une année vide)
   const pleines=an.filter(y=>Object.keys(D.budgets||{}).some(k=>k.startsWith(y)&&D.budgets[k]&&D.budgets[k]._closed));
   biAn=pleines.length?pleines[pleines.length-1]:an.length?an[an.length-1]:String(new Date().getFullYear());
-  _biSel=null;_biOng='budget';_biPatSel=null;
+  _biSel=null;_biOng='accueil';_biPatSel=null;_biPlSel=null;
   document.querySelectorAll('.scr').forEach(x=>x.classList.remove('on'));
   document.querySelectorAll('.subpage').forEach(x=>x.classList.remove('on'));
   document.getElementById('scr-bilan').classList.add('on');
@@ -3136,15 +3167,13 @@ function chgAn(d){
   const an=anneesDispo();
   const i=an.indexOf(biAn)+d;
   if(i<0||i>=an.length)return;
-  biAn=an[i];_biSel=null;renderBilan();
+  biAn=an[i];_biSel=null;_biPlSel=null;_biPatSel=null;renderBilan();
 }
 function biPick(i,ev){
   if(ev&&ev.stopPropagation)ev.stopPropagation();
   astuceVue();_biSel=(_biSel===i)?null:i;renderBilan();
 }
 
-// « mai → sept. · 7 mois clos » + rappel des mois non comptés
-let _biHeroDet=false;
 function calcBilan(Y){
   // Seuls les mois clos comptent : un mois ouvert ou futur fausserait les chiffres
   const tous=Object.keys(D.budgets||{}).filter(k=>k.startsWith(Y)).sort();
@@ -3251,32 +3280,30 @@ function renderBilan(){
   document.getElementById('biAn').textContent=Y;
   // Flèches estompées aux extrémités
   const an=anneesDispo(),i=an.indexOf(Y);
-  const fl=document.querySelectorAll('#scr-bilan .mhdr .ar');
+  const fl=document.querySelectorAll('#scr-bilan .ar');
   if(fl[0]){fl[0].style.opacity=i<=0?'.25':'1';fl[0].disabled=i<=0;}
   if(fl[1]){fl[1].style.opacity=i>=an.length-1?'.25':'1';fl[1].disabled=i>=an.length-1;}
   const B=calcBilan(Y);
   const box=document.getElementById('biCorps');
-  const tabs=biTabs();
-  if(_biOng==='patrimoine'){box.innerHTML=tabs+biPatHTML(Y);return;}
+  document.getElementById('biTtl').textContent=BI_VUES[_biOng]||'Bilan';
+  if(_biOng==='patrimoine'){box.innerHTML=biPatHTML(Y);return;}
+  const ligne=(v,ic,col,sub,val)=>`<div class="pr pr2" onclick="biOuvrir('${v}')"><div class="pi" style="background:${softGrad(col)};box-shadow:inset 0 0 0 1px ${col}26"><i class="ti ${ic}" style="color:${col}"></i></div><div class="pn"><div class="pa">${BI_VUES[v]}</div><div class="pb" style="font-size:12px">${sub}</div></div><div class="pv">${val}</div><i class="ti ti-chevron-right" style="color:var(--tx2);font-size:16px"></i></div>`;
+  const snY=Object.keys(D.patrimoine.snapshots||{}).filter(k=>k.startsWith(Y)).sort().pop();
+  const lPat=snY?ligne('patrimoine','ti-chart-line','#1D9E75','actifs fin '+MN[parseInt(snY.slice(5))-1].toLowerCase(),fmk(ta(D.patrimoine.snapshots[snY]))):'';
   if(!B.mois.length){
-    box.innerHTML=tabs+`<div class="card"><div class="bi-empty">${B.ouverts.length?`Aucun mois clos en ${Y} pour l'instant.<br>Le bilan ne compte que les mois clos.`:`Aucun budget enregistré pour ${Y}.`}</div></div>`;return;
+    box.innerHTML=`<div class="card"><div class="bi-empty">${B.ouverts.length?`Aucun mois clos en ${Y} pour l'instant.<br>Le bilan ne compte que les mois clos.`:`Aucun budget enregistré pour ${Y}.`}</div></div>${_biOng==='accueil'&&lPat?`<div class="card">${lPat}</div>`:''}`;return;
   }
-  const solde=B.rev-B.dep;
-  const best=B.lignes.slice().sort((a,b)=>b.s-a.s)[0];
-  const worst=B.lignes.slice().sort((a,b)=>a.s-b.s)[0];
   const plusEp=B.lignes.slice().sort((a,z)=>z.ep-a.ep)[0];
   const plusDep=B.lignes.slice().sort((a,z)=>(z.d-z.ep)-(a.d-a.ep))[0];
-  const mx=Math.max(...B.lignes.map(x=>Math.abs(x.s)),1);
   const PL=biPlaisirs(B,Y);
 
-  // Carte héro : patrimoine si dispo, sinon solde de l'année
-  const tx=B.tx;
-  const hero=`<div class="hero"><div class="hero-lbl">Épargne mise de côté ${Y}</div>
+  const tx=B.tx,net=B.cats.epargne-B.retr,m1=k=>MSHORT[parseInt(k.slice(5))-1].toLowerCase(),per=B.mois.length>1?`${m1(B.mois[0])} → ${m1(B.mois[B.mois.length-1])}`:m1(B.mois[0]);
+  const tnT=B.tn===null?'—':fmtTx(B.tn).replace('-','−');
+  const hero=`<div class="hero" onclick="biOuvrir('ep')" style="cursor:pointer"><div class="hero-lbl">Épargne mise de côté · ${per}</div>
       <div class="hero-val">${tx===null?'—':fmtTx(tx)}</div>
-      <div class="hero-sub" onclick="_biHeroDet=!_biHeroDet;renderBilan()" style="cursor:pointer">${fmk(B.cats.epargne)} épargnés sur ${fmk(B.base)} · ${B.mois.length>1?`${MSHORT[parseInt(B.mois[0].slice(5))-1]} → ${MSHORT[parseInt(B.mois[B.mois.length-1].slice(5))-1]}`:B.mois.length?MSHORT[parseInt(B.mois[0].slice(5))-1]:''} <i class="ti ti-info-circle" style="opacity:.7;font-size:12px"></i>
-        ${_biHeroDet?`<div style="opacity:.85;margin-top:4px;line-height:1.5">${B.mois.length} mois clos${B.ouverts&&B.ouverts.length?` · ${B.ouverts.map(k=>MSHORT[parseInt(k.slice(5))-1]).join(', ')} pas encore clos, non comptés`:''}${B.retr>0?` · hors ${fmk(B.retr)} de retraits d'épargne`:''}${B.remb>0?` · hors ${fmk(B.remb)} de remboursements`:''}${B.hors>0?` · hors ${fmk(B.hors)} de reports et caution`:''}</div>`:''}</div>
-      ${B.retr>0?`<div class="hero-sub" style="margin-top:6px">Après retraits : <b>${B.tn===null?'—':fmtTx(B.tn).replace('-','−')}</b> · ${B.cats.epargne-B.retr<0?'−':'+'}${fmk(Math.abs(B.cats.epargne-B.retr))}</div>`:''}
-      <div class="hero-jg"><i style="width:${tx===null?0:Math.max(0,Math.min(100,tx))}%"></i></div></div>`;
+      ${B.retr>0?`<div class="hero-sub">Après retraits : <b>${tnT}</b></div>`:''}
+      <div class="hero-jg"><i style="width:${tx===null?0:Math.max(0,Math.min(100,tx/20*100))}%"></i></div>
+      <div class="hcl" style="margin-top:6px"><span>${fmk(B.cats.epargne)} versés</span><span>objectif 20 %</span></div></div>`;
 
   // Barres mensuelles
   const epMx=Math.max(...B.lignes.map(x=>x.ep),1),epMoy=B.lignes.reduce((a,x)=>a+x.ep,0)/B.lignes.length;
@@ -3304,61 +3331,57 @@ function renderBilan(){
   const catsTri=Object.entries(B.cats).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
   const catMax=catsTri.length?catsTri[0][1]:1;
 
-  box.innerHTML=tabs+retraitBandeau()+rembBandeau()+`
-    ${hero}
-    <div class="sgrid">
-      <div class="scard"><div class="slbl">Entrées</div><div class="sval g">${fmk(B.rev)}</div></div>
-      <div class="scard"><div class="slbl">Sorties</div><div class="sval">${fmk(B.dep)}</div></div>
-    </div>
-    <div class="sgrid">
-      <div class="scard"><div class="slbl">Épargne de l'année</div><div class="sval" style="color:var(--c-ep)">${fmk(B.cats.epargne)}</div><div class="slbl" style="margin:3px 0 0">versée via le budget</div></div>
-      <div class="scard"><div class="slbl">Dépense moyenne</div><div class="sval">${fmk(B.depHE/Math.max(1,B.mois.length))}</div>
-        <div class="slbl" style="margin:3px 0 0">par mois, hors épargne</div></div>
-    </div>
-    ${PL.m.length?`<div class="sgrid">
-      <div class="scard"><div class="slbl">Plaisirs courants</div><div class="sval">${fmk(PL.moy)}</div><div class="slbl" style="margin:3px 0 0;text-transform:none;letter-spacing:0">par mois</div></div>
-      <div class="scard"><div class="slbl">Mois le plus Plaisirs</div><div class="sval">${PL.max.m}</div><div class="slbl" style="margin:3px 0 0;color:#d55181;text-transform:none;letter-spacing:0">${fmk(PL.max.v)}</div></div>
-    </div>`:''}
-    ${PL.vac>0||PL.gros>0?`<div class="sgrid">
-      <div class="scard"><div class="slbl">Vacances</div><div class="sval">${PL.nSej?fmk(PL.vac):'—'}</div><div class="slbl" style="margin:3px 0 0;text-transform:none;letter-spacing:0">${PL.nSej?`net · ${PL.nSej} séjour${PL.nSej>1?'s':''}`:'aucun séjour'}</div></div>
-      <div class="scard"><div class="slbl">Gros achats</div><div class="sval">${PL.nGros?fmk(PL.gros):'—'}</div><div class="slbl" style="margin:3px 0 0;text-transform:none;letter-spacing:0">${PL.nGros} achat${PL.nGros>1?'s':''}</div></div>
-    </div>`:''}
-    ${plusEp?`<div class="sgrid">
-      <div class="scard"><div class="slbl">Plus épargné</div><div class="sval">${plusEp.m}</div>
-        <div class="slbl" style="margin:3px 0 0;color:var(--c-ep);text-transform:none;letter-spacing:0">${fmk(plusEp.ep)}</div></div>
-      <div class="scard"><div class="slbl">Plus dépensier</div><div class="sval">${plusDep.m}</div>
-        <div class="slbl" style="margin:3px 0 0;color:var(--neg);text-transform:none;letter-spacing:0">${fmk(plusDep.d-plusDep.ep)} hors épargne</div></div>
-    </div>`:''}
-    ${B.lignes.length?`<div class="stl" style="display:flex;justify-content:space-between"><span>Épargne mois par mois</span><span style="text-transform:none;letter-spacing:0">moy. ${fmk(epMoy)}</span></div>
+  const kv=(l,v)=>`<div class="kv" style="font-size:14px;padding:11px 0"><span style="color:var(--tx2)">${l}</span><b style="font-weight:600;text-align:right">${v}</b></div>`,N=B.mois.length;
+  // Une vue par sujet
+  if(_biOng==='ep'){box.innerHTML=`<div class="stl" style="display:flex;justify-content:space-between;margin-top:0"><span>Mois par mois</span><span style="text-transform:none;letter-spacing:0">moy. ${fmk(epMoy)}</span></div>
     <div class="chart-card">
       <div class="bi-bars" style="align-items:stretch;margin-top:14px"><div class="bi-zero" style="bottom:0"></div>${bars}</div>
       <div class="bi-x">${B.lignes.map(x=>`<span>${B.lignes.length>7?x.m[0]:x.m.replace('.','')}</span>`).join('')}</div>
       <div class="chart-info">${detail}</div>
-    </div>`:''}
-    ${biPlBarres(PL,Y)}
-    ${biMax(B,Y)}
-    ${catsTri.length?`<div class="stl">Où est parti l'argent</div>
-    <div class="chart-card">
+    </div>
+    <div class="stl">Ton taux d'épargne</div><div class="card" style="padding:2px 14px">${kv('Tout ce qui est entré',fmt(B.rev))}${B.retr>0?kv("− Retraits d'épargne",fmt(B.retr)):''}${B.remb>0?kv('− Remboursements',fmt(B.remb)):''}${B.hors>0?kv('− Reports et caution',fmt(B.hors)):''}${kv('= Vrais revenus',fmt(B.base))}${kv('Épargne versée',fmt(B.cats.epargne))}${kv('Mis de côté',tx===null?'—':fmtTx(tx))}${B.retr>0?kv('Après retraits',`${tnT} · ${net<0?'−':'+'}${fmk(Math.abs(net))}`):''}</div>
+    <div class="bi-note">${N} mois clos (${per}).${B.ouverts.length?` Pas encore clos, non compté${B.ouverts.length>1?'s':''} : ${B.ouverts.map(k=>MN[parseInt(k.slice(5))-1].toLowerCase()).join(', ')}.`:''}</div>`;return;}
+  if(_biOng==='pl'){box.innerHTML=biPlBarres(PL,Y)||'<div class="card"><div class="bi-empty">Aucune dépense Plaisirs.</div></div>';return;}
+  if(_biOng==='etq'){box.innerHTML=biEtqSection(Y);return;}
+  if(_biOng==='max'){box.innerHTML=biMax(B,Y)||'<div class="card"><div class="bi-empty">Aucune dépense avec Max cette année.</div></div>';return;}
+  if(_biOng==='ou'){box.innerHTML=`<div class="chart-card">
       ${catsTri.map(([k,v])=>{const[lbl,col]=CATLBL[k]||[k,'#7C8598'];
         return`<div class="bi-cat"><div class="h"><span class="n">${lbl}</span>
           <span class="v">${fmk(v)}</span><span class="p">${Math.round(v/B.dep*100)} %</span></div>
           <div class="bi-tr"><i style="width:${v/catMax*100}%;background:${col}"></i></div></div>`;}).join('')}
       <div class="tot-row"><span style="color:var(--tx2)">Total des sorties</span><span style="font-weight:600;color:var(--tx1)">${fmt(B.dep)}</span></div>
-    </div>`:''}
-    ${biEtqSection(Y)}
+    </div>`;return;}
+  if(_biOng==='rec'){const SJ=sejours().filter(p=>(p.du||'').startsWith(Y)).map(p=>({p,net:sejourCout(p,B.mois).net}));
+    box.innerHTML=(SJ.length?`<div class="stl" style="display:flex;justify-content:space-between;margin-top:0"><span>Séjours</span><span style="text-transform:none;letter-spacing:0">${fmk(PL.vac)} net</span></div><div class="card" style="padding:0 14px"><div class="sjl plat">${SJ.map(({p,net})=>`<div onclick="openSejour('${p.id}')" style="cursor:pointer"><span>${p.nom}<small>${sejourDates(p)}</small></span><b>${fmk(net)}</b></div>`).join('')}</div></div>${sejours().some(p=>(p.du||'').startsWith(Y)&&Math.abs(sejourCout(p).net-sejourCout(p,B.mois).net)>=1)?'<div class="bi-note" style="margin:-2px 2px 10px">Mois clos seulement : ce qui a été payé ou remboursé depuis n\'est pas encore compté.</div>':''}`:'')+
+      `<div class="stl">Records</div><div class="card" style="padding:2px 14px">${plusEp?kv('Mois le plus épargné',`${plusEp.m} · ${fmk(plusEp.ep)}`)+kv('Mois le plus dépensier',`${plusDep.m} · ${fmk(plusDep.d-plusDep.ep)}`):''}${PL.max?kv('Mois le plus Plaisirs',`${PL.max.m} · ${fmk(PL.max.v)}`):''}${kv('Gros achats',PL.nGros?`${PL.nGros} · ${fmk(PL.gros)}`:'aucun')}</div>
+      <div class="stl">L'année</div><div class="card" style="padding:2px 14px">${kv('Entrées',fmk(B.rev))}${kv('Sorties',fmk(B.dep))}${kv('dont épargne',fmk(B.cats.epargne))}</div>`;return;}
 
+  // Accueil : quelques repères, puis une ligne par sujet
+  const M=biMaxDonnees(B),EC=biEtqCalc(Y),e0=Object.keys(EC.T).sort((a,z)=>EC.T[z].tot-EC.T[a].tot)[0],c0=catsTri[0];
+  box.innerHTML=retraitBandeau()+rembBandeau()+`${hero}
+    <div class="sgrid">
+      <div class="scard"><div class="slbl">Revenus / mois</div><div class="sval g">${fmk(B.base/N)}</div></div>
+      <div class="scard"><div class="slbl">Dépenses / mois</div><div class="sval">${fmk(B.depHE/N)}</div></div>
+    </div>
+    <div class="card">${ligne('ep','ti-pig-money','#3987e5','moyenne par mois',fmk(epMoy))}
+      ${PL.m.length?ligne('pl','ti-confetti','#d55181','courants, moyenne par mois',fmk(PL.moy)):''}
+      ${e0?ligne('etq','ti-tags','#D98A1F','en tête : '+etq(e0).nom,(EC.totP>0?Math.round(EC.T[e0].tot/EC.totP*100):0)+' %'):''}
+      ${c0?ligne('ou','ti-chart-pie','#8B7CF0','en tête : '+(CATLBL[c0[0]]||[c0[0]])[0],Math.round(c0[1]/B.dep*100)+' %'):''}
+      ${M.L.length?ligne('max','ti-heart','#E0558F','à ta charge',fmk(M.paye-M.remb)):''}
+      ${ligne('rec','ti-plane','#2F8FD8',PL.nSej?`${PL.nSej} séjour${PL.nSej>1?'s':''}, net`:'aucun séjour',PL.nSej?fmk(PL.vac):'—')}
+      ${lPat}</div>
     <div style="height:12px"></div>`;
 }
 
 
 // ============ BILAN : ONGLETS + PATRIMOINE + PDF ============
-let _biOng='budget',_biSerie='actifs',_biPatSel=null;
+let _biOng='accueil',_biSerie='actifs',_biPatSel=null;
 const BI_SERIES={actifs:{l:'Actifs',c:'#8B7CF0'},net:{l:'Net',c:'#1D9E75'},passifs:{l:'Passifs',c:'#FB7185'}};
-function biTabs(){
-  return`<div class="bitabs"><button type="button" class="${_biOng==='budget'?'on':''}" onclick="biOnglet('budget')">Budget</button>
-    <button type="button" class="${_biOng==='patrimoine'?'on':''}" onclick="biOnglet('patrimoine')">Patrimoine</button></div>`;
-}
-function biOnglet(o){_biOng=o;_biPatSel=null;_biPlSel=null;renderBilan();}
+const BI_VUES={ep:'Épargne',pl:'Plaisirs',etq:'Étiquettes',ou:"Où part l'argent",max:'Avec Max',rec:'Séjours et records',patrimoine:'Patrimoine'};
+let _biY=0;
+function biRetour(){if(_biOng==='accueil'){closeBilan();return;}biOnglet('accueil');try{window.scrollTo(0,_biY);}catch(e){}}
+function biOuvrir(v){_biY=window.scrollY||0;biOnglet(v);try{window.scrollTo(0,0);}catch(e){}}
+function biOnglet(o){_biOng=o==='budget'?'accueil':o;_biSel=null;_biPatSel=null;_biPlSel=null;renderBilan();}
 function biSerieSet(s){_biSerie=s;_biPatSel=null;renderBilan();}
 function biPatPick(i,ev){if(ev&&ev.stopPropagation)ev.stopPropagation();astuceVue();_biPatSel=_biPatSel===i?null:i;renderBilan();}
 function moisPrec(k){let[y,m]=k.split('-').map(Number);m--;if(m<1){m=12;y--;}return y+'-'+String(m).padStart(2,'0');}
@@ -4425,41 +4448,29 @@ function renderRav(){
   const E=ravEtat(b,k);
   if(ravMemo(b,E))sv();
   if(E.C.rav<=0){z.innerHTML='';return;}
-  if(E.statut==='passe'){
-    const p=E.totDep/E.C.rav*100;
-    z.innerHTML=`<div class="rav" onclick="openRav()"><div class="rav-r1"><span class="rav-a">Plaisirs du mois</span><span class="rav-b" style="font-size:16px">${ravArr(E.totDep).replace(' €','')} / ${ravArr(E.C.rav)}</span></div>
-      <div class="rav-jg"><i style="width:${Math.min(100,p)}%;${p>100?'background:#FFD38A':''}"></i></div>
-      <div class="rav-c"><span>Reste à vivre du mois</span><span>${p>100?'+'+ravArr(E.totDep-E.C.rav)+' au-delà':ravArr(E.C.rav-E.totDep)+' de côté'}</span></div></div>`;
-    return;
-  }
-  if(E.statut==='futur'){
-    z.innerHTML=`<div class="rav" onclick="openRav()"><div class="rav-r1"><span class="rav-a">Reste à vivre</span><span class="rav-b">≈ ${ravArr(E.C.rav/4)}</span></div>
-      <div class="rav-c"><span>${ravArr(E.C.rav)} prévus pour le mois</span><span>par semaine</span></div></div>`;
-    return;
-  }
-  const s=E.S[E.c],reste=s.prevu-s.dep,over=reste<0;
-  const fin=new Date(cy,cm,s.fin),jf=`jusqu'au ${JOURS_C[fin.getDay()]} ${s.fin}`;
-  const pc=s.prevu>0?Math.min(100,s.dep/s.prevu*100):100;
-  let note='';
-  if(over&&E.c<3){note=`<div class="rav-n amb">${3-E.c>1?'Les '+(3-E.c)+' semaines suivantes passent':'La semaine suivante passe'} à ≈ ${ravArr(E.S[E.c+1].prevu)}${3-E.c>1?' chacune':''}.</div>`;}
-  else if(b._ravNote&&b._ravNote.s===E.c&&Math.abs(b._ravNote.d)>=1){
-    const d=b._ravNote.d;
-    note=`<div class="rav-n ${d>0?'vert':''}">${d>0?'+':'−'}${ravArr(Math.abs(d))} de revenus : reste à vivre réajusté.</div>`;
-  }else if(E.c>0){
-    const p=E.S[E.c-1],jour=parseInt(todayISO().slice(8),10);
-    if(jour-s.deb<3&&p.dep<p.prevu)note=`<div class="rav-n vert">Bien joué : ${ravArr(p.prevu-p.dep)} de côté la semaine dernière.</div>`;
-  }
-  z.innerHTML=`<div class="rav" onclick="openRav()"><div class="rav-r1"><span class="rav-a">Reste à vivre · sem. ${E.c+1}</span>
-      <span class="rav-b">${over?'+'+ravArr(-reste):'≈ '+ravArr(reste)}</span></div>
-    <div class="rav-jg"><i style="width:${over?100:pc}%;${over?'background:#FFD38A':''}"></i></div>
-    <div class="rav-c"><span>${over?`${ravArr(s.dep)} dépensés, ~${ravArr(s.prevu)} prévus`:`${ravArr(s.dep)} dépensés sur ~${ravArr(s.prevu)}`}</span><span>${jf}</span></div>${note}</div>`;
+  const bloc=(t,v,jg)=>`<div class="rav" onclick="event.stopPropagation();openRav()"><div class="rav-r1"><span class="rav-a">${t}</span><span class="rav-b">${v}</span></div>${jg||''}</div>`;
+  if(E.statut==='passe'){z.innerHTML='';return;}   // mois passé : dans l'analyse du mois
+  if(E.statut==='futur'){z.innerHTML=bloc('Reste à vivre / sem.','≈ '+ravArr(E.C.rav/4));return;}
+  const s=E.S[E.c],reste=s.prevu-s.dep,over=reste<0,pc=s.prevu>0?Math.min(100,s.dep/s.prevu*100):100;
+  z.innerHTML=bloc(over?`Sem. ${E.c+1} · dépassement`:`Reste à vivre · sem. ${E.c+1}`,over?'+'+ravArr(-reste):'≈ '+ravArr(reste),`<div class="rav-jg"><i style="width:${over?100:pc}%;${over?'background:#FFD38A':''}"></i></div>`);
+}
+// Mot sur la semaine (réajustement, dépassement, semaine réussie), en tête du détail
+function ravMot(b,E){
+  if(E.statut==='passe'){const p=E.totDep-E.C.rav;return`Plaisirs du mois : <b>${ravArr(E.totDep)}</b> pour ${ravArr(E.C.rav)} prévus, ${p>0?ravArr(p)+' au-delà':ravArr(-p)+' de côté'}.`;}
+  if(E.statut!=='cours')return'';
+  const s=E.S[E.c],reste=s.prevu-s.dep,fin=new Date(cy,cm,s.fin);let t=`<b>${ravArr(s.dep)}</b> dépensés sur ~${ravArr(s.prevu)}, jusqu'au ${JOURS_C[fin.getDay()]} ${s.fin}.`;
+  if(reste<0&&E.c<3)t+=` ${3-E.c>1?'Les '+(3-E.c)+' semaines suivantes passent':'La semaine suivante passe'} à ≈ ${ravArr(E.S[E.c+1].prevu)}${3-E.c>1?' chacune':''}.`;
+  else if(b._ravNote&&b._ravNote.s===E.c&&Math.abs(b._ravNote.d)>=1)t+=` ${b._ravNote.d>0?'+':'−'}${ravArr(Math.abs(b._ravNote.d))} de revenus : reste à vivre réajusté.`;
+  else if(E.c>0){const p=E.S[E.c-1],j=parseInt(todayISO().slice(8),10);if(j-s.deb<3&&p.dep<p.prevu)t+=` Bien joué : ${ravArr(p.prevu-p.dep)} de côté la semaine dernière.`;}
+  return t;
 }
 function openRav(){
   const b=gcb(),k=bk(cm,cy);if(!b)return;
   const E=ravEtat(b,k),C=E.C;
   const aj=b._ravRevInit!==undefined?C.rev-b._ravRevInit:0;
   const L=(a,v,st)=>`<div class="kv"${st?` style="${st}"`:''}><span>${a}</span><b>${v}</b></div>`;
-  let h=`<div class="card" style="padding:2px 13px;margin-bottom:10px">
+  const mot=C.rav>0?ravMot(b,E):'';
+  let h=(mot?`<div class="infobox" style="display:block;margin-bottom:10px">${mot}</div>`:'')+`<div class="card" style="padding:2px 13px;margin-bottom:10px">
     ${L('Revenus','<span style="color:var(--pos)">+'+fmt(C.rev)+'</span>')}
     ${Math.abs(aj)>=0.01?L('<span style="padding-left:10px;font-size:12px">dont ajoutés en cours de mois</span>','<span style="color:var(--tx2);font-weight:400">'+(aj>0?'+':'−')+fmt(Math.abs(aj))+'</span>'):''}
     ${L('Charges fixes','−'+fmt(C.ch))}${ravChargesDetail(b,k,L)}${L('Abonnements','−'+fmt(C.ab))}${L('Épargne prévue','−'+fmt(C.ep))}
@@ -4550,13 +4561,34 @@ function lignesEnRetard(b){
     if(x.statut==='Planifié'&&isISO(x.date)&&x.date<=auj)r.push({k,x});}));
   return r;
 }
-function renderRetard(b,readonly){
-  const z=document.getElementById('stRetard');if(!z)return;
-  const l=readonly?[]:lignesEnRetard(b);
-  if(!l.length){z.innerHTML='';return;}
-  z.innerHTML=`<div class="warnbox" style="margin:0 0 10px;align-items:center"><i class="ti ti-clock" style="font-size:16px;flex-shrink:0"></i>
-    <div style="flex:1"><b>${l.length} ligne${l.length>1?'s':''} planifiée${l.length>1?'s':''}</b> ${l.length>1?'ont':'a'} une date passée.</div>
-    <button type="button" class="stall" onclick="toutDebiter()">Tout marquer débité</button></div>`;
+function lignesPlanifiees(b){return['charges','abonnements','epargne','plaisirs'].flatMap(k=>(b[k]||[]).filter(x=>x.statut==='Planifié').map(x=>({k,x}))).sort((p,q)=>(p.x.date||'9').localeCompare(q.x.date||'9'));}
+function renderTuiles(b,readonly){
+  const z=document.getElementById('btuiles');if(!z)return;
+  const n=lignesPlanifiees(b).length,r=readonly?0:lignesEnRetard(b).length;
+  z.innerHTML=`<div class="tuiles" style="margin-top:2px"><button type="button" onclick="openMois()"><i class="ti ti-chart-pie" style="color:#8B7CF0"></i>Analyse du mois<small>répartition, cashback</small></button>
+    ${readonly?`<button type="button" style="cursor:default"><i class="ti ti-lock" style="color:#1D9E75"></i>Mois clos<small>lecture seule</small></button>`
+      :`<button type="button" onclick="openAvenir()"><i class="ti ti-clock" style="color:#E0A32E"></i>À venir<small${r?' style="color:#D08A1E;font-weight:600"':''}>${r?`${r} date${r>1?'s':''} passée${r>1?'s':''}`:n?`${n} ligne${n>1?'s':''} planifiée${n>1?'s':''}`:'tout est débité'}</small></button>`}</div>`;
+}
+function avenirHTML(){
+  const b=gcb(),L=lignesPlanifiees(b),r=lignesEnRetard(b).length,auj=todayISO(),nb=st=>['charges','abonnements','epargne','plaisirs'].reduce((a,k)=>a+(b[k]||[]).filter(x=>x.statut===st).length,0),d=nb('Débité'),tot=L.reduce((a,o)=>a+(o.x.montant||0),0);
+  return`${L.length?`<div class="card" style="padding:2px 13px;margin-bottom:10px">${L.map(({k,x})=>{const pa=isISO(x.date)&&x.date<=auj;
+      return`<div class="avl"><div onclick="closeOv();setTimeout(()=>oE('${k}',${x.id}),60)" style="cursor:pointer">${x.nom}<small${pa?' style="color:#D08A1E"':''}>${isISO(x.date)?dCourt(x.date)+(pa?' · date passée':''):'sans date'}</small></div><b>${fmt(x.montant||0)}</b><button type="button" class="ckb" onclick="stTog(event,'${k}',${x.id});avenirMaj()">Débité</button></div>`;}).join('')}</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--tx2);margin:0 3px 12px"><span>Encore à débiter</span><b style="color:var(--tx1);font-weight:600">${fmt(tot)}</b></div>`:'<div style="font-size:14px;color:var(--tx2);margin:0 2px 14px">Toutes les lignes de ce mois sont débitées.</div>'}
+    ${r>1?`<button type="button" class="sbtn" style="margin-bottom:12px" onclick="toutDebiter();avenirMaj()">Marquer débitées les ${r} lignes à date passée</button>`:''}
+    <label class="fl">Voir dans le budget</label><div class="etqs">${L.length?`<span class="etq" onclick="closeOv();fStat('Planifié')">Planifié · ${L.length}</span>`:''}${d?`<span class="etq" onclick="closeOv();fStat('Débité')">Débité · ${d}</span>`:''}</div>`;
+}
+function openAvenir(){if(gcb())openOv('À venir · '+MN[cm].toLowerCase(),avenirHTML(),null);}
+function avenirMaj(){document.getElementById('shb').innerHTML=avenirHTML();}
+let _moisY=0;
+function openMois(){
+  if(!gcb())return;_moisY=window.scrollY||0;
+  document.getElementById('scr-budget').classList.remove('on');document.getElementById('scr-mois').classList.add('on');
+  setTimeout(majFab,0);try{window.scrollTo(0,0);}catch(e){}
+}
+function closeMois(){
+  const m=document.getElementById('scr-mois');if(!m.classList.contains('on'))return;
+  m.classList.remove('on');document.getElementById('scr-budget').classList.add('on');
+  renderB();try{window.scrollTo(0,_moisY);}catch(e){}
 }
 function toutDebiter(){
   const b=gcb();if(!b||b._closed)return;
@@ -5059,10 +5091,6 @@ function cbSync(){
     const L=(b.revenus||[]).find(cbLigne);if(!L||!(L.cbAuto||!(L.montant>0)))return;
     const E=cbMois(kp);if(!E)return;L.montant=E.cb;L.cbAuto=1;});
 }
-function cbPuce(){
-  const k=bk(cm,cy),E=cbMois(k);if(!E)return'';
-  return`<button type="button" onclick="cbDetail()"><i class="ti ti-credit-card"></i>Cashback ≈ ${fmt(E.cb)} · en ${MS[parseInt(cbMoisSuiv(k).slice(5))-1].toLowerCase()}</button>`;
-}
 function cbDetail(){
   const k=bk(cm,cy),E=cbMois(k);if(!E)return;const ks=cbMoisSuiv(k),mS=MN[parseInt(ks.slice(5))-1].toLowerCase();
   const auj=new Date(),enCours=k===auj.getFullYear()+'-'+String(auj.getMonth()+1).padStart(2,'0');
@@ -5082,9 +5110,13 @@ function cbDetail(){
 // --- Puces des projets épinglés dans la carte Solde ---
 function renderProjChips(){
   const z=document.getElementById('pchips');if(!z)return;
-  const L=(D.projets||[]).filter(p=>p.epingle&&!p.termine);
-  let cbH='';try{cbH=cbPuce();}catch(e){}
-  z.innerHTML=L.length||cbH?`<div class="pchips">${cbH}${L.map(p=>`<button type="button" onclick="pjOuvrirDepuisSolde('${p.id}')"><i class="ti ${p.icon||'ti-target'}"></i>${p.nom} ${Math.round(pjEtat(p).pc)} %</button>`).join('')}</div>`:'';
+  const b=gcb(),k=bk(cm,cy),L=(D.projets||[]).filter(p=>p.epingle&&!p.termine);let E=null;try{E=cbMois(k);}catch(e){}
+  const li=(ic,c,t,sub,v,f)=>`<div class="pr pr2" onclick="${f}"><div class="pi" style="background:${softGrad(c)};box-shadow:inset 0 0 0 1px ${c}26"><i class="ti ${ic}" style="color:${c}"></i></div><div class="pn"><div class="pa">${t}</div>${sub?`<div class="pb" style="font-size:12px">${sub}</div>`:''}</div><div class="pv">${v}</div><i class="ti ti-chevron-right" style="color:var(--tx2);font-size:16px"></i></div>`;
+  let h='';
+  if(b&&!b._ravOff){try{const C=ravCalc(b);if(C.rav>0)h+=li('ti-wallet','#8B7CF0','Reste à vivre','pour le mois',ravArr(C.rav),'openRav()');}catch(e){}}
+  if(E)h+=li('ti-credit-card','#D98A1F','Cashback','versé en '+MN[parseInt(cbMoisSuiv(k).slice(5))-1].toLowerCase(),'≈ '+fmt(E.cb),'cbDetail()');
+  L.forEach(p=>{h+=li(p.icon||'ti-target',p.type==='epargne'?'#1D9E75':'#E0A32E',p.nom,'projet épinglé',Math.round(pjEtat(p).pc)+' %',`pjOuvrirDepuisSolde('${p.id}')`);});
+  z.innerHTML=h?`<div class="stl">Aussi ce mois-ci</div><div class="card">${h}</div>`:'';
 }
 function pjOuvrirDepuisSolde(id){go('projets');setTimeout(()=>openProjet(id),60);}
 // --- Rappel « à verser » dans la carte Épargne du budget ---
@@ -5731,7 +5763,7 @@ function biEtqSection(Y){
       <div class="hmoy">${C.sansN} ligne${C.sansN>1?'s':''}</div></div>`:'';
   return`<div class="stl">Plaisirs par étiquette</div><div class="chart-card">${seg}${rows}${sans}
     <div class="tot-row"><span style="color:var(--tx2)">Total Plaisirs · ${nm} mois</span><span style="font-weight:600;color:var(--tx1)">${fmt(C.totP)}</span></div>
-    <div class="bi-note">Touche une étiquette pour son détail mois par mois. Une dépense à plusieurs étiquettes compte dans chacune.</div></div>`;
+    <div class="bi-note">Touche une étiquette pour son détail mois par mois.</div></div>`;
 }
 
 // ============ APPUI PROLONGÉ : DUPLIQUER ============
@@ -6796,7 +6828,7 @@ function ancCarte(o,ans,clic,txtOk){
 }
 function openAV(id){
   const d=gpd().data||D.patrimoine.current,it=((d&&d.epargne)||[]).find(x=>x.id===id);if(!it)return;
-  const c=patConf(id),vs=avVerse(it),pf=it.valeur-vs,dv=avDernier(it);
+  const c=patConf(id),vs=avVerse(it),pf=it.valeur-vs,dv=avDernier(it),ev0=compteEvo('epargne',it);
   const ed=gpd().status!=='snapshot';
   const kv=(l,v,on)=>`<div class="ydkv"${on&&ed?` onclick="${on}" style="cursor:pointer"`:''}><span>${l}</span><b>${v}${on&&ed?' <i class="ti ti-chevron-right" style="color:var(--tx2);font-size:13px"></i>':''}</b></div>`;
   openOv(it.nom,`${ancCarte(c.ouverture,8,ed?`closeOv();setTimeout(()=>oEP('epargne',${id}),60)`:'',"Abattement annuel de 4 600 € sur les gains en cas de rachat (9 200 € pour un couple).")}
@@ -6804,10 +6836,11 @@ function openAV(id){
       ${kv('Valeur',fmt(it.valeur))}
       ${kv('Total versé',vs?fmt(vs):'à saisir',`closeOv();setTimeout(()=>oEP('epargne',${id}),60)`)}
       ${vs?kv('Performance',`<span style="color:${pf>=0?'var(--pos)':'var(--neg)'}">${pf>=0?'+':'−'}${fmt(Math.abs(pf))} · ${pf>=0?'+':'−'}${Math.abs(pf/vs*100).toFixed(1).replace('.',',')} %</span>`):''}
-      ${dv?kv('Dernier versement',dLong(dv)):''}
+      ${ev0.mois?kv('Ce mois-ci',ev0.mois):''}${ev0.an?kv('Sur '+ev0.lbl,ev0.an):''}
+      ${dv?kv('Dernier versement',dLong(dv)):''}${it.banque?kv('Banque',it.banque):''}
     </div>
     ${c.histo?`<div style="font-size:12px;color:var(--tx2);line-height:1.55;margin:0 2px 12px">${c.histo}</div>`:''}
-    <div style="font-size:12px;color:var(--tx2);line-height:1.55;margin:0 2px">Tes virements « ASV », « AV » ou « Assurance vie » de la catégorie Épargne s'ajoutent au total versé dès qu'ils passent en Débité. Un mois passé garde le total versé de sa fin de mois.</div>`,null);
+    <div style="font-size:12px;color:var(--tx2);line-height:1.55;margin:0 2px">Tes virements « ASV », « AV » ou « Assurance vie » de la catégorie Épargne s'ajoutent au total versé dès qu'ils passent en Débité. Un mois passé garde le total versé de sa fin de mois.</div>${ed?`<button type="button" class="sbtn" style="margin-top:14px" onclick="compteModifier('epargne',${id})">Modifier</button>`:''}`,null);
 }
 function avVerse(item,kMax){const c=patConf(item.id);return c.verse?Math.max(0,Math.round((c.verse+avVirements(item,kMax))*100)/100):0;}
 // Intérêts estimés de l'année : règle des quinzaines, approchée avec les soldes de fin de mois
@@ -7874,15 +7907,13 @@ function renderRappelB(){
   const X=id=>`<button type="button" class="rapx" onclick="masquerRappel('${id}',event)" aria-label="Masquer"><i class="ti ti-x"></i></button>`;
   const c=moisAClore();
   if(c&&!rappelMasque('clore')){
-    const m=MN[parseInt(c.k.slice(5))-1],ml=m.toLowerCase(),de=/^[aeiouy]/i.test(ml)?"d'"+ml:'de '+ml;
-    z.innerHTML=`<div class="rapb vio" onclick="allerClore('${c.k}')"><i class="ti ti-lock" style="font-size:16px;flex-shrink:0"></i>
-      <div><b>${m} n'est pas encore clos.</b>${c.n>1?` (et ${c.n-1} autre${c.n>2?'s':''} mois)`:''} Le clore fige ses chiffres pour le Bilan et fait une sauvegarde. <u>Clore ${ml} →</u></div>${X('clore')}</div>`;
+    const ml=MN[parseInt(c.k.slice(5))-1].toLowerCase();
+    z.innerHTML=`<div class="fil vio" onclick="allerClore('${c.k}')"><i class="ti ti-lock" style="font-size:16px"></i>${ml[0].toUpperCase()+ml.slice(1)} à clore${c.n>1?` et ${c.n-1} autre${c.n>2?'s':''} mois`:''}${X('clore')}</div>`;
     return;
   }
   const j=joursDepuisExport();
   if(exportEnRetard()&&!rappelMasque('export')){
-    z.innerHTML=`<div class="rapb amb" onclick="exportData()"><i class="ti ti-cloud-upload" style="font-size:16px;flex-shrink:0"></i>
-      <div><b>${j===null?'Tes données n\'ont jamais été exportées.':`Dernier export il y a ${j} jours.`}</b> C'est ta seule copie hors du téléphone. <u>Exporter maintenant →</u></div>${X('export')}</div>`;
+    z.innerHTML=`<div class="fil" onclick="exportData()"><i class="ti ti-cloud-upload" style="font-size:16px"></i>Sauvegarde à faire${j===null?'':` · ${j} jours`}${X('export')}</div>`;
     return;
   }
   z.innerHTML='';
