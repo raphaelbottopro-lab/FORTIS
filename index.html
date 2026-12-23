@@ -233,7 +233,8 @@ input:checked+.tslider:before{transform:translateX(20px)}
 .snav{display:flex;align-items:center;gap:8px;margin-bottom:13px}
 .snav .bk{color:var(--acc);font-size:22px;background:none;border:none;padding:2px;font-family:inherit}
 .snav .ttl{flex:1;font-size:16px;font-weight:600;color:var(--tx1);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pavf{display:flex;gap:3px}.pavf div{flex:1;text-align:center;font-size:11px;color:var(--tx2)}.pavf i{display:block;height:7px;border-radius:3px;background:var(--bd2);margin-bottom:4px}.pavf .on{color:var(--pos);font-weight:600}.pavf .on i{background:#1D9E75}
+.pavf{display:flex;gap:3px}.pavf div{flex:1;text-align:center;font-size:11px;color:var(--tx2)}.pavf i{display:block;height:7px;border-radius:3px;background:var(--bd2);margin-bottom:4px}.pavf i{overflow:hidden}.pavf i s{display:block;height:100%;background:#1D9E75;text-decoration:none}.pavf .vi,.pavf .ok{color:var(--pos);font-weight:600}.pavf .vi i,.pavk i.v{background:repeating-linear-gradient(135deg,rgba(29,158,117,.6) 0 3px,rgba(29,158,117,.2) 3px 6px)}
+.pavk{display:flex;gap:14px;font-size:11.5px;color:var(--tx2);margin-top:8px}.pavk i{display:inline-block;width:14px;height:7px;border-radius:3px;background:#1D9E75;margin-right:5px}.pavm{border-top:.5px solid var(--bd1);margin-top:12px;padding-top:10px;font-size:13.5px;line-height:1.5}.pavm small{display:block;color:var(--tx2);font-size:12px;line-height:1.5;margin-top:5px}
 .pavl{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.pavl>div:first-child{flex:1;min-width:0}.pavl b{font-weight:600}.pavl small{display:block;color:var(--tx2);font-size:12px;line-height:1.45;margin-top:1px}
 .pmb{display:flex;align-items:center;gap:8px;flex-shrink:0}.pmb button{width:36px;height:36px;border-radius:50%;border:0;background:var(--bg2);box-shadow:inset 0 0 0 .5px var(--bd2);color:var(--tx1);font-size:19px;line-height:1;font-family:inherit;cursor:pointer;touch-action:manipulation}.pmb button:disabled{opacity:.35}.pmb b{min-width:58px;text-align:center;font-weight:600;font-size:14px}
 .simc{margin:0 0 13px}.simc label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:3px}.simc label b{font-weight:600}.simc input{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:0;background:linear-gradient(to right,#7566E8 var(--p,0%),var(--bd2) var(--p,0%)) center/100% 6px no-repeat;border-radius:3px;outline-offset:2px}.simc input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.4)}.simc input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff}
@@ -5509,7 +5510,7 @@ function pretSync(data,k){
 function pretLigne(){const d=getED()||pjDonnees()||{};return(d.passifs||[]).find(x=>x.ech)||null;}
 function moisNom(k){return MN[parseInt(k.slice(5))-1].toLowerCase()+' '+k.slice(0,4);}
 function openPret(){
-  const C0=D.pret;
+  const C0=D.pret;_avMode=0;
   if(!C0){etqVers(openPretForm);return;}
   const L=pretEch(),t=moisAujourdhui(),reste=pretCapital(t);
   const kv=(a,v)=>`<div class="kv"><span>${a}</span><b>${v}</b></div>`;
@@ -5537,7 +5538,7 @@ function openPret(){
       <div class="hero-lbl">Capital restant · ${moisNom(t)}</div>
       <div class="hero-val" style="font-size:26px">${fmt(reste)}</div>
       <div class="hero-sub">${moisDiff>0?`Différé jusqu'à ${moisNom(moisPrecCle(C0.debut))}`:'Remboursement en cours'} · fin ${moisNom(C0.fin)}</div></div>
-    ${pretDiffere()?`<div class="card" style="padding:13px;margin-bottom:10px"><div style="font-size:12px;color:var(--tx2);margin-bottom:10px">Prendre de l'avance</div><div id="avZ">${avanceHTML()}</div></div>`:''}
+    ${pretDiffere()?`<div class="card" style="padding:13px;margin-bottom:10px"><div style="font-size:12px;color:var(--tx2);margin-bottom:10px">Mes mois d'avance</div><div id="avZ">${avanceHTML()}</div></div>`:''}
     <div class="card" style="padding:2px 13px;margin-bottom:10px">
       ${moisDiff>0?kv('Pendant le différé',`${fmt(C0.differe||0)}/mois · intérêts`):''}
       ${kv('À partir de '+MSHORT[parseInt(C0.debut.slice(5))-1]+' '+C0.debut.slice(0,4),mens)}
@@ -5606,17 +5607,35 @@ function fixesMois(){
 function moisClosRecents(){return Object.keys(D.budgets||{}).filter(k=>D.budgets[k]&&D.budgets[k]._closed).sort().slice(-12);}
 function pretDiffere(){return!!(D.pret&&D.pret.capital>0&&D.pret.debut>moisAujourdhui());}
 
-// ---- Échéances d'avance, dans la ligne du prêt ----
-function avanceN(){return Math.max(0,Math.min(12,D.pretAvance||0));}
-function avanceHTML(){
-  const n=avanceN(),P=D.pret,m0=parseInt(P.debut.slice(5))-1,nb=Math.max(1,moisCle(P.debut)-moisCle(moisAujourdhui())-1);
-  let fin=P.debut;for(let i=1;i<n;i++)fin=moisSuivantCle(fin);
-  const des=moisSuivantCle(moisAujourdhui()),de=MN[parseInt(des.slice(5))-1].toLowerCase(),nbD=des<P.debut;
-  return`<div class="pavf">${Array.from({length:12},(_,i)=>`<div class="${i<n?'on':''}"><i></i>${MN[(m0+i)%12][0]}</div>`).join('')}</div>
-    <div class="pavl"><div>${n?`<b>${n} échéance${n>1?'s':''} d'avance</b><small>jusqu'à fin ${moisNom(fin)}<br>${fmk(n*P.mensualite/nb)} de côté par mois${nbD?' dès '+de:''}</small>`:`<b>Aucune avance</b><small>+ pour prévoir des échéances d'avance</small>`}</div>
-    <div class="pmb"><button type="button" onclick="avancePas(-1)"${n?'':' disabled'} aria-label="Une échéance de moins">−</button><button type="button" onclick="avancePas(1)"${n<12?'':' disabled'} aria-label="Une échéance de plus">+</button></div></div>`;
+// ---- Mes mois d'avance, dans la fiche du prêt ----
+// Un seul compteur, alimenté par les soldes des livrets saisis dans Patrimoine (Livret Jeune + LDDS).
+// Mode 0 : une échéance du prêt par mois. Mode 1 : le prêt, les charges et abonnements, et un minimum de sorties.
+let _avMode=0;
+const AV_SORTIES=300;
+function avanceN(){return Math.max(1,Math.min(12,(_avMode?D.moisAvance:D.pretAvance)||3));}
+function avanceCalc(){
+  const P=D.pret,n=avanceN(),F=_avMode?fixesMois():null,cout=(P.mensualite||0)+(_avMode?(F?F.tot:0)+AV_SORTIES:0);
+  const L=(((pjDonnees()||{}).epargne)||[]).filter(x=>(x.type==='livret'||x.type==='ldd')&&x.valeur>0),liv=L.reduce((a,x)=>a+x.valeur,0);
+  const c=cout>0?liv/cout:0,mq=Math.max(0,n*cout-liv);
+  let v=Math.round(c*10)/10;if(mq>=.5&&v>=n)v=Math.floor(c*10)/10;   // jamais « 3 sur 3 » s'il manque quelque chose
+  return{P,n,F,cout,L,liv,c,mq,v,nb:Math.max(1,moisCle(P.debut)-moisCle(moisAujourdhui())-1)};
 }
-function avancePas(d){D.pretAvance=Math.max(0,Math.min(12,avanceN()+d));sv();const z=document.getElementById('avZ');if(z)z.innerHTML=avanceHTML();}
+function avanceHTML(){
+  const C=avanceCalc(),{P,n,mq}=C,m0=parseInt(P.debut.slice(5))-1,mo=_avMode?['mois','mois']:['échéance','échéances'];
+  let fin=P.debut;for(let i=1;i<n;i++)fin=moisSuivantCle(fin);
+  const des=moisSuivantCle(moisAujourdhui()),de=MN[parseInt(des.slice(5))-1].toLowerCase(),em=D.patrimoine.editingMonth;
+  const src=C.L.length?C.L.map(x=>`${x.nom} ${fmk(x.valeur)}`).join(' + ')+(em?`, soldes de ${MN[parseInt(em.slice(5))-1].toLowerCase()} dans Patrimoine`:''):'Aucun solde de livret dans Patrimoine';
+  return`<div class="biseg" style="margin:0 0 13px">${['Le prêt seul','Tout le mois'].map((l,i)=>`<button type="button" class="${_avMode===i?'on':''}" aria-pressed="${_avMode===i}" onclick="avanceMode(${i})">${l}</button>`).join('')}</div>
+    <div class="pavf">${Array.from({length:12},(_,i)=>{const p=Math.max(0,Math.min(1,C.c-i));return`<div class="${p>=1?'ok':i<n?'vi':''}"><i>${p>0?`<s style="width:${(p*100).toFixed(1)}%"></s>`:''}</i>${MN[(m0+i)%12][0]}</div>`;}).join('')}</div>
+    <div class="pavk"><span><i></i>déjà sur tes livrets</span><span><i class="v"></i>à mettre de côté</span></div>
+    <div class="pavl" style="margin-top:13px"><div><b style="font-size:16px">${String(C.v).replace('.',',')} ${mo[C.v>=2?1:0]} sur ${n}</b><small>objectif : jusqu'à fin ${moisNom(fin)}</small></div>
+    <div class="pmb"><button type="button" onclick="avancePas(-1)"${n>1?'':' disabled'} aria-label="Un mois de moins">−</button><button type="button" onclick="avancePas(1)"${n<12?'':' disabled'} aria-label="Un mois de plus">+</button></div></div>
+    <div class="pavm">${mq>=.5?`Il manque <b>${fmk(mq)}</b>${des<P.debut&&C.nb>1&&mq/C.nb>=1?`, soit <b>${fmk(mq/C.nb)} par mois</b> dès ${de}`:` avant ${moisNom(P.debut)}`}.`:`<b style="color:var(--pos)">Objectif atteint.</b>${C.liv-n*C.cout>=1?` ${fmk(C.liv-n*C.cout)} de plus que nécessaire.`:''}`}
+    <small>${src}.${_avMode?`<br>Un mois = prêt ${fmk(P.mensualite)}${C.F?` + charges et abonnements ${fmk(C.F.tot)}`:''} + sorties ${fmk(AV_SORTIES)}.`:''}</small></div>`;
+}
+function avanceRendre(){const z=document.getElementById('avZ');if(z)z.innerHTML=avanceHTML();}
+function avanceMode(i){_avMode=i;avanceRendre();}
+function avancePas(d){D[_avMode?'moisAvance':'pretAvance']=Math.max(1,Math.min(12,avanceN()+d));sv();avanceRendre();}
 
 // ---- Simulateur : ton budget avec le prêt ----
 let _simu=null;
