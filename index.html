@@ -791,7 +791,9 @@ html[data-theme="dark"] .fil:not(.vio){color:#E0A32E}
 .dlg .r .n{flex:1;min-width:0;font-size:14px;color:var(--tx1);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dlg .r small{display:block;font-size:11px;color:var(--tx2)}
 .zbc i{left:20%!important;right:20%!important}
-.zbc i.ok{background:#22C55E}
+.zbc i.ok{background:#22C55E}.zbc i.pj,.lgmini i.pj{background:repeating-linear-gradient(135deg,rgba(139,124,240,.95) 0 3px,rgba(139,124,240,.3) 3px 6px)}
+.anapj{display:flex;gap:8px;align-items:center;border:1.5px dashed rgba(139,124,240,.6);border-radius:13px;padding:10px 13px;font-size:13px;color:var(--tx1);margin-bottom:12px}.anapj i{color:#8B7CF0;font-size:16px}
+.h2c{grid-template-columns:1fr 1fr}.obm b.ac{color:var(--tx1);font-weight:600;margin-left:6px}
 .zbc i.sous{background:rgba(34,197,94,.16);box-shadow:inset 0 0 0 1.5px #22C55E}
 .zbc i.ng{background:#FB7185}
 .zbc i.nul{background:var(--bd2)}
@@ -1007,6 +1009,7 @@ html[data-theme="dark"] .pjc .ph.amb{color:#E0A32E}
     <button class="bk" onclick="closeAnalyses()" aria-label="Retour"><i class="ti ti-chevron-left"></i></button>
     <span class="ttl" id="anaTitle">Analyses</span>
   </div>
+    <div id="anaPj"></div>
     <!-- Graphique patrimoine -->
     <div class="stl" style="margin-top:0">Évolution du patrimoine</div>
     <div class="chart-card" id="sparkcard">
@@ -2258,7 +2261,8 @@ function renderP(){
   $p('anaTitle').textContent='Analyses · '+MN[pm].toLowerCase()+' '+py;
   const res=gpd(),prev=gppd(),k=sk(pm,py),proj=!res&&projOk(k);
   $p('pHero').classList.toggle('pjh',proj);$p('plbl').textContent=proj?'Patrimoine net · projection':'Patrimoine net';
-  if(proj){renderProjPat(k);renderMoyenne();renderPatrimChart(null);renderSpark();return;}
+  $p('anaPj').innerHTML=proj?`<div class="anapj"><i class="ti ti-chart-line"></i>Projection fin ${MN[pm].toLowerCase()}, d'après ton budget</div>`:'';
+  if(proj){const d=projDonnees(k);renderProjPat(k);$p('pevo').innerHTML=pevoHTML(ta(d),d.passifs.reduce((a,x)=>a+x.valeur,0));avanceRendre();renderMoyenne();renderPatrimChart(d);renderSpark();return;}
   if(!res){
     $p('pnet').textContent='—';$p('pnet').className='hero-val';$p('psub').textContent='Aucune donnée';
     ['pcourbe','pevo','objPat','ptuiles','psecs'].forEach(id=>$p(id).innerHTML='');
@@ -2309,7 +2313,7 @@ function renderP(){
       :`<button type="button" style="cursor:default"><i class="ti ti-lock" style="color:#1D9E75"></i>Mois figé<small>${cap}</small></button>`}</div>`;
 
   // Page Analyses
-  $p('pevo').innerHTML=tP>0?`<div class="pbar"><i style="width:${tA+tP>0?tA/(tA+tP)*100:100}%"></i></div><div class="pbarl"><span>Actifs ${fmk(tA)}</span><span>Passifs ${fmk(tP)}</span></div>`:`<div class="pbarl" style="margin:0"><span>Actifs ${fmk(tA)}</span><span>Aucun passif</span></div>`;
+  $p('pevo').innerHTML=pevoHTML(tA,tP);
   avanceRendre();
   renderPatrimChart(snap);
   renderSpark();
@@ -2362,6 +2366,10 @@ function lotLivretBleu(){
 // Mois qui suit celui en cours de saisie : ses derniers soldes + les virements et sorties d'épargne du budget de ce mois.
 // Rien n'entre dans les courbes ni le bilan ; seuls les ajustements sont gardés, dans D.projPat={k,adj:{id:€}}.
 function projOk(k){const P=D.patrimoine;return!!(P&&P.current&&P.editingMonth&&k===moisSuivantCle(P.editingMonth)&&!P.snapshots[k]&&!P.drafts[k]);}
+// Le mois projeté vu comme un mois de patrimoine : sert aux graphiques, seulement quand on regarde ce mois
+function projDonnees(k){const L=projCalc(k).L,f=sec=>L.filter(o=>o.sec===sec).map(o=>({...o.x,valeur:o.fin}));return{comptes:[],epargne:f('epargne'),immobilier:f('immobilier'),passifs:f('passifs')};}
+function projVue(){const k=sk(pm,py);return projOk(k)?k:null;}
+function patVue(){const M=patMois(),k=projVue();if(k)M[k]=projDonnees(k);return M;}
 function projAdj(k){return D.projPat&&D.projPat.k===k?D.projPat.adj||{}:{};}
 function projCalc(k){
   const cur=D.patrimoine.current,b=D.budgets[k],adj=projAdj(k),vir=(D.pea&&D.pea.liqVirs)||{},reste=[];
@@ -2396,7 +2404,7 @@ function renderProjPat(k){
   const vu=sec=>C.L.filter(o=>o.sec===sec&&(o.fin||o.dep||o.adj)).sort((a,b)=>b.fin-a.fin),E=vu('epargne'),I=vu('immobilier'),P=vu('passifs');
   $p('psecs').innerHTML=(E.length?`<div class="stl">Épargne</div><div class="card">${E.map(lig).join('')}</div>`:'')+
     (I.length||P.length?`<div class="stl">${I.length&&P.length?'Immobilier et prêt':I.length?'Immobilier':'Prêt'}</div><div class="card">${I.concat(P).map(lig).join('')}</div>`:'');
-  $p('ptuiles').innerHTML=`<div class="pjn">${C.b?`Tes soldes de ${eN} + les virements prévus dans ton budget ${dm}.`:`Pas encore de budget ${dm} : ce sont tes soldes de ${eN}.`} Touche un compte pour l'ajuster.${C.reste.length?`<br>Sans compte reconnu, donc non compté : ${C.reste.map(x=>`${x.nom} (${x.m<0?'−':''}${fmk(Math.abs(x.m))})`).join(', ')}.`:''}</div>
+  $p('ptuiles').innerHTML=`<div class="tuiles" style="grid-template-columns:1fr"><button type="button" onclick="openAnalyses()"><i class="ti ti-chart-pie" style="color:#8B7CF0"></i>Analyses<small>courbe, répartition, livrets projetés</small></button></div><div class="pjn">${C.b?`Tes soldes de ${eN} + les virements prévus dans ton budget ${dm}.`:`Pas encore de budget ${dm} : ce sont tes soldes de ${eN}.`} Touche un compte pour l'ajuster.${C.reste.length?`<br>Sans compte reconnu, donc non compté : ${C.reste.map(x=>`${x.nom} (${x.m<0?'−':''}${fmk(Math.abs(x.m))})`).join(', ')}.`:''}</div>
     ${C.aj?`<button type="button" class="sbtn" style="background:var(--bg2);color:var(--tx1);font-size:14px;margin-bottom:10px" onclick="delete D.projPat;sv();renderP()">Effacer mes ajustements</button>`:''}
     <div class="snap-saved" style="background:var(--bg2);color:var(--tx2);cursor:pointer" onclick="figerAller('${em}')"><i class="ti ti-lock"></i> Fige ${eN} pour saisir les vrais montants</div>`;
 }
@@ -2422,6 +2430,7 @@ function projPoser(t){
 }
 function projPas(d){if(_pjC)projPoser((projAdj(_pjC.k)[_pjC.id]||0)+d);}
 
+function pevoHTML(tA,tP){return tP>0?`<div class="pbar"><i style="width:${tA+tP>0?tA/(tA+tP)*100:100}%"></i></div><div class="pbarl"><span>Actifs ${fmk(tA)}</span><span>Passifs ${fmk(tP)}</span></div>`:`<div class="pbarl" style="margin:0"><span>Actifs ${fmk(tA)}</span><span>Aucun passif</span></div>`;}
 function figerTexte(k){const av=figerAvant(k);return av?figerNom(av).replace(/^./,c=>c.toUpperCase())+" d'abord":'Figer '+MN[parseInt(k.slice(5))-1].toLowerCase();}
 // Petite courbe des actifs dans le bloc violet (12 derniers mois ; pointillé : mois non figé)
 function heroCourbe(cur,pj){   // pj : actifs projetés du mois affiché
@@ -2461,7 +2470,7 @@ function openMaj(){
 }
 let _anaY=0;
 function openAnalyses(){
-  if(!gpd())return;_anaY=window.scrollY||0;_avMode=0;avanceRendre();
+  if(!gpd()&&!projVue())return;_anaY=window.scrollY||0;_avMode=0;avanceRendre();
   document.getElementById('scr-patrim').classList.remove('on');document.getElementById('scr-analyses').classList.add('on');
   setTimeout(majFab,0);try{window.scrollTo(0,0);}catch(e){}
 }
@@ -2473,7 +2482,7 @@ function closeAnalyses(){
 
 // ---- Courbe d'évolution du patrimoine (12 derniers mois) ----
 function renderSpark(){
-  const snaps=D.patrimoine.snapshots,MP=patMois();
+  const snaps=D.patrimoine.snapshots,MP=patVue();
   // Mois non figés (en cours, brouillons) : dans la courbe, en pointillé
   const cur=sk(pm,py),keys=Object.keys(MP).sort().filter(k=>k<=cur),enCours=!snaps[cur]&&!!MP[cur];
   const nPer=_spPer==='6'?6:_spPer==='all'?9999:12;
@@ -2522,7 +2531,7 @@ function renderSpark(){
     <div id="sparktip" style="position:absolute;top:0;pointer-events:none;transform:translateX(-50%);background:var(--bg1);border:1px solid var(--bd1);border-radius:9px;padding:6px 9px;font-size:11px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.28);display:none"></div>
   </div>`;
   // Repères X
-  const labelOf=k=>{const[y,m]=k.split('-');return MS[parseInt(m)-1]+(enCours&&k===cur?' (en cours)':' '+y.slice(2));};
+  const labelOf=k=>{const[y,m]=k.split('-');return MS[parseInt(m)-1]+(enCours&&k===cur?(projVue()?' (prévu)':' (en cours)'):' '+y.slice(2));};
   const marks=[...new Set([0,Math.floor((last.length-1)/3),Math.floor((last.length-1)*2/3),last.length-1])];
   xEl.innerHTML=marks.map(i=>`<span>${labelOf(last[i])}</span>`).join('');
   // État partagé pour l'interaction
@@ -2754,30 +2763,29 @@ function renderMoyenne(){
   const box=document.getElementById('moy-card');
   const snaps=D.patrimoine.snapshots;
   const year=py, curKey=sk(pm,py);
-  const MP=patMois(),dCur=!snaps[curKey]&&MP[curKey]?MP[curKey]:null;
+  const pjK=projVue(),MP=patVue(),dCur=!snaps[curKey]&&MP[curKey]?MP[curKey]:null;
   const allKeys=Object.keys(MP).sort();
   const lv=k=>{const s=MP[k];if(!s)return null;
     return(s.epargne||[]).filter(x=>estLivret(x)).reduce((a,x)=>a+x.valeur,0);};
-  const yKeys=allKeys.filter(k=>k.startsWith(year+'-')&&k<=curKey);
+  const yKeys=allKeys.filter(k=>k<=curKey).slice(-12);   // 12 mois glissants, pour garder une comparaison en début d'année
   const L=[];
   yKeys.forEach(k=>{
     const i=allKeys.indexOf(k);if(i<=0)return;
     const cur=lv(k),prev=lv(allKeys[i-1]);
     if(cur===null||prev===null)return;
-    L.push({k,m:MS[parseInt(k.split('-')[1])-1],d:cur-prev,obj:objetifPour(k),ex:estExcept(k)});
+    L.push({k,m:MS[parseInt(k.split('-')[1])-1],d:cur-prev,obj:objetifPour(k),ex:estExcept(k),pj:k===pjK});
   });
   if(!L.length){
     box.innerHTML=`<div class="mv-empty">Enregistre au moins deux mois de patrimoine pour suivre ton épargne.</div>`;
     _epData=null;return;
   }
   const solde=lv(curKey)!==null?lv(curKey):lv(yKeys[yKeys.length-1]);
-  const tot=L.reduce((a,x)=>a+x.d,0);
-  const moy=tot/L.length;
-  const norm=L.filter(x=>!x.ex);
+  const vrais=L.filter(x=>!x.pj),moy=vrais.length?vrais.reduce((a,x)=>a+x.d,0)/vrais.length:0;   // le mois projeté n'entre pas dans les moyennes
+  const norm=vrais.filter(x=>!x.ex);
   const moyH=norm.length?norm.reduce((a,x)=>a+x.d,0)/norm.length:null;
   const nbEx=L.filter(x=>x.ex).length;
-  const avecObj=L.filter(x=>x.obj>0).length;
-  const atteints=L.filter(x=>x.obj>0&&x.d>=x.obj).length;
+  const avecObj=vrais.filter(x=>x.obj>0).length;
+  const atteints=vrais.filter(x=>x.obj>0&&x.d>=x.obj).length;
   _epData={L,solde,year};
   const fD=n=>(n>=0?'+':'−')+Math.abs(Math.round(n)).toLocaleString('fr-FR')+' €';
   // Zéro placé selon les montants : plus de place pour les bons mois
@@ -2787,12 +2795,17 @@ function renderMoyenne(){
   const zB=(1-zt)*100,hP=zt*100-12,hN=(1-zt)*100-3;
   const yP=v=>(zB+v/pMx*hP).toFixed(2);
 
+  // Étiquette de l'objectif : au premier endroit de sa ligne où deux barres voisines ne montent pas jusqu'à elle
+  const etqO=new Set();
+  for(let a=0;a<L.length;){let z=a;while(z+1<L.length&&L[z+1].obj===L[a].obj)z++;
+    let j=a;for(let i=a;i<z;i++)if(L[i].d<=L[a].obj&&L[i+1].d<=L[a].obj){j=i;break;}
+    etqO.add(j);a=z+1;}
   const bars=L.map((x,i)=>{
     const h=x.d>=0?Math.max(2,x.d/pMx*hP):Math.max(2,-x.d/nMx*hN);
     const atteint=x.obj>0&&x.d>=x.obj;
-    let cls=x.ex?'ex':x.d<0?'ng':x.d===0?'nul':atteint?'ok':'sous';
+    let cls=x.pj&&x.d>0?'pj':x.ex?'ex':x.d<0?'ng':x.d===0?'nul':atteint?'ok':'sous';
     const op=(_epSel!==null&&_epSel!==i)?'.3':'1';
-    const ob=x.obj>0?`<span class="zob" style="bottom:${yP(x.obj)}%"></span>${(i===0||L[i-1].obj!==x.obj)?`<span class="zol${i>=L.length-2?' dr':''}" style="bottom:${yP(x.obj)}%">${fmk(x.obj)}</span>`:''}`:'';
+    const ob=x.obj>0?`<span class="zob" style="bottom:${yP(x.obj)}%"></span>${etqO.has(i)?`<span class="zol${i>=L.length-2?' dr':''}" style="bottom:${yP(x.obj)}%">${fmk(x.obj)}</span>`:''}`:'';
     return`<div class="zbc" onclick="epPick(${i},event)">
       ${x.d>=0?`<i class="${cls}" style="bottom:${zB.toFixed(2)}%;height:${h}%;opacity:${op}"></i>`
               :`<i class="${cls}" style="top:${(100-zB).toFixed(2)}%;height:${h}%;opacity:${op}"></i>`}${ob}</div>`;
@@ -2803,18 +2816,18 @@ function renderMoyenne(){
     act=astuce('Touche un mois pour le détail');
   }else{
     const x=L[_epSel];
-    act=`<span class="cn">${x.m} ${year}</span>
+    act=`<span class="cn">${x.m} ${x.k.slice(0,4)}${x.pj?' · prévu':''}</span>
       <span class="cp" style="color:${x.d>0?'var(--pos)':x.d<0?'var(--neg)':'var(--tx2)'}">${x.d===0?'—':fD(x.d)}</span>
-      <span class="lnk" onclick="epToggle(event)">${x.ex?'Réintégrer':'Exclure de la moyenne'}</span>`;
+      ${x.pj?'':`<span class="lnk" onclick="epToggle(event)">${x.ex?'Réintégrer':'Exclure de la moyenne'}</span>`}`;
   }
-  const reste=Math.max(0,12-L.length);
+  const reste=11-pm;   // mois restants jusqu'à décembre
   const base=(moyH!==null?moyH:moy);
   const proj=solde+base*reste;
 
   box.innerHTML=`<div style="padding:15px">
     <div style="display:flex;align-items:baseline;gap:8px">
       <span style="font-size:30px;font-weight:600;letter-spacing:-.02em;color:var(--tx1);font-variant-numeric:proportional-nums">${fmk(solde)}</span>
-      <span style="font-size:11px;color:var(--tx2)">sur tes livrets${dCur?' · '+MN[pm].toLowerCase()+' en cours':''}</span>
+      <span style="font-size:11px;color:var(--tx2)">sur tes livrets${pjK?' · projection fin '+MN[pm].toLowerCase():dCur?' · '+MN[pm].toLowerCase()+' en cours':''}</span>
     </div>
     <div class="ep-moys">
       <span>Moyenne <b style="color:${moy>=0?'var(--pos)':'var(--neg)'}">${fD(moy)}</b>/mois</span>
@@ -2823,10 +2836,10 @@ function renderMoyenne(){
     ${avecObj?`<div style="font-size:11px;color:var(--tx2);margin-top:5px"><b style="color:var(--tx1)">${atteints} mois sur ${avecObj}</b> ont atteint leur objectif</div>`:''}
     <div class="zbwrap"><div class="zline" style="top:${(100-zB).toFixed(2)}%"></div>${bars}</div>
     <div class="zbx">${L.map(x=>`<span>${L.length>7?x.m[0]:x.m.replace('.','')}</span>`).join('')}</div>
-    <div class="lgmini">${avecObj?'<span><i style="background:#22C55E"></i>objectif atteint</span><span><i style="background:rgba(34,197,94,.16);box-shadow:inset 0 0 0 1.5px #22C55E"></i>en dessous</span>':''}${L.some(x=>x.d<0&&!x.ex)?'<span><i style="background:#FB7185"></i>retrait</span>':''}${nbEx?'<span><i style="background:var(--bd2)"></i>retrait exclu</span>':''}${avecObj?'<span><i style="width:13px;height:0;border-top:1.5px dashed var(--tx2);border-radius:0"></i>objectif</span>':''}</div>
+    <div class="lgmini">${pjK?'<span><i class="pj"></i>prévu</span>':''}${avecObj?'<span><i style="background:#22C55E"></i>objectif atteint</span><span><i style="background:rgba(34,197,94,.16);box-shadow:inset 0 0 0 1.5px #22C55E"></i>en dessous</span>':''}${L.some(x=>x.d<0&&!x.ex)?'<span><i style="background:#FB7185"></i>retrait</span>':''}${nbEx?'<span><i style="background:var(--bd2)"></i>retrait exclu</span>':''}${avecObj?'<span><i style="width:13px;height:0;border-top:1.5px dashed var(--tx2);border-radius:0"></i>objectif</span>':''}</div>
     <div class="ep-act">${act}</div>
-    <div class="ep-proj">Au rythme de <b>${fD(base)}</b>/mois, tes livrets atteindront
-      <b>${fmk(proj)}</b> fin décembre ${year}.</div>
+    <div class="ep-proj">${pjK?`Prévu en ${MN[pm].toLowerCase()} : <b>${fD(L[L.length-1].d)}</b> sur tes livrets. Les moyennes ne comptent que les mois réels.`:`Au rythme de <b>${fD(base)}</b>/mois, tes livrets atteindront
+      <b>${fmk(proj)}</b> fin décembre ${year}.`}</div>
   </div>`;
 }
 
@@ -2956,7 +2969,7 @@ function renderObjPat(actifsCourants){
   const box=document.getElementById('objPat');
   if(!box)return;
   const obj=D.objectifPatrimoine||0;
-  if(!obj){box.innerHTML='';return;}
+  if(!obj){box.innerHTML=`<div class="obm" onclick="openObjPat()"><div><span>Actifs<b class="ac">${fmk(actifsCourants)}</b></span></div></div>`;return;}
   const net=actifsCourants;
   const pct=Math.max(0,Math.min(100,net/obj*100));
   const reste=obj-net;
@@ -2974,7 +2987,7 @@ function renderObjPat(actifsCourants){
     projection=`Fige au moins deux mois pour estimer une date d'atteinte.`;
   }
   _objInfo={net,obj,reste,pct,projection};
-  box.innerHTML=`<div class="obm" onclick="openObjInfo()"><div><span>Objectif ${fmk(obj)}</span><b>${Math.round(pct)} %</b></div><div class="op-tr"><i style="width:${pct}%;background:#1D9E75"></i></div></div>`;
+  box.innerHTML=`<div class="obm" onclick="openObjInfo()"><div><span>Actifs<b class="ac">${fmk(net)}</b></span><b>${Math.round(pct)} % de ${fmk(obj)}</b></div><div class="op-tr"><i style="width:${pct}%;background:#1D9E75"></i></div></div>`;
 }
 let _objInfo=null;
 function openObjInfo(){
@@ -5726,26 +5739,27 @@ function pretDiffere(){return!!(D.pret&&D.pret.capital>0&&D.pret.debut>moisAujou
 // Mode 0 : une échéance du prêt par mois. Mode 1 : le prêt, les charges et abonnements, et un minimum de sorties.
 let _avMode=0;
 const AV_SORTIES=300;
+function avRef(){return projVue()||moisAujourdhui();}
 // Premier mois compté : la première échéance, puis le mois prochain une fois le prêt démarré
-function avanceBase(){const m=moisSuivantCle(moisAujourdhui());return m>D.pret.debut?m:D.pret.debut;}
+function avanceBase(){const m=moisSuivantCle(avRef());return m>D.pret.debut?m:D.pret.debut;}
 function avanceOk(){return!!(D.pret&&D.pret.capital>0&&D.pret.mensualite>0&&avanceBase()<=D.pret.fin);}
 function avanceMax(){return Math.max(1,Math.min(12,moisCle(D.pret.fin)-moisCle(avanceBase())+1));}   // jamais au-delà de la dernière échéance
 function avanceN(){return Math.max(1,Math.min(avanceMax(),(_avMode?D.moisAvance:D.pretAvance)||3));}
 function avanceCalc(){
   const P=D.pret,n=avanceN(),F=_avMode?fixesMois():null,cout=(P.mensualite||0)+(_avMode?(F?F.tot:0)+AV_SORTIES:0);
-  const L=(((pjDonnees()||{}).epargne)||[]).filter(x=>estLivret(x)&&x.valeur>0),liv=L.reduce((a,x)=>a+x.valeur,0);
+  const L=(((projVue()?projDonnees(projVue()):pjDonnees()||{}).epargne)||[]).filter(x=>estLivret(x)&&x.valeur>0),liv=L.reduce((a,x)=>a+x.valeur,0);
   const c=cout>0?liv/cout:0,mq=Math.max(0,n*cout-liv);
   let v=Math.round(c*10)/10;if(mq>=.5&&v>=n)v=Math.floor(c*10)/10;   // jamais « 3 sur 3 » s'il manque quelque chose
-  return{P,n,F,cout,L,liv,c,mq,v,nb:Math.max(1,moisCle(P.debut)-moisCle(moisAujourdhui())-1)};
+  return{P,n,F,cout,L,liv,c,mq,v,nb:Math.max(1,moisCle(P.debut)-moisCle(avRef())-1)};
 }
 function avanceHTML(){
   const C=avanceCalc(),{P,n,mq}=C,base=avanceBase(),N=avanceMax(),m0=parseInt(base.slice(5))-1,mo=_avMode?['mois','mois']:['échéance','échéances'];
   let fin=base;for(let i=1;i<n;i++)fin=moisSuivantCle(fin);
-  const des=moisSuivantCle(moisAujourdhui()),de=MN[parseInt(des.slice(5))-1].toLowerCase(),em=D.patrimoine.editingMonth;
-  const src=C.L.length?C.L.map(x=>`${x.nom} ${fmk(x.valeur)}`).join(' + ')+(em?`, soldes de ${MN[parseInt(em.slice(5))-1].toLowerCase()} dans Patrimoine`:''):'Aucun solde de livret dans Patrimoine';
+  const des=moisSuivantCle(avRef()),de=MN[parseInt(des.slice(5))-1].toLowerCase(),em=projVue()||D.patrimoine.editingMonth;
+  const src=C.L.length?C.L.map(x=>`${x.nom} ${fmk(x.valeur)}`).join(' + ')+(em?`, soldes ${projVue()?'projetés fin':'de'} ${MN[parseInt(em.slice(5))-1].toLowerCase()}${projVue()?'':' dans Patrimoine'}`:''):'Aucun solde de livret dans Patrimoine';
   return`<div class="biseg" style="margin:0 0 13px">${['Le prêt seul','Tout le mois'].map((l,i)=>`<button type="button" class="${_avMode===i?'on':''}" aria-pressed="${_avMode===i}" onclick="avanceMode(${i})">${l}</button>`).join('')}</div>
     <div class="pavf">${Array.from({length:N},(_,i)=>{const p=Math.max(0,Math.min(1,C.c-i));return`<div class="${p>=1?'ok':i<n?'vi':''}"><i>${p>0?`<s style="width:${(p*100).toFixed(1)}%"></s>`:''}</i>${MN[(m0+i)%12][0]}</div>`;}).join('')}</div>
-    <div class="pavk"><span><i></i>déjà sur tes livrets</span><span><i class="v"></i>à mettre de côté</span></div>
+    <div class="pavk"><span><i></i>${projVue()?'sur tes livrets fin '+MN[pm].toLowerCase():'déjà sur tes livrets'}</span><span><i class="v"></i>à mettre de côté</span></div>
     <div class="pavl" style="margin-top:13px"><div><b style="font-size:16px">${String(C.v).replace('.',',')} ${mo[C.v>=2?1:0]} sur ${n}</b><small>objectif : jusqu'à fin ${moisNom(fin)}</small></div>
     <div class="pmb"><button type="button" onclick="avancePas(-1)"${n>1?'':' disabled'} aria-label="Un mois de moins">−</button><button type="button" onclick="avancePas(1)"${n<N?'':' disabled'} aria-label="Un mois de plus">+</button></div></div>
     <div class="pavm">${mq>=.5?`Il manque <b>${fmk(mq)}</b>${des<P.debut&&C.nb>1&&mq/C.nb>=1?`, soit <b>${fmk(mq/C.nb)} par mois</b> dès ${de}`:pretDiffere()?` avant ${moisNom(P.debut)}`:''}.`:`<b style="color:var(--pos)">Objectif atteint.</b>${C.liv-n*C.cout>=1?` ${fmk(C.liv-n*C.cout)} de plus que nécessaire.`:''}`}
