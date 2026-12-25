@@ -697,6 +697,8 @@ html[data-theme="dark"] .fil:not(.vio){color:#E0A32E}
 .plf{padding:12px 0;border-top:.5px solid var(--bd1);border-bottom:.5px solid var(--bd1);margin-bottom:-.5px}.plf>div{display:flex;justify-content:space-between;gap:10px;font-size:14px}.plf>div span{color:var(--tx2)}.plf>div b{font-weight:600}.plf i{display:block;height:7px;border-radius:4px;background:var(--bd2);margin:9px 0 7px;overflow:hidden}.plf i s{display:block;height:100%;background:#1D9E75;text-decoration:none}.plf small{font-size:12.5px;color:var(--tx2)}#pjPl .plf{border-bottom:0}
 .plf.plein i s{background:#E0A32E}.plf.plein small{color:#D08A1E}.plf.trop i s{background:#E5646E}.plf.trop small{color:var(--neg);font-weight:600}.plt{display:block;font-size:12px;color:#D08A1E}.plt.trop{color:var(--neg)}
 .plv{display:flex;gap:9px;align-items:flex-start;background:rgba(224,163,46,.12);border:.5px solid rgba(224,163,46,.45);color:var(--tx1);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;margin:0 0 12px}.plv>i{color:#E0A32E;font-size:16px;flex-shrink:0;margin-top:1px}.plv{position:relative}.plv .rapx{position:static;flex-shrink:0}.plv small{display:block;color:var(--tx2);font-size:12px;margin-top:2px}.plv button.m{margin-top:8px;border:0;border-radius:10px;background:#6C5CE7;color:#fff;font:600 13px inherit;font-family:inherit;padding:8px 13px}#fSave:disabled{opacity:.4}
+.pi{position:relative}.pib{position:absolute;right:-6px;bottom:-6px;width:20px;height:20px;border-radius:50%;background:#1fae7c;border:2px solid var(--bg1);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.bqd{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bqn{font-size:13px;color:var(--tx2);margin-top:9px;line-height:1.5}.bqn b{color:var(--tx1);font-weight:600}
 .hero.pjh{background:linear-gradient(145deg,#4b4391,#352f78);box-shadow:none;outline:1.5px dashed rgba(190,180,255,.65);outline-offset:-1.5px}
 .pjn{font-size:12.5px;color:var(--tx2);line-height:1.5;margin:2px 4px 12px}.pja{display:block;font-size:12px;color:#8B7CF0}
 .pkv{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;padding:12px 0;border-top:.5px solid var(--bd1)}.pkv:first-child{border-top:0}.pkv>span{color:var(--tx2);min-width:0}.pkv>b{font-weight:600;white-space:nowrap}.pkv.t>b{font-size:18px}.pkv .pmb input{width:74px;height:36px;border-radius:10px;border:.5px solid var(--bd2);background:var(--bg2);color:var(--tx1);text-align:center;font-family:inherit;font-size:16px;font-weight:600}
@@ -1170,9 +1172,24 @@ const CATS=[
   {key:'plaisirs',label:'Plaisirs & Autres',icon:'ti-confetti',bg:'#FBEAF0',col:'#d55181',ac:'r',sign:'−',sd:true},
 ];
 
-// Livrets réglementés : maximum de versement, hors intérêts
-const PLAF={livret:1600,ldd:12000,bleu:22950};
-function estLivret(x){return!!(x&&PLAF[x.type]);}
+// Épargne bancaire, source unique. max : maximum de versement hors intérêts (absent : aucun) ; bloque : l'argent n'est pas disponible avant le terme
+// seul : un seul par personne ; brut : intérêts imposables
+const BQ={
+  livret:{n:'Livret Jeune',max:1600,seul:1},
+  ldd:{n:'LDDS',max:12000,seul:1},
+  bleu:{n:'Livret Bleu',c:'Livret A / Bleu',max:22950,seul:1},
+  lep:{n:'LEP',max:10000,seul:1},
+  bourso:{n:'Livret Bourso+',brut:1},
+  csl:{n:'Compte sur livret',c:'CSL',brut:1},
+  cel:{n:'CEL',max:15300,seul:1,brut:1},
+  pel:{n:'PEL',max:61200,seul:1,brut:1,bloque:1},
+  cat:{n:'Compte à terme',brut:1,bloque:1},
+  autre:{n:'Épargne bancaire',c:'Autre'}
+};
+function estBanque(x){return!!(x&&BQ[x.type]);}
+function estBloque(x){return estBanque(x)&&!!BQ[x.type].bloque;}
+function estLivret(x){return estBanque(x)&&!BQ[x.type].bloque;}   // épargne bancaire disponible
+function plafMax(x){return!estBanque(x)?0:x.type==='autre'?(patConf(x.id).plaf||0):(BQ[x.type].max||0);}
 // Source unique : ces couleurs servent AUX ICÔNES ET AU GRAPHIQUE
 const PAT_COL={
   pea:'#3987e5',      // bleu (investi)
@@ -1190,14 +1207,13 @@ const PI={
   livret:{col:PAT_COL.livret,ic:'ti-pig-money'},
   pea:{col:PAT_COL.pea,ic:'ti-chart-bar'},
   av:{col:PAT_COL.av,ic:'ti-shield'},
-  ldd:{col:PAT_COL.ldd,ic:'ti-building-bank'},
-  bleu:{col:PAT_COL.bleu,ic:'ti-wallet'},
   immo:{col:PAT_COL.immo,ic:'ti-building'},
   bricks:{col:PAT_COL.bricks,ic:'ti-wallet'},
   passif:{col:PAT_COL.passif,ic:'ti-receipt'}
 };
+Object.keys(BQ).forEach(t=>PI[t]={col:PAT_COL.livret,ic:'ti-pig-money',bl:BQ[t].bloque});   // même tirelire pour toute l'épargne bancaire
 function softGrad(col){return`linear-gradient(145deg, ${col}38, ${col}14)`;}
-function piH(t){const i=PI[t]||{col:'#7C8598',ic:'ti-circle'};return`<div class="pi" style="background:${softGrad(i.col)};box-shadow:inset 0 0 0 1px ${i.col}26"><i class="ti ${i.ic}" style="color:${i.col}"></i></div>`;}
+function piH(t){const i=PI[t]||{col:'#7C8598',ic:'ti-circle'};return`<div class="pi" style="background:${softGrad(i.col)};box-shadow:inset 0 0 0 1px ${i.col}26"><i class="ti ${i.ic}" style="color:${i.col}"></i>${i.bl?'<span class="pib"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 2.5h16M4 21.5h16" fill="none" stroke-width="3.6"/><path d="M6.5 3.5h11c0 4.5-3 6.5-5.5 8.5C9.500 10 6.500 8 6.500 3.500zM6.500 20.500h11c0-4.500-3-6.500-5.500-8.500-2.500 2-5.500 4-5.500 8.500z" stroke-width="1.2"/></svg></span>':''}</div>`;}
 
 // --- Dates : stockage ISO (AAAA-MM-JJ), affichage JJ/MM ---
 function isISO(d){return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d);}
@@ -1652,7 +1668,7 @@ function clControles(b,k){
       :{id:'ret',ok:1,t:"Retraits d'épargne",s:Object.entries(G).map(([n,v])=>`${fmt(v)} depuis ${n}`).join(' · ')});}
   // Livrets : solde du mois d'avant + versé − retiré = solde dans Patrimoine
   const A=((D.patrimoine||{}).snapshots||{})[kp],Z=clPatrimoine(k);
-  if(A&&Z)[['livret'],['ldd'],['bleu']].forEach(([ty])=>{const f=q=>(q.epargne||[]).filter(x=>x.type===ty),a=f(A),z=f(Z);if(a.length!==1||z.length!==1)return;
+  if(A&&Z)Object.keys(BQ).forEach(ty=>{const f=q=>(q.epargne||[]).filter(x=>x.type===ty),a=f(A),z=f(Z);if(a.length!==1||z.length!==1)return;
     const v=(b.epargne||[]).filter(x=>envLibelle(x.nom)===ty).reduce((t,x)=>t+(x.montant||0),0),r=(b.revenus||[]).filter(x=>x.retrait&&envDe(x)===ty).reduce((t,x)=>t+(x.montant||0),0);
     const att=Math.round((a[0].valeur+v-r)*100)/100,e=Math.round((z[0].valeur-att)*100)/100;if(!v&&!r&&!e)return;
     const calc=`${fmt(a[0].valeur)}${v?' + '+fmt(v):''}${r?' − '+fmt(r):''} = ${fmt(att)}`;
@@ -1677,7 +1693,7 @@ function clHTML(){
     if(r.ok)return'';
     if(r.id==='prec')return bt('Ouvrir '+nomK(r.kp).toLowerCase(),`closeOv();allerClore('${r.kp}')`);
     if(r.id==='etq')return bt('Les étiqueter','openRattrapage()');
-    if(r.id==='ret')return r.L.map(x=>`<div style="margin-top:8px;font-size:13px">${x.nom} · ${fmt(x.montant)}</div><div class="etqs" style="margin-top:5px">${ENVS.map(([e,l])=>`<span class="etq" onclick="clEnv(${x.id},'${e}')">${l}</span>`).join('')}</div>`).join('');
+    if(r.id==='ret')return r.L.map(x=>`<div style="margin-top:8px;font-size:13px">${x.nom} · ${fmt(x.montant)}</div><div class="etqs" style="margin-top:5px">${envListe().map(([e,l])=>`<span class="etq" onclick="clEnv(${x.id},'${e}')">${l}</span>`).join('')}</div>`).join('');
     if(r.id==='plan')return r.L.slice(0,8).map(({c,x})=>`<div class="ckl"><span>${x.nom} · ${fmt(x.montant)}</span>${bt('Débité',`clDebit('${c}',${x.id})`)}${bt('Supprimer',`clSuppr('${c}',${x.id})`)}</div>`).join('')+(r.L.length>8?`<small style="margin-top:8px">et ${r.L.length-8} autres</small>`:'')+(r.L.length>1?bt('Tout passer en débité','clDebit()'):'');
     if(r.id==='date'&&r.con)return bt('Mettre les dates des mois d\'avant','clDates()');
     return'';};
@@ -2296,7 +2312,7 @@ function renderP(){
   const ligne=(sec,item)=>{
     const pv=sec!=='passifs'&&prev?(prev[sec]||[]).find(x=>x.id===item.id):null,df=pv?item.valeur-pv.valeur:0;
     const f=isBricksLine(item)?`openBricks(${item.id})`:item.type==='pea'?'openPea()':item.type==='av'&&sec==='epargne'?`openAV(${item.id})`:sec==='passifs'&&item.ech?'openPret()':`openCompte('${sec}',${item.id})`;
-    return`<div class="pr pr2" onclick="${f}">${piH(item.type)}<div class="pn"><div class="pa">${item.nom}</div>${isEd&&estLivret(item)&&item.valeur>PLAF[item.type]-.005?'<small class="plt">plafond atteint</small>':''}</div>
+    return`<div class="pr pr2" onclick="${f}">${piH(item.type)}<div class="pn"><div class="pa">${item.nom}</div>${isEd&&plafMax(item)&&item.valeur>plafMax(item)-.005?'<small class="plt">plafond atteint</small>':''}</div>
       <div><div class="pv" style="text-align:right">${sec==='passifs'?'−':''}${fmk(item.valeur)}</div>${Math.abs(df)>=.5?`<span class="pe" style="color:${df>0?'var(--pos)':'var(--neg)'}">${df>0?'+':'−'}${fmk(Math.abs(df))}</span>`:''}</div>
       <i class="ti ti-chevron-right" style="color:var(--tx2);font-size:16px"></i></div>`;
   };
@@ -2321,29 +2337,33 @@ function renderP(){
 }
 // ============ PLAFONDS DES LIVRETS ============
 // Le solde entier est comparé au plafond : au-dessus, même grâce aux intérêts, la banque refuse les nouveaux versements.
-function plafJauge(v,t,pj){
-  const m=PLAF[t],re=Math.round((m-v)*100)/100,cl=re<=0?(re<0&&pj?'trop':'plein'):'';
+function plafJauge(v,m,pj){
+  if(!m)return'';
+  const re=Math.round((m-v)*100)/100,cl=re<=0?(re<0&&pj?'trop':'plein'):'';
   return`<div class="plf ${cl}"><div><span>Plafond de versement</span><b>${fmk(m)}</b></div><i><s style="width:${Math.max(1,Math.min(100,v/m*100)).toFixed(1)}%"></s></i><small>${cl==='trop'?`Dépasse de ${fmk(-re)}`:cl?'Plafond atteint, plus de versement possible':`Encore ${fmk(re)} possibles`}</small></div>`;
 }
+// Compte visé par une ligne : du bon type, et au nom cité si plusieurs comptes ont ce type
+function compteVers(t,nom){const C=(((D.patrimoine||{}).current||{}).epargne||[]).filter(x=>x.type===t),n=(nom||'').toLowerCase();return C.find(x=>x.nom&&n.includes(x.nom.toLowerCase()))||C[0]||null;}
 // Ce qu'on peut encore verser sur un livret pendant le mois k, une fois comptés les autres virements et retraits.
 // sauf : ligne en cours de modification, ou '*' pour ignorer tous les virements du mois k. null : rien à contrôler.
-function plafPlace(t,k,sauf,debite){
-  const P=D.patrimoine,em=P&&P.editingMonth;if(!PLAF[t]||!em||!P.current||k<em)return null;
-  const de=d=>((d&&d.epargne)||[]).find(x=>x.type===t),cur=de(P.current);if(!cur)return null;
+function plafPlace(t,k,sauf,debite,nom){
+  const P=D.patrimoine,em=P&&P.editingMonth;if(!BQ[t]||!em||!P.current||k<em)return null;
+  const cur=compteVers(t,nom),M=plafMax(cur);if(!cur||!M)return null;
+  const de=d=>((d&&d.epargne)||[]).find(x=>x.id===cur.id)||((d&&d.epargne)||[]).find(x=>x.type===t&&x.nom===cur.nom),ici=x=>envDe(x)===t&&compteVers(t,x.nom)===cur;
   const mvt=m=>{const b=D.budgets[m];if(!b)return 0;
-    return(m===k&&sauf==='*'?[]:b.epargne||[]).filter(x=>!(m===k&&x.id===sauf)&&envDe(x)===t).reduce((a,x)=>a+(x.montant||0),0)-(b.revenus||[]).filter(x=>x.retrait&&envDe(x)===t).reduce((a,x)=>a+(x.montant||0),0);};
+    return(m===k&&sauf==='*'?[]:b.epargne||[]).filter(x=>!(m===k&&x.id===sauf)&&ici(x)).reduce((a,x)=>a+(x.montant||0),0)-(b.revenus||[]).filter(x=>x.retrait&&ici(x)).reduce((a,x)=>a+(x.montant||0),0);};
   let base;
   if(k===em){   // mois en cours : le solde saisi contient peut-être déjà ce virement
     const av=de(P.snapshots[moisPrecCle(em)]),calc=av?av.valeur+mvt(k):cur.valeur;
     base=debite?Math.min(calc,cur.valeur):Math.max(calc,cur.valeur);
   }else{base=cur.valeur;for(let m=moisSuivantCle(em);m<=k;m=moisSuivantCle(m))base+=mvt(m);}
-  return{nom:cur.nom,max:PLAF[t],base,place:Math.max(0,Math.round((PLAF[t]-base)*100)/100)};
+  return{nom:cur.nom,max:M,base,place:Math.max(0,Math.round((M-base)*100)/100)};
 }
 // Formulaire : renvoie true si le versement dépasse, explique pourquoi et bloque « Enregistrer »
 function plafForm(){
   const z=document.getElementById('plfF'),bt=document.getElementById('fSave');if(!z)return false;
   const ce=document.querySelector('#shb .chip.on[data-cat]'),cat=ce?ce.dataset.cat:es,nom=(document.getElementById('fn')||{}).value||'',mt=rpMontant(),st=(document.getElementById('fst')||{}).value;
-  const I=cat==='epargne'&&mt>0?plafPlace(envLibelle(nom),bk(cm,cy),eid!==null&&es==='epargne'?eid:null,st!=='Planifié'):null,ko=!!I&&mt>I.place+.004;
+  const I=cat==='epargne'&&mt>0?plafPlace(envLibelle(nom),bk(cm,cy),eid!==null&&es==='epargne'?eid:null,st!=='Planifié',nom):null,ko=!!I&&mt>I.place+.004;
   if(bt)bt.disabled=ko;
   const h=!ko?'':`<div class="plv"><i class="ti ti-alert-triangle"></i><div>${I.place>0?`${I.nom} : <b>${fmtPl(I.place)} maximum</b>. Au-delà, tu dépasses le plafond de ${fmk(I.max)}.`:`<b>${I.nom} est à son plafond</b> de ${fmk(I.max)}. Aucun versement possible.`}<small>Solde compté : ${fmtPl(I.base)}, autres virements du budget inclus.</small>${I.place>0?`<button type="button" class="m" onclick="plafMettre(${I.place})">Mettre ${fmtPl(I.place)}</button>`:''}</div></div>`;
   if(z.innerHTML!==h)z.innerHTML=h;
@@ -2398,7 +2418,7 @@ function renderProjPat(k){
   renderObjPat(C.act);{const o=document.querySelector('#objPat .obm');if(o){o.removeAttribute('onclick');o.style.cursor='default';}}
   $p('snap-zone').innerHTML='';
   const lig=o=>{const df=o.fin-o.dep,pa=o.sec==='passifs';
-    return`<div class="pr pr2" onclick="openProjCompte('${o.sec}',${o.x.id})">${piH(o.x.type)}<div class="pn"><div class="pa">${o.x.nom}</div>${estLivret(o.x)&&o.fin>PLAF[o.x.type]+.005?'<small class="plt trop">dépasse le plafond</small>':estLivret(o.x)&&o.fin>PLAF[o.x.type]-.005?'<small class="plt">plafond atteint</small>':o.adj?'<small class="pja">ajusté par toi</small>':''}</div>
+    return`<div class="pr pr2" onclick="openProjCompte('${o.sec}',${o.x.id})">${piH(o.x.type)}<div class="pn"><div class="pa">${o.x.nom}</div>${plafMax(o.x)&&o.fin>plafMax(o.x)+.005?'<small class="plt trop">dépasse le plafond</small>':plafMax(o.x)&&o.fin>plafMax(o.x)-.005?'<small class="plt">plafond atteint</small>':o.adj?'<small class="pja">ajusté par toi</small>':''}</div>
       <div><div class="pv" style="text-align:right">${pa?'−':''}${fmk(o.fin)}</div>${!pa&&Math.abs(df)>=.5?`<span class="pe" style="color:${df>0?'var(--pos)':'var(--neg)'}">${df>0?'+':'−'}${fmk(Math.abs(df))}</span>`:''}</div>
       <i class="ti ti-chevron-right" style="color:var(--tx2);font-size:16px"></i></div>`;};
   const vu=sec=>C.L.filter(o=>o.sec===sec&&(o.fin||o.dep||o.adj)).sort((a,b)=>b.fin-a.fin),E=vu('epargne'),I=vu('immobilier'),P=vu('passifs');
@@ -2416,17 +2436,17 @@ function openProjCompte(sec,id){
   openOv(o.x.nom+' · '+figerNom(k),`<div class="card" style="padding:2px 14px;margin-bottom:12px">${kv('Solde de '+eN,(pa?'−':'')+fmk(o.dep))}
     ${o.l.map(q=>q.deja?kv(q.nom,'déjà dans le solde'):kv(q.nom,sg(q.m),q.m<0?'var(--neg)':'var(--pos)')).join('')}${pa||o.l.length?'':kv('Virement prévu','aucun')}
     ${pa?'':`<div class="pkv"><span>Mon ajustement (€)</span><div class="pmb"><button type="button" onclick="projPas(-10)" aria-label="10 € de moins">−</button><input id="pjAj" type="text" inputmode="text" autocomplete="off" value="${projTxt(o.adj)}" onchange="projPoser(this.value)" aria-label="Ajustement en euros"><button type="button" onclick="projPas(10)" aria-label="10 € de plus">+</button></div></div>`}
-    <div class="pkv t"><span>Fin ${figerNom(k)}</span><b id="pjTot">${pa?'−':''}${fmk(o.fin)}</b></div><div id="pjPl">${estLivret(o.x)?plafJauge(o.fin,o.x.type,1):''}</div></div>${note?`<div class="pjn">${note}</div>`:''}`,null);
+    <div class="pkv t"><span>Fin ${figerNom(k)}</span><b id="pjTot">${pa?'−':''}${fmk(o.fin)}</b></div><div id="pjPl">${plafJauge(o.fin,plafMax(o.x),1)}</div></div>${note?`<div class="pjn">${note}</div>`:''}`,null);
 }
 function projTxt(v){return String(Math.round(v*100)/100).replace('.',',').replace('-','−');}
 function projPoser(t){
   if(!_pjC)return;const{sec,id,k}=_pjC,lire=()=>projCalc(k).L.find(q=>q.sec===sec&&q.x.id===id),o=lire();if(!o)return;
   let v=typeof t==='number'?t:parseFloat(String(t).replace(/[−–]/g,'-').replace(/[\s\u00a0\u202f€]/g,'').replace(',','.'));if(!isFinite(v))v=0;
-  if(estLivret(o.x))v=Math.min(v,Math.max(0,PLAF[o.x.type]-o.prevu));   // pas de versement au-delà du plafond
+  if(plafMax(o.x))v=Math.min(v,Math.max(0,plafMax(o.x)-o.prevu));   // pas de versement au-delà du plafond
   v=Math.round(Math.max(-o.prevu,v)*100)/100;   // un compte ne descend pas sous 0 €
   const adj={...projAdj(k)};if(v)adj[id]=v;else delete adj[id];
   if(Object.keys(adj).length)D.projPat={k,adj};else delete D.projPat;
-  sv();const i=document.getElementById('pjAj'),z=document.getElementById('pjTot');if(i)i.value=projTxt(v);const q=lire(),j=document.getElementById('pjPl');if(z)z.textContent=fmk(q.fin);if(j&&estLivret(q.x))j.innerHTML=plafJauge(q.fin,q.x.type,1);renderP();
+  sv();const i=document.getElementById('pjAj'),z=document.getElementById('pjTot');if(i)i.value=projTxt(v);const q=lire(),j=document.getElementById('pjPl');if(z)z.textContent=fmk(q.fin);if(j)j.innerHTML=plafJauge(q.fin,plafMax(q.x),1);renderP();
 }
 function projPas(d){if(_pjC)projPoser((projAdj(_pjC.k)[_pjC.id]||0)+d);}
 
@@ -2453,8 +2473,8 @@ function compteEvo(sec,item){
 function openCompte(sec,id){
   const r=gpd(),it=r?((r.data[sec]||[]).find(x=>x.id===id)):null;if(!it)return;
   const e=compteEvo(sec,it),c=patConf(id),kv=(l,v)=>v?`<div class="kv" style="font-size:14px;padding:11px 0"><span style="color:var(--tx2)">${l}</span><b>${v}</b></div>`:'';
-  openOv(it.nom,`<div class="card" style="padding:2px 14px;margin-bottom:12px">${kv('Valeur',(sec==='passifs'?'−':'')+fmt(it.valeur))}${estLivret(it)&&r.status!=='snapshot'?plafJauge(it.valeur,it.type,0):''}${kv('Ce mois-ci',e.mois)}${kv('Sur '+(e.lbl||'1 an'),e.an)}
-    ${estLivret(it)&&c.taux?kv('Taux',String(c.taux).replace('.',',')+' %')+kv('Intérêts estimés au 31 déc.','≈ '+fmt(livInterets(it,py))):''}${kv(sec==='immobilier'?'Plateforme':'Banque',it.banque)}</div>
+  openOv(it.nom,`<div class="card" style="padding:2px 14px;margin-bottom:12px">${kv('Valeur',(sec==='passifs'?'−':'')+fmt(it.valeur))}${estBanque(it)&&r.status!=='snapshot'?plafJauge(it.valeur,plafMax(it),0):''}${kv('Ce mois-ci',e.mois)}${kv('Sur '+(e.lbl||'1 an'),e.an)}
+    ${estBloque(it)?kv('Disponibilité','bloqué'):''}${estBanque(it)&&c.taux?kv(BQ[it.type].brut?'Taux brut':'Taux',String(c.taux).replace('.',',')+' %')+kv(BQ[it.type].brut?'Intérêts bruts au 31 déc.':'Intérêts estimés au 31 déc.','≈ '+fmt(livInterets(it,py))):''}${kv(sec==='immobilier'?'Plateforme':'Banque',it.banque)}</div>
     ${r.status!=='snapshot'?`<button type="button" class="sbtn" onclick="compteModifier('${sec}',${id})">Modifier</button>`:'<div style="font-size:12px;color:var(--tx2);text-align:center">Mois figé, en lecture seule</div>'}`,null);
 }
 function compteModifier(sec,id){closeOv();setTimeout(()=>oEP(sec,id),60);}
@@ -2649,7 +2669,8 @@ function renderPatrimChart(snap){
 
   // Double anneau : intérieur = usage, extérieur = comptes (teinte de leur usage)
   const GRP=[['Disponible',x=>x.sec==='ep'&&estLivret(x),'#1fae7c'],
-             ['Investi',x=>x.sec==='ep'&&!estLivret(x),'#3987e5'],
+             ['Bloqué',x=>x.sec==='ep'&&estBloque(x),'#0f766e'],
+             ['Investi',x=>x.sec==='ep'&&!estBanque(x),'#3987e5'],
              ['Immobilier',x=>x.sec==='im','#d95926']];
   const src=[...snap.epargne.map(x=>({nm:x.nom,v:x.valeur,type:x.type,sec:'ep'})),...snap.immobilier.map(x=>({nm:x.nom,v:x.valeur,type:x.type,sec:'im'}))].filter(x=>x.v>0);
   const grps=GRP.map(([n,f,c])=>{const its=src.filter(f).sort((a,b)=>b.v-a.v);return{n,c,its,v:its.reduce((a,x)=>a+x.v,0)};}).filter(g=>g.its.length);
@@ -4282,7 +4303,7 @@ function rapPdf(Y){
   const moisC=k=>MS[parseInt(k.slice(5))-1].toLowerCase()+' '+k.slice(0,4);
   if(C){const S=D.patrimoine.snapshots,pts=C.pts,courant=String(new Date().getFullYear())===String(Y);
    const peaFige=!!(S[C.fin]&&S[C.fin]._pea),pea=(S[C.fin]&&S[C.fin]._pea)||(courant?D.pea:null),posP=pea?(pea.positions||[]).filter(p=>peaVal(p)>0):[];
-   const snapF=S[C.fin]||{},avL=(snapF.epargne||[]).filter(x=>x.type==='av'&&x.valeur>0),livL=(snapF.epargne||[]).filter(x=>estLivret(x)&&x.valeur>0);
+   const snapF=S[C.fin]||{},avL=(snapF.epargne||[]).filter(x=>x.type==='av'&&x.valeur>0),livL=(snapF.epargne||[]).filter(x=>estBanque(x)&&x.valeur>0);
    const pr=D.pret&&D.pret.capital>0?D.pret:null,obj=D.objectifPatrimoine||0;
    const subs=['5.1 Évolution','5.2 Répartition','5.3 Rendement par enveloppe'];if(posP.length)subs.push('5.4 PEA');if(avL.length||livL.length)subs.push('5.5 Assurance vie & livrets');if(pr)subs.push('5.6 Prêt étudiant');if(obj)subs.push('5.7 Objectif');
    ouverture('A','05','Patrimoine','Ce que tu possèdes, ce que tu dois, et comment tes placements se sont comportés. Les comptes courants sont exclus : on ne regarde que l\'épargne, les placements et le prêt.',subs);
@@ -4307,7 +4328,7 @@ function rapPdf(Y){
     const L0=lst(C.base),L1=lst(C.fin),T0=L0.reduce((a,x)=>a+x.valeur,0)||1,T1=L1.reduce((a,x)=>a+x.valeur,0)||1;
     const noms=[...new Set(L1.concat(L0).map(x=>x.nom))],val=(L,nm)=>L.filter(x=>x.nom===nm).reduce((a,x)=>a+x.valeur,0),typ=nm=>(L1.concat(L0).find(x=>x.nom===nm)||{}).type;
     tableau([{w:1.6,a:'l'},{w:1,a:'r'},{w:.6,a:'r'},{w:1,a:'r',sep:true},{w:.6,a:'r'},{w:1.4,a:'l'}],['Enveloppe','Fin '+moisC(C.base),'Poids','Fin '+moisC(C.fin),'Poids',''],
-      noms.sort((a,b)=>val(L1,b)-val(L1,a)).map(nm=>{const a=val(L0,nm),b=val(L1,nm),c=COLT[typ(nm)]||'#9A9CA5';return[{t:nm,dot:c},fk(a),{t:Math.round(a/T0*100)+' %',col:RP.gr},{t:fk(b),bold:true},Math.round(b/T1*100)+' %',{bar:[b/T1,c]}];})
+      noms.sort((a,b)=>val(L1,b)-val(L1,a)).map(nm=>{const a=val(L0,nm),b=val(L1,nm),c=COLT[typ(nm)]||(BQ[typ(nm)]?'#7FA595':'#9A9CA5');return[{t:nm,dot:c},fk(a),{t:Math.round(a/T0*100)+' %',col:RP.gr},{t:fk(b),bold:true},Math.round(b/T1*100)+' %',{bar:[b/T1,c]}];})
       .concat([{tot:true,c:['Total des actifs',fk(T0),'100 %',fk(T1),'100 %','']}]));}
    // 5.3
    const b0=C.ev.base;
@@ -4323,7 +4344,7 @@ function rapPdf(Y){
     const rows=po.filter(o=>o.deb||o.fin||o.vv||o.r).map(o=>({o,vv:o.vv,r:o.r,rd:Math.round((o.fin-o.deb-o.vv+o.r)*100)/100})).sort((a,b)=>b.o.fin-a.o.fin);
     const sd=rows.reduce((a,x)=>a+x.o.deb,0),sf=rows.reduce((a,x)=>a+x.o.fin,0);
     tableau([{w:1.6,a:'l'},{w:1,a:'r'},{w:1,a:'r'},{w:1,a:'r'},{w:1,a:'r'},{w:1.1,a:'r',sep:true}],['Enveloppe','Fin '+moisC(b0),'+ Versé','− Retiré','Fin '+moisC(C.fin),'Rendement'],
-      rows.map(({o,vv,r,rd})=>[{t:o.nom,dot:COLT[o.type]||'#9A9CA5'},fk(o.deb),vv?'+'+fk(vv):{t:'—',col:RP.gr},r?'−'+fk(r):{t:'—',col:RP.gr},fk(o.fin),{t:Math.abs(rd)<.5?'0 €':sgk(rd),col:Math.abs(rd)<.5?RP.gr:cl(rd),bold:true}])
+      rows.map(({o,vv,r,rd})=>[{t:o.nom,dot:COLT[o.type]||(BQ[o.type]?'#7FA595':'#9A9CA5')},fk(o.deb),vv?'+'+fk(vv):{t:'—',col:RP.gr},r?'−'+fk(r):{t:'—',col:RP.gr},fk(o.fin),{t:Math.abs(rd)<.5?'0 €':sgk(rd),col:Math.abs(rd)<.5?RP.gr:cl(rd),bold:true}])
       .concat([{tot:true,c:['Total',fk(sd),'+'+fk(C.ev.vers),'−'+fk(C.ev.ret),fk(sf),{t:sgk(C.ev.perf),col:cl(C.ev.perf)}]}]));
     const pos=rows.filter(x=>x.rd>=1).sort((a,b)=>b.rd-a.rd),neg=rows.filter(x=>x.rd<=-1).sort((a,b)=>a.rd-b.rd),it=[];
     if(pos.length)it.push(`${pos.map(x=>`${x.o.nom} (${sgk(x.rd)})`).join(', ')} ${pos.length>1?'ont':'a'} travaillé.`);
@@ -4816,7 +4837,7 @@ const ICO_REGLES=[
   [/assurance|prevoyance/,'ti-shield'],
   [/cotisation|credit mutuel|frais bancaire|metal/,'ti-building-bank'],
   [/pret|credit|interet|emprunt/,'ti-receipt'],
-  [/livret|\bldd\b|\blep\b/,'ti-pig-money'],
+  [/livret|\bldds?\b|\blep\b|\bcel\b|\bpel\b|\bcsl\b|bourso ?\+|compte a terme/,'ti-pig-money'],
   [/\bpea\b|bourse|\betf\b/,'ti-chart-bar'],
   [/bricks/,'ti-building'],
   [/cotisation|banque|frais bancaire|metal|bourso|credit mutuel/,'ti-building-bank'],
@@ -5335,7 +5356,7 @@ function revTypeHTML(){
   return`<label class="fl">Type</label><div class="etqs">${REV_TYPES.map(([k,l,c])=>revChip(_revType===k,c,l,`revTypePick('${k}',event)`)).join('')}</div>
     <div class="toggle-sub" style="margin:7px 2px 0">${REV_AIDE[_revType]}</div>
     ${_revType==='remb'?`<label class="fl" style="margin-top:10px">Rembourse</label><div class="etqs" id="remPourBox">${rembPourChips()}</div>`:''}
-    ${_revType==='ret'?`<label class="fl" style="margin-top:10px">Depuis</label><div class="etqs">${ENVS.map(([k,l])=>revChip(_env===k,'#1D9E75',l,`envPick('${k}',event)`)).join('')}</div>`:''}`;
+    ${_revType==='ret'?`<label class="fl" style="margin-top:10px">Depuis</label><div class="etqs">${envListe().map(([k,l])=>revChip(_env===k,'#1D9E75',l,`envPick('${k}',event)`)).join('')}</div>`:''}`;
 }
 function revTypeRendre(){const z=document.getElementById('remW');if(z)z.innerHTML=revTypeHTML();}
 function revTypePick(k,ev){if(ev&&ev.cancelable)ev.preventDefault();_rembManuel=true;_revType=k;if(k==='ret'&&!_env)_env=envLibelle((document.getElementById('fn')||{}).value);revTypeRendre();}
@@ -5386,8 +5407,14 @@ function horsDe(x){return!x.retrait&&(x.hors!==undefined?!!x.hors:x.remb!==true&
 function horsTotal(b){return((b&&b.revenus)||[]).filter(horsDe).reduce((a,x)=>a+(x.montant||0),0);}
 // Enveloppe d'un retrait : choisie dans le formulaire, sinon lue dans le libellé
 const ENVS=[['livret','Livret Jeune'],['ldd','LDDS'],['bleu','Livret Bleu'],['pea','PEA'],['av','Assurance vie'],['bricks','Bricks']];
-function envNom(id){const e=ENVS.find(q=>q[0]===id);return e?e[1]:'';}
-function envLibelle(n){n=n||'';return/\bPEA\b/i.test(n)?'pea':/\b(AV|ASV)\b|assurance.?vie/i.test(n)?'av':/LDD/i.test(n)?'ldd':/bricks/i.test(n)?'bricks':/\bbleu\b/i.test(n)?'bleu':/livret/i.test(n)?'livret':null;}
+function envNom(id){const e=ENVS.find(q=>q[0]===id);return e?e[1]:BQ[id]?BQ[id].n:'';}
+// Enveloppes proposées pour un retrait : les habituelles, plus les autres comptes d'épargne que tu possèdes
+function envListe(){const t=[...new Set((((D.patrimoine||{}).current||{}).epargne||[]).map(x=>x.type))].filter(q=>BQ[q]&&!ENVS.some(e=>e[0]===q)),i=ENVS.findIndex(e=>e[0]==='pea');return[...ENVS.slice(0,i),...t.map(q=>[q,compteVers(q).nom]),...ENVS.slice(i)];}
+function envLibelle(n){n=n||'';
+  // d'abord un compte d'épargne cité par son nom, le plus long en premier
+  const bas=n.toLowerCase(),cite=(((D.patrimoine||{}).current||{}).epargne||[]).filter(x=>estBanque(x)&&(x.nom||'').length>2&&bas.includes(x.nom.toLowerCase())).sort((a,b)=>b.nom.length-a.nom.length)[0];
+  if(cite)return cite.type;
+  return/\bPEA\b/i.test(n)?'pea':/\b(AV|ASV)\b|assurance.?vie/i.test(n)?'av':/LDD/i.test(n)?'ldd':/bricks/i.test(n)?'bricks':/\bbleu\b|\blivret a\b/i.test(n)?'bleu':/\bLEP\b/i.test(n)?'lep':/\bPEL\b/i.test(n)?'pel':/\bCEL\b/i.test(n)?'cel':/bourso ?(\+|plus)/i.test(n)?'bourso':/\bCSL\b|compte sur livret/i.test(n)?'csl':/\bCAT\b/.test(n)||/compte . terme/i.test(n)?'cat':/livret/i.test(n)?'livret':null;}
 function envDe(x){return x.env||envLibelle(x.nom);}
 function rembAuto(x){return!x.retrait&&!HORS_RE.test(x.nom||'')&&REMB_RE.test(x.nom||'');}
 function rembDe(x){return!x.retrait&&!horsDe(x)&&(x.remb!==undefined?!!x.remb:rembAuto(x));}
@@ -7412,7 +7439,7 @@ function mvRefresh(){
         <span class="mut">Exposition totale</span><b style="float:right">${fmt(vCap+vSol)} <span class="mut">inchangée</span></b>`;
     h+='</div><div class="infobox"><i class="ti ti-arrows-exchange" style="font-size:14px;flex-shrink:0"></i><div>Déplacement d\'une poche à l\'autre. Aucun gain, aucune perte.</div></div>';
   } else if(type==='retrait'){
-    const cptes=(data.comptes||[]).concat(data.epargne||[]).filter(x=>!estLivret(x)||x.valeur+mt<=PLAF[x.type]+.005);   // un livret au plafond n'est pas proposé
+    const cptes=(data.comptes||[]).concat(data.epargne||[]).filter(x=>!plafMax(x)||x.valeur+mt<=plafMax(x)+.005);   // un livret au plafond n'est pas proposé
     h+=`<span class="mut">Solde Bricks</span><b style="float:right">${fmt(vSol)} → <span class="r">${fmt(Math.max(0,vSol-mt))}</span></b>`;
     h+='</div>';
     h+=`<div class="fg"><label class="fl">Vers quel compte</label><select class="fs" id="mvDest">
@@ -7874,7 +7901,6 @@ function openOv(title,body,delCb){
 function closeOv(e){if(!e||e.target===document.getElementById('ov')){document.getElementById('ov').classList.remove('on');dc=null;}}
 function execDel(){if(dc)dc();closeOv();}
 function selChip(el){el.closest('.chips').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');
-  if(el.dataset.type){const ty=el.dataset.type,a=document.getElementById('fVersW'),b=document.getElementById('fTauxW');if(a)a.style.display=ty==='av'?'':'none';if(b)b.style.display=!!PLAF[ty]?'':'none';}
   if(el.dataset.cat){{const fc=document.getElementById('famCat'),cc=CATS.find(c=>c.key===el.dataset.cat);if(fc&&cc)fc.textContent=cc.label;}
     _rpCat=el.dataset.cat;const co=_rpCat==='courses';['fnW','fR3','fOptH','fOpts'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=co||(id==='fOpts'&&!document.getElementById('fOptH').classList.contains('on'))?'none':'';});
     rpCoursesInfo();rpSug((document.getElementById('fn')||{}).value||'');const w=document.getElementById('etqW');if(w)w.style.display=el.dataset.cat==='plaisirs'?'':'none';
@@ -7986,21 +8012,47 @@ function svB(){
 }
 
 function pForm(item,section){
-  const types={comptes:[{k:'compte',v:'Compte courant'}],epargne:[{k:'livret',v:'Livret Jeune'},{k:'pea',v:'PEA'},{k:'av',v:'Assurance Vie'},{k:'ldd',v:'LDDS'},{k:'bleu',v:'Livret Bleu'}],immobilier:[{k:'immo',v:'Immobilier'},{k:'bricks',v:'Solde Bricks'}],passifs:[{k:'passif',v:'Passif / Crédit'}]};
+  if(section==='epargne')return bqForm(item);
+  const types={comptes:[{k:'compte',v:'Compte courant'}],immobilier:[{k:'immo',v:'Immobilier'},{k:'bricks',v:'Solde Bricks'}],passifs:[{k:'passif',v:'Passif / Crédit'}]};
   const tc=(types[section]||[]).map((t,i)=>`<div class="chip${item?item.type===t.k?' on':'':i===0?' on':''}" onclick="selChip(this)" data-type="${t.k}">${t.v}</div>`).join('');
-  const ty=item?item.type:((types[section]||[])[0]||{}).k;
   return`<div class="fg"><label class="fl">Type</label><div class="chips">${tc}</div></div>
     <div class="fg"><label class="fl">Nom</label><input class="fi" id="fn" value="${item?item.nom:''}" placeholder="Ex: Livret A"></div>
     <div class="fg"><label class="fl">Valeur (€)</label><input class="fi" id="fv" type="number" step="0.01" value="${item?item.valeur:''}" placeholder="0.00" inputmode="decimal"></div>
     <div class="fg"><label class="fl">Banque / Plateforme</label><input class="fi" id="fb" value="${item?item.banque:''}" placeholder="Ex: Crédit Mutuel"></div>
-    ${section==='epargne'?`<div class="fg" id="fVersW" style="${ty==='av'?'':'display:none'}"><label class="fl">Total versé depuis l'ouverture (€)</label><input class="fi" id="fVers" type="number" step="0.01" inputmode="decimal" value="${item&&patConf(item.id).verse?avVerse(item):''}" placeholder="0,00">
-      <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin-top:6px">Se met à jour tout seul avec tes virements « ASV », « AV » ou « Assurance vie » de la catégorie Épargne, dès qu'ils passent en Débité.</div>
-      <label class="fl" style="margin-top:12px">Date d'ouverture (antériorité fiscale)</label><input class="fi" id="fOuv" type="date" value="${item&&patConf(item.id).ouverture||''}"></div>
-    <div class="fg" id="fTauxW" style="${PLAF[ty]?'':'display:none'}"><label class="fl">Taux annuel (%)</label><input class="fi" id="fTaux" type="number" step="0.01" inputmode="decimal" value="${item&&patConf(item.id).taux?patConf(item.id).taux:''}" placeholder="Ex : 1,5">
-      <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin-top:6px">Sert à estimer les intérêts versés au 31 décembre.</div></div>`:''}
     <button class="sbtn" onclick="svP('${section}')">Enregistrer</button>`;
 }
-function oAP(section){eid=null;es=section;openOv('Nouvel actif',pForm(null,section),null);}
+// Formulaire d'un compte d'épargne : la famille, puis le produit pour l'épargne bancaire
+let _bq={fam:'bq',prod:'livret'};
+function bqType(){return _bq.fam==='bq'?_bq.prod:_bq.fam;}
+function bqForm(item){
+  const c=item?patConf(item.id):{};_bq=item?(BQ[item.type]?{fam:'bq',prod:item.type}:{fam:item.type,prod:'livret'}):{fam:'bq',prod:Object.keys(BQ).find(t=>!BQ[t].seul||!compteVers(t))||'autre'};
+  const h=v=>String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),t=bqType();
+  setTimeout(bqMaj,0);
+  return`<div class="fg"><label class="fl">Type</label><div class="chips" id="bqF">${[['bq','<i class="ti ti-pig-money"></i> Épargne bancaire'],['pea','PEA'],['av','Assurance vie']].map(([k,l])=>`<div class="chip" data-f="${k}" onclick="bqPick('fam','${k}')">${l}</div>`).join('')}</div></div>
+    <div class="fg" id="bqP"><label class="fl">Produit</label><div class="chips">${Object.keys(BQ).map(k=>`<div class="chip" data-p="${k}" onclick="bqPick('prod','${k}')">${BQ[k].c||BQ[k].n}</div>`).join('')}</div><div class="bqn" id="bqN"></div></div>
+    <div class="fg" id="fPlafW"><label class="fl">Plafond de versement (€), s'il y en a un</label><input class="fi" id="fPlaf" type="number" step="0.01" inputmode="decimal" value="${c.plaf||''}" placeholder="Aucun"></div>
+    <div class="fg"><label class="fl">Nom</label><input class="fi" id="fn" value="${item?h(item.nom):h(BQ[t]?BQ[t].n:'')}" placeholder="Ex : Livret Bourso+"></div>
+    <div class="fg bqd" id="bqD"><div><label class="fl">Valeur (€)</label><input class="fi" id="fv" type="number" step="0.01" value="${item?item.valeur:''}" placeholder="0.00" inputmode="decimal"></div>
+      <div id="fTauxW"><label class="fl">Taux annuel (%)</label><input class="fi" id="fTaux" type="number" step="0.01" inputmode="decimal" value="${c.taux||''}" placeholder="Ex : 1,5"></div></div>
+    <div class="fg"><label class="fl">Banque</label><input class="fi" id="fb" value="${item?h(item.banque):''}" placeholder="Ex : Crédit Mutuel"></div>
+    <div class="fg" id="fVersW"><label class="fl">Total versé depuis l'ouverture (€)</label><input class="fi" id="fVers" type="number" step="0.01" inputmode="decimal" value="${item&&c.verse?avVerse(item):''}" placeholder="0,00">
+      <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin-top:6px">Se met à jour tout seul avec tes virements « ASV », « AV » ou « Assurance vie » de la catégorie Épargne, dès qu'ils passent en Débité.</div>
+      <label class="fl" style="margin-top:12px">Date d'ouverture (antériorité fiscale)</label><input class="fi" id="fOuv" type="date" value="${c.ouverture||''}"></div>
+    <button class="sbtn" onclick="svP('epargne')">Enregistrer</button>`;
+}
+function bqPick(q,v){
+  const def=t=>BQ[t]?BQ[t].n:t==='pea'?'PEA':'Assurance Vie',av=def(bqType()),i=document.getElementById('fn');_bq[q]=v;
+  if(i&&(!i.value.trim()||i.value.trim()===av))i.value=def(bqType());   // un nom choisi à la main n'est jamais remplacé
+  bqMaj();
+}
+function bqMaj(){
+  const g=id=>document.getElementById(id);if(!g('bqF'))return;const t=bqType(),b=BQ[t],vu=(id,ok)=>{g(id).style.display=ok?'':'none';};
+  document.querySelectorAll('#bqF .chip').forEach(e=>e.classList.toggle('on',e.dataset.f===_bq.fam));document.querySelectorAll('#bqP .chip').forEach(e=>e.classList.toggle('on',e.dataset.p===_bq.prod));
+  vu('bqP',!!b);vu('fTauxW',!!b);vu('fPlafW',t==='autre');vu('fVersW',t==='av');g('bqD').style.gridTemplateColumns=b?'':'1fr';
+  if(!b)return;const dj=b.seul&&(D.patrimoine.current.epargne||[]).find(x=>x.type===t&&x.id!==eid);
+  g('bqN').innerHTML=[t==='autre'?'':b.max?`Plafond de versement : <b>${fmk(b.max)}</b>`:'Pas de plafond de versement',b.bloque?"Argent bloqué : hors épargne de précaution.":'',dj?`Tu en as déjà un (${dj.nom}) : un seul par personne.`:''].filter(Boolean).join('<br>');
+}
+function oAP(section){eid=null;es=section;openOv('Nouveau compte',pForm(null,section),null);}
 function oEP(section,id){
   const data=getED();if(!data)return;
   const item=data[section].find(x=>x.id===id);eid=id;es=section;
@@ -8008,7 +8060,7 @@ function oEP(section,id){
 }
 function svP(section){
   const nom=document.getElementById('fn').value.trim(),valeur=parseFloat(document.getElementById('fv').value)||0,banque=document.getElementById('fb').value.trim();
-  const te=document.querySelector('#shb .chip.on'),type=te?te.dataset.type:'compte';
+  const te=document.querySelector('#shb .chip.on'),type=section==='epargne'?bqType():te?te.dataset.type:'compte';
   if(!nom)return;
   const data=getED();if(!data)return;
   let idL=eid;
@@ -8019,8 +8071,9 @@ function svP(section){
     if(type==='av'&&fv){const v=parseFloat(fv.value);const it={id:idL,nom,type};
       if(v>0){if(Math.abs(v-(c.verse?avVerse(it):0))>0.004){c.verse=Math.round(v*100)/100;c.verseMois=moisReel();c.verseDate=todayISO();}}else{delete c.verse;delete c.verseMois;delete c.verseDate;}
       const fo=document.getElementById('fOuv');if(fo){if(isISO(fo.value))c.ouverture=fo.value;else delete c.ouverture;}}
-    if(PLAF[type]&&ft){const v=parseFloat(ft.value);if(v>0)c.taux=v;else delete c.taux;}}
-  if(section==='epargne'&&['livret','ldd','bleu','av'].includes(type))clAuto('soldes');
+    if(BQ[type]&&ft){const v=parseFloat(ft.value);if(v>0)c.taux=v;else delete c.taux;}
+    const fp=document.getElementById('fPlaf');if(type==='autre'&&fp&&parseFloat(fp.value)>0)c.plaf=parseFloat(fp.value);else delete c.plaf;}
+  if(section==='epargne'&&(BQ[type]||type==='av'))clAuto('soldes');
   sv();closeOv();renderP();
 }
 
