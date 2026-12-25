@@ -2163,6 +2163,7 @@ function svSnap(){
     const dr=D.patrimoine.drafts[D.patrimoine.editingMonth];
     if(dr){D.patrimoine.current=dr;delete D.patrimoine.drafts[D.patrimoine.editingMonth];}
     else{D.patrimoine.current=JSON.parse(JSON.stringify(d));delete D.patrimoine.current._pea;delete D.patrimoine.current._capture;}
+    prevusPoser();
   }
   sv();renderP();
 }
@@ -2306,6 +2307,7 @@ function createDraft(){
 function getED(){const k=sk(pm,py);if(k===D.patrimoine.editingMonth)return D.patrimoine.current;if(D.patrimoine.drafts[k])return D.patrimoine.drafts[k];return null;}
 
 function renderP(){
+  prevusPoser();
   setTimeout(majEpingleUIP,0);
   const $p=id=>document.getElementById(id);
   $p('pmd').innerHTML=MN[pm]+' '+py+' <i class="ti ti-calendar" style="font-size:14px;vertical-align:-1px"></i>';
@@ -2343,7 +2345,7 @@ function renderP(){
   $p('snap-zone').innerHTML=(status==='draft'?`<div class="ro-banner al"><i class="ti ti-pencil"></i> Brouillon de ${MN[pm].toLowerCase()} ${py}</div>`:'')+
     (isEd&&finMois?`<button class="snap-btn prim" onclick="svSnap()"${figerAvant(k)?' style="opacity:.6"':''}><i class="ti ti-lock"></i> ${figerTexte(k)}</button>`:'');
 
-  // Comptes : valeur et évolution du mois ; le reste est dans la fiche. Un compte à 0 € n'est pas listé.
+  // Comptes : valeur et évolution du mois ; le reste est dans la fiche. Un compte à 0 € n'est pas listé, sauf s'il vient d'être ouvert.
   const ligne=(sec,item)=>{
     const pv=sec!=='passifs'&&prev?(prev[sec]||[]).find(x=>x.id===item.id):null,df=pv?item.valeur-pv.valeur:0;
     const f=isBricksLine(item)?`openBricks(${item.id})`:item.type==='pea'?'openPea()':item.type==='av'&&sec==='epargne'?`openAV(${item.id})`:sec==='passifs'&&item.ech?'openPret()':`openCompte('${sec}',${item.id})`;
@@ -2351,7 +2353,8 @@ function renderP(){
       <div><div class="pv" style="text-align:right">${sec==='passifs'?'−':''}${fmk(item.valeur)}</div>${Math.abs(df)>=.5?`<span class="pe" style="color:${df>0?'var(--pos)':'var(--neg)'}">${df>0?'+':'−'}${fmk(Math.abs(df))}</span>`:''}</div>
       <i class="ti ti-chevron-right" style="color:var(--tx2);font-size:16px"></i></div>`;
   };
-  const vu=sec=>(snap[sec]||[]).filter(x=>x.valeur).slice().sort((x,y)=>y.valeur-x.valeur),E=vu('epargne'),I=vu('immobilier'),P=vu('passifs');
+  const neuf=(sec,x)=>isEd&&x.type!=='bricks'&&!Object.values(D.patrimoine.snapshots).some(q=>(q[sec]||[]).some(y=>y.id===x.id));
+  const vu=sec=>(snap[sec]||[]).filter(x=>x.valeur||neuf(sec,x)).slice().sort((x,y)=>y.valeur-x.valeur),E=vu('epargne'),I=vu('immobilier'),P=vu('passifs');
   $p('psecs').innerHTML=(E.length?`<div class="stl">Épargne</div><div class="card">${E.map(x=>ligne('epargne',x)).join('')}</div>`:'')+
     (I.length||P.length?`<div class="stl">${I.length&&P.length?'Immobilier et prêt':I.length?'Immobilier':'Prêt'}</div><div class="card">${I.map(x=>ligne('immobilier',x)).join('')}${P.map(x=>ligne('passifs',x)).join('')}</div>`:'')+
     (E.length||I.length||P.length?'':'<div class="card"><div class="bi-empty">Aucun compte. Touche « Mise à jour » pour en ajouter un.</div></div>');
@@ -2378,7 +2381,7 @@ function plafJauge(v,m,pj){
   return`<div class="plf ${cl}"><div><span>Plafond de versement</span><b>${fmk(m)}</b></div><i><s style="width:${Math.max(1,Math.min(100,v/m*100)).toFixed(1)}%"></s></i><small>${cl==='trop'?`Dépasse de ${fmk(-re)}`:cl?'Plafond atteint, plus de versement possible':`Encore ${fmk(re)} possibles`}</small></div>`;
 }
 // Compte visé par une ligne : du bon type, et au nom cité si plusieurs comptes ont ce type
-function compteVers(t,nom){const c=(D.patrimoine||{}).current||{},C=(c.epargne||[]).concat(c.immobilier||[]).filter(x=>x.type===t),n=(nom||'').toLowerCase();return C.find(x=>x.nom&&n.includes(x.nom.toLowerCase()))||C[0]||null;}
+function compteVers(t,nom){const c=patComptes(),C=c.epargne.concat(c.immobilier).filter(x=>x.type===t),n=(nom||'').toLowerCase();return C.find(x=>x.nom&&n.includes(x.nom.toLowerCase()))||C[0]||null;}
 // Ce qu'on peut encore verser sur un livret pendant le mois k, une fois comptés les autres virements et retraits.
 // sauf : ligne en cours de modification, ou '*' pour ignorer tous les virements du mois k. null : rien à contrôler.
 function plafPlace(t,k,sauf,debite,nom){
@@ -2425,10 +2428,23 @@ function projOk(k){const P=D.patrimoine;return!!(P&&P.current&&P.editingMonth&&k
 function projDonnees(k){const L=projCalc(k).L,f=sec=>L.filter(o=>o.sec===sec).map(o=>({...o.x,valeur:o.fin}));return{comptes:[],epargne:f('epargne'),immobilier:f('immobilier'),passifs:f('passifs')};}
 function projVue(){const k=sk(pm,py);return projOk(k)?k:null;}
 function patVue(){const M=patMois(),k=projVue();if(k)M[k]=projDonnees(k);return M;}
+// Comptes à ouvrir pendant le mois projeté : D.prevus={k,epargne,immobilier,passifs}. Ils deviennent de vrais comptes quand le mois d'avant est figé.
+const PV_SEC=['epargne','immobilier','passifs'];
+function prevus(){const P=D.prevus,o={epargne:[],immobilier:[],passifs:[]};return P&&D.patrimoine&&P.k===moisSuivantCle(D.patrimoine.editingMonth||'0000-01')?P:o;}
+function patComptes(){const c=(D.patrimoine||{}).current||{},p=prevus();return{epargne:(c.epargne||[]).concat(p.epargne),immobilier:(c.immobilier||[]).concat(p.immobilier)};}
+function edCompte(creer){   // comptes modifiables du mois affiché, projection comprise
+  const e=getED();if(e)return e;const k=projVue();if(!k)return null;
+  if(!D.prevus||D.prevus.k!==k){if(!creer)return prevus();D.prevus={k,epargne:[],immobilier:[],passifs:[]};}
+  return D.prevus;
+}
+function prevusPoser(){
+  const P=D.prevus,c=(D.patrimoine||{}).current;if(!P||!c||P.k>D.patrimoine.editingMonth)return;
+  PV_SEC.forEach(q=>(P[q]||[]).forEach(x=>{if(!Array.isArray(c[q]))c[q]=[];if(!c[q].some(y=>y.id===x.id))c[q].push(x);}));delete D.prevus;
+}
 function projAdj(k){return D.projPat&&D.projPat.k===k?D.projPat.adj||{}:{};}
 function projCalc(k){
   const cur=D.patrimoine.current,b=D.budgets[k],adj=projAdj(k),vir=(D.pea&&D.pea.liqVirs)||{},reste=[];
-  const L=['epargne','immobilier','passifs'].flatMap(sec=>(cur[sec]||[]).map(x=>({sec,x,dep:x.valeur||0,l:[]})));
+  const L=['epargne','immobilier','passifs'].flatMap(sec=>(cur[sec]||[]).map(x=>({sec,x,dep:x.valeur||0,l:[]})).concat(prevus()[sec].map(x=>({sec,x,nouv:1,dep:0,l:x.valeur?[{nom:"Solde à l'ouverture",m:x.valeur}]:[]}))));
   const vers=(x,s)=>{
     const m=x.montant||0;if(!m)return;
     const t=envDe(x),C=t?L.filter(o=>o.sec!=='passifs'&&(o.x.type===t||(t==='bricks'&&o.sec==='immobilier'&&isBricksLine(o.x)))):[];
@@ -2440,7 +2456,7 @@ function projCalc(k){
   };
   if(b){(b.epargne||[]).forEach(x=>vers(x,1));(b.revenus||[]).filter(x=>x.retrait).forEach(x=>vers(x,-1));}
   L.forEach(o=>{
-    if(o.sec==='passifs'){o.prevu=o.x.ech&&D.pret?pretCapital(k):o.dep;o.adj=0;o.fin=o.prevu;return;}
+    if(o.sec==='passifs'){o.prevu=o.nouv?o.x.valeur||0:o.x.ech&&D.pret?pretCapital(k):o.dep;o.adj=0;o.fin=o.prevu;return;}
     o.prevu=o.dep+o.l.reduce((a,q)=>a+q.m,0);o.adj=adj[o.x.id]||0;o.fin=Math.max(0,Math.round((o.prevu+o.adj)*100)/100);});
   const som=(f,q)=>L.filter(o=>f(o)).reduce((a,o)=>a+o[q],0),act=o=>o.sec!=='passifs',pas=o=>o.sec==='passifs';
   return{k,L,b,reste,act:som(act,'fin'),act0:som(act,'dep'),pas:som(pas,'fin'),aj:L.some(o=>o.adj)};
@@ -2453,13 +2469,14 @@ function renderProjPat(k){
   renderObjPat(C.act);{const o=document.querySelector('#objPat .obm');if(o){o.removeAttribute('onclick');o.style.cursor='default';}}
   $p('snap-zone').innerHTML='';
   const lig=o=>{const df=o.fin-o.dep,pa=o.sec==='passifs';
-    return`<div class="pr pr2" onclick="openProjCompte('${o.sec}',${o.x.id})">${piH(o.x.type)}<div class="pn"><div class="pa">${o.x.nom}</div>${plafMax(o.x)&&o.fin>plafMax(o.x)+.005?'<small class="plt trop">dépasse le plafond</small>':plafMax(o.x)&&o.fin>plafMax(o.x)-.005?'<small class="plt">plafond atteint</small>':o.adj?'<small class="pja">ajusté par toi</small>':''}</div>
+    return`<div class="pr pr2" onclick="openProjCompte('${o.sec}',${o.x.id})">${piH(o.x.type)}<div class="pn"><div class="pa">${o.x.nom}</div>${plafMax(o.x)&&o.fin>plafMax(o.x)+.005?'<small class="plt trop">dépasse le plafond</small>':plafMax(o.x)&&o.fin>plafMax(o.x)-.005?'<small class="plt">plafond atteint</small>':o.nouv?'<small class="pja">prévu</small>':o.adj?'<small class="pja">ajusté par toi</small>':''}</div>
       <div><div class="pv" style="text-align:right">${pa?'−':''}${fmk(o.fin)}</div>${!pa&&Math.abs(df)>=.5?`<span class="pe" style="color:${df>0?'var(--pos)':'var(--neg)'}">${df>0?'+':'−'}${fmk(Math.abs(df))}</span>`:''}</div>
       <i class="ti ti-chevron-right" style="color:var(--tx2);font-size:16px"></i></div>`;};
-  const vu=sec=>C.L.filter(o=>o.sec===sec&&(o.fin||o.dep||o.adj)).sort((a,b)=>b.fin-a.fin),E=vu('epargne'),I=vu('immobilier'),P=vu('passifs');
+  const vu=sec=>C.L.filter(o=>o.sec===sec&&(o.fin||o.dep||o.adj||o.nouv)).sort((a,b)=>b.fin-a.fin),E=vu('epargne'),I=vu('immobilier'),P=vu('passifs');
   $p('psecs').innerHTML=(E.length?`<div class="stl">Épargne</div><div class="card">${E.map(lig).join('')}</div>`:'')+
     (I.length||P.length?`<div class="stl">${I.length&&P.length?'Immobilier et prêt':I.length?'Immobilier':'Prêt'}</div><div class="card">${I.concat(P).map(lig).join('')}</div>`:'');
   $p('ptuiles').innerHTML=`<div class="tuiles" style="grid-template-columns:1fr"><button type="button" onclick="openAnalyses()"><i class="ti ti-chart-pie" style="color:#8B7CF0"></i>Analyses<small>courbe, répartition, livrets projetés</small></button></div><div class="pjn">${C.b?`Tes soldes de ${eN} + les virements prévus dans ton budget ${dm}.`:`Pas encore de budget ${dm} : ce sont tes soldes de ${eN}.`} Touche un compte pour l'ajuster.${C.reste.length?`<br>Sans compte reconnu, donc non compté : ${C.reste.map(x=>`${x.nom} (${x.m<0?'−':''}${fmk(Math.abs(x.m))})`).join(', ')}.`:''}</div>
+    <button type="button" class="sbtn" style="background:var(--bg2);color:var(--tx1);font-size:14px;margin-bottom:10px" onclick="oAP()"><i class="ti ti-plus"></i> Ajouter un compte en ${mN}</button>
     ${C.aj?`<button type="button" class="sbtn" style="background:var(--bg2);color:var(--tx1);font-size:14px;margin-bottom:10px" onclick="delete D.projPat;sv();renderP()">Effacer mes ajustements</button>`:''}
     <div class="snap-saved" style="background:var(--bg2);color:var(--tx2);cursor:pointer" onclick="figerAller('${em}')"><i class="ti ti-lock"></i> Fige ${eN} pour saisir les vrais montants</div>`;
 }
@@ -2468,6 +2485,9 @@ function openProjCompte(sec,id){
   const k=sk(pm,py);if(!projOk(k))return;const o=projCalc(k).L.find(q=>q.sec===sec&&q.x.id===id);if(!o)return;_pjC={sec,id,k};
   const pa=sec==='passifs',eN=figerNom(D.patrimoine.editingMonth),kv=(l,v,c)=>`<div class="pkv"><span>${l}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`,sg=m=>(m<0?'−':'+')+fmk(Math.abs(m));
   const note=o.x.type==='pea'?'Cours de bourse inchangés.':o.x.type==='av'||o.x.type==='capi'?'Valeur des fonds inchangée.':['bo','re','au'].includes(famDe(o.x.type))?'Valeur du placement inchangée.':pa&&o.x.ech&&D.pret?(k<D.pret.debut?`Prêt en différé : le capital ne bouge pas avant ${moisNom(D.pret.debut)}.`:"D'après l'échéancier du prêt."):'';
+  if(o.nouv){openOv(o.x.nom+' · '+figerNom(k),`<div class="card" style="padding:2px 14px;margin-bottom:12px">${kv('Compte prévu en '+figerNom(k),pa?'−'+fmk(o.fin):o.l.length?'':'0 €')}
+    ${pa?'':o.l.map(q=>kv(q.nom,sg(q.m),q.m<0?'var(--neg)':'var(--pos)')).join('')+`<div class="pkv t"><span>Fin ${figerNom(k)}</span><b>${fmk(o.fin)}</b></div>${plafJauge(o.fin,plafMax(o.x),1)}`}</div>
+    ${dateCarte(sec,o.x,true)}<button type="button" class="sbtn" onclick="compteModifier('${sec}',${id})">Modifier</button>`,null);return;}
   openOv(o.x.nom+' · '+figerNom(k),`<div class="card" style="padding:2px 14px;margin-bottom:12px">${kv('Solde de '+eN,(pa?'−':'')+fmk(o.dep))}
     ${o.l.map(q=>q.deja?kv(q.nom,'déjà dans le solde'):kv(q.nom,sg(q.m),q.m<0?'var(--neg)':'var(--pos)')).join('')}${pa||o.l.length?'':kv('Virement prévu','aucun')}
     ${pa?'':`<div class="pkv"><span>Mon ajustement (€)</span><div class="pmb"><button type="button" onclick="projPas(-10)" aria-label="10 € de moins">−</button><input id="pjAj" type="text" inputmode="text" autocomplete="off" value="${projTxt(o.adj)}" onchange="projPoser(this.value)" aria-label="Ajustement en euros"><button type="button" onclick="projPas(10)" aria-label="10 € de plus">+</button></div></div>`}
@@ -5465,12 +5485,12 @@ function horsTotal(b){return((b&&b.revenus)||[]).filter(horsDe).reduce((a,x)=>a+
 const ENVS=[['livret','Livret Jeune'],['ldd','LDDS'],['bleu','Livret Bleu'],['pea','PEA'],['av','Assurance vie'],['bricks','Bricks']];
 function envNom(id){const e=ENVS.find(q=>q[0]===id);return e?e[1]:tyDe(id)?tyDe(id).n:'';}
 // Enveloppes proposées pour un retrait : les habituelles, plus les autres comptes d'épargne que tu possèdes
-function envListe(){const t=[...new Set((((D.patrimoine||{}).current||{}).epargne||[]).map(x=>x.type))].filter(q=>tyDe(q)&&!ENVS.some(e=>e[0]===q)),i=ENVS.findIndex(e=>e[0]==='pea');return[...ENVS.slice(0,i),...t.map(q=>[q,compteVers(q).nom]),...ENVS.slice(i)];}
+function envListe(){const t=[...new Set(patComptes().epargne.map(x=>x.type))].filter(q=>tyDe(q)&&!ENVS.some(e=>e[0]===q)),i=ENVS.findIndex(e=>e[0]==='pea');return[...ENVS.slice(0,i),...t.map(q=>[q,compteVers(q).nom]),...ENVS.slice(i)];}
 // Le nom du compte apparaît en entier dans le libellé (« Or » ne se retrouve pas dans « Orange »)
 function citeNom(n,nom){nom=(nom||'').trim().toLowerCase();if(nom.length<2)return false;const b=n.toLowerCase(),L=/[\p{L}\p{N}]/u;let i=b.indexOf(nom);while(i>=0){if(!(i&&L.test(b[i-1]))&&!(b[i+nom.length]&&L.test(b[i+nom.length])))return true;i=b.indexOf(nom,i+1);}return false;}
 function envLibelle(n){n=n||'';
   // d'abord un compte d'épargne cité par son nom, le plus long en premier
-  const cur=(D.patrimoine||{}).current||{},cite=(cur.epargne||[]).concat((cur.immobilier||[]).filter(x=>x.type==='scpi'||x.type==='crowd')).filter(x=>x.type!=='pea'&&x.type!=='av'&&tyDe(x.type)&&citeNom(n,x.nom)).sort((a,b)=>b.nom.length-a.nom.length)[0];
+  const cur=patComptes(),cite=cur.epargne.concat(cur.immobilier.filter(x=>x.type==='scpi'||x.type==='crowd')).filter(x=>x.type!=='pea'&&x.type!=='av'&&tyDe(x.type)&&citeNom(n,x.nom)).sort((a,b)=>b.nom.length-a.nom.length)[0];
   if(cite)return cite.type;
   return/\bPEA.?PME\b/i.test(n)?'peapme':/\bPEA\b/i.test(n)?'pea':/\b(AV|ASV)\b|assurance.?vie/i.test(n)?'av':/LDD/i.test(n)?'ldd':/bricks/i.test(n)?'bricks':/\bbleu\b|\blivret a\b/i.test(n)?'bleu':/\bLEP\b/i.test(n)?'lep':/\bPEL\b/i.test(n)?'pel':/\bCEL\b/i.test(n)?'cel':/bourso ?(\+|plus)/i.test(n)?'bourso':/\bCSL\b|compte sur livret/i.test(n)?'csl':/\bCAT\b/.test(n)||/compte . terme/i.test(n)?'cat':/livret/i.test(n)?'livret':/compte.?titres?\b|\bCTO\b/i.test(n)?'cto':/capitalisation/i.test(n)?'capi':/\bPERE?CO\b/i.test(n)?'pereco':/\bPERO\b/.test(n)?'pero':/\bPER\b/.test(n)?'per':/\bPEE\b/i.test(n)?'pee':/\bSCPI\b/i.test(n)?'scpi':/crypto|bitcoin/i.test(n)?'crypto':null;}
 function envDe(x){return x.env||envLibelle(x.nom);}
@@ -8083,9 +8103,10 @@ function pForm(item,section){
 // Formulaire d'un compte : la famille (à la création), puis le produit
 let _bq={fam:'bq',prod:'livret'},_pee=[];
 function envFamilles(){
-  openOv('Ajouter un compte',`<div class="fgr">${Object.entries(FAM).map(([k,x])=>`<button type="button" data-fam="${k}" onclick="envFam('${k}')">${piH(x.T[0])}<span>${x.n}<small>${x.d}</small></span></button>`).join('')}</div>`,null);
+  openOv(envTitre(),`<div class="fgr">${Object.entries(FAM).map(([k,x])=>`<button type="button" data-fam="${k}" onclick="envFam('${k}')">${piH(x.T[0])}<span>${x.n}<small>${x.d}</small></span></button>`).join('')}</div>`,null);
 }
-function envFam(k){eid=null;es=FAM[k].sec;openOv('Ajouter un compte',envForm(null,k),null);}
+function envTitre(){const k=projVue();return'Ajouter un compte'+(k?' · '+figerNom(k):'');}
+function envFam(k){eid=null;es=FAM[k].sec;openOv(envTitre(),envForm(null,k),null);}
 function envForm(item,fam){
   const c=item?patConf(item.id):{},F=FAM[fam],T=item&&!F.T.includes(item.type)?[...F.T,item.type]:F.T,h=v=>String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   const t=item?item.type:F.T.find(q=>!tyDe(q).seul||!compteVers(q))||F.T[F.T.length-1],y=tyDe(t),ouv=t==='pea'?(D.pea||{}).ouverture:c.ouverture,num='type="number" step="0.01" inputmode="decimal"';
@@ -8095,8 +8116,9 @@ function envForm(item,fam){
     <div class="fg"><label class="fl">Produit</label><div class="chips" id="bqP">${T.map(k=>`<div class="chip" data-p="${k}" onclick="envPick('${k}')">${tyDe(k).c||tyDe(k).n}</div>`).join('')}</div><div class="bqn" id="bqN"></div></div>
     <div class="fg" id="fPlafW"><label class="fl">Plafond de versement (€), s'il y en a un</label><input class="fi" id="fPlaf" ${num} value="${c.plaf||''}" placeholder="Aucun"></div>
     <div class="fg"><label class="fl">Nom</label><input class="fi" id="fn" value="${h(item?item.nom:y.n)}" placeholder="Nom du compte"></div>
-    <div class="fg bqd"${fam==='bq'?'':' style="grid-template-columns:1fr"'}><div><label class="fl">${fam==='cr'?'Capital restant dû (€)':'Valeur (€)'}</label><input class="fi" id="fv" ${num} value="${item?item.valeur:''}" placeholder="0,00"></div>
+    <div class="fg bqd"${fam==='bq'?'':' style="grid-template-columns:1fr"'}><div><label class="fl">${fam==='cr'?'Capital restant dû (€)':projVue()?"Solde à l'ouverture (€)":'Valeur (€)'}</label><input class="fi" id="fv" ${num} value="${item?item.valeur:''}" placeholder="0,00"></div>
       ${fam==='bq'?`<div><label class="fl">Taux annuel (%)</label><input class="fi" id="fTaux" ${num} value="${c.taux||''}" placeholder="Ex : 1,5"></div>`:''}</div>
+    ${projVue()&&fam!=='cr'?`<div class="bqn" style="margin:-8px 0 14px">Laisse 0 si le premier versement est déjà un virement dans ton budget : Fortis l'ajoute tout seul.</div>`:''}
     <div class="fg"><label class="fl">${fam==='bq'||fam==='cr'?'Banque':'Banque ou plateforme'}</label><input class="fi" id="fb" value="${h(item?item.banque:y.bq)}" placeholder="${F.ph}"></div>
     <div class="fg" id="fVersW"><label class="fl">Total versé depuis l'ouverture (€)</label><input class="fi" id="fVers" ${num} value="${item&&c.verse?avVerse(item):''}" placeholder="0,00">
       <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin-top:6px">Se met à jour tout seul avec tes virements « ASV », « AV » ou « Assurance vie » de la catégorie Épargne, dès qu'ils passent en Débité.</div></div>
@@ -8117,7 +8139,7 @@ function envMaj(){
   document.querySelectorAll('#bqP .chip').forEach(e=>e.classList.toggle('on',e.dataset.p===t));g('bqI').innerHTML=piH(t);
   vu('fPlafW',t==='autre');vu('fVersW',t==='av');vu('fOuvW',!!a.ans);vu('fEchW',!!y.ech);vu('fPeeW',!!y.vers);
   if(a.ans)g('fOuvL').textContent=a.ouv;
-  const dj=y.seul&&(D.patrimoine.current.epargne||[]).find(x=>x.type===t&&x.id!==eid);
+  const dj=y.seul&&patComptes().epargne.find(x=>x.type===t&&x.id!==eid);
   const N=[y.info||(b&&t!=='autre'?(b.max?`Plafond de versement : <b>${fmk(b.max)}</b>`:'Pas de plafond de versement'):''),b&&b.bloque?'Argent bloqué : hors épargne de précaution.':'',dj?`Tu en as déjà un (${dj.nom}) : un seul par personne.`:''].filter(Boolean);
   g('bqN').innerHTML=N.join('<br>');g('bqN').style.display=N.length?'':'none';
   envNote();if(y.vers)peeRendre();
@@ -8135,16 +8157,16 @@ function peeRendre(){
 function peeTot(){const V=peeCalc(_pee,TX.pee.vers),n=V.suite[0];document.getElementById('peeN').innerHTML=(V.L.length?`Disponible aujourd'hui : <b>${fmk(V.dispo)}</b>${n?`<br>Ensuite : <b>${fmk(n.m)}</b> le ${dLong(n.fin)}`:''}<br>`:'')+'Pour la participation, reprends la date de départ de ton relevé.';}
 function oAP(section){if(!section){envFamilles();return;}eid=null;es=section;openOv('Nouveau compte',pForm(null,section),null);}
 function oEP(section,id){
-  const data=getED();if(!data)return;
+  const data=edCompte();if(!data)return;
   const item=data[section].find(x=>x.id===id);eid=id;es=section;
-  openOv('Modifier',pForm(item,section),()=>{const avant=JSON.stringify(D);const d2=getED();if(d2)d2[es]=d2[es].filter(x=>x.id!==eid);sv();renderP();toastAnnuler('« '+item.nom+' » supprimé',avant);});
+  openOv('Modifier',pForm(item,section),()=>{const avant=JSON.stringify(D);const d2=edCompte();if(d2)d2[es]=d2[es].filter(x=>x.id!==eid);sv();renderP();toastAnnuler('« '+item.nom+' » supprimé',avant);});
 }
 function svP(section){
   const nom=document.getElementById('fn').value.trim(),valeur=parseFloat(document.getElementById('fv').value)||0,banque=document.getElementById('fb').value.trim();
   const te=document.querySelector('#shb .chip.on'),type0=section!=='comptes'?_bq.prod:te?te.dataset.type:'compte';
   if(!nom)return;
   const type=type0==='crowd'&&/bricks/i.test(nom+' '+banque)?'immo':type0;   // chez Bricks : la page Bricks existante
-  const data=getED();if(!data)return;
+  const data=edCompte(true);if(!data)return;
   let idL=eid;
   if(eid!==null){const a=data[section],i=a.findIndex(x=>x.id===eid);if(i>=0)a[i]={...a[i],nom,valeur,banque,type};}
   else{idL=nid();data[section].push({id:idL,nom,valeur,banque,type});}
