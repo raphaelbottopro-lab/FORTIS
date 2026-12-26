@@ -1397,6 +1397,7 @@ function miseANiveau(){
   try{peaSync();}catch(e){}lienEpargneProjets();
   try{prevusPoser();}catch(e){}
   try{recupProjet();}catch(e){}
+  try{duoInit();}catch(e){}
 }
 // Données d'avant les corrections du 25 décembre 2026 (elles ne sont plus dans le code) ?
 function avantCorrections(d){return!!d&&!d._livretBleu&&Object.keys(d.budgets||{}).some(k=>k>='2026-05'&&k<'2026-12');}
@@ -1627,7 +1628,7 @@ function renderReglages(){
       ${bkMenuRow2("etqVers(openObjPat)",'#1D9E75','ti-flag','Objectif de patrimoine',D.objectifPatrimoine?fmk(D.objectifPatrimoine)+" d'actifs":'Aucun objectif défini',true)}
     </div>`;
   const rc=document.getElementById('regCode');
-  if(rc)rc.innerHTML=bkMenuRow2('openCode()','#E0A32E','ti-lock',"Code d'accès",pinActif()?'Activé · demandé à l\'ouverture et après 5 min':'Désactivé')+bkMenuRow2('openNom()','#6C5CE7','ti-pencil','Ton nom',D.nom?echap(D.nom)+' · sur le rapport PDF':'À saisir pour le rapport PDF',true);
+  if(rc)rc.innerHTML=bkMenuRow2('openCode()','#E0A32E','ti-lock',"Code d'accès",pinActif()?'Activé · demandé à l\'ouverture et après 5 min':'Désactivé')+bkMenuRow2('openNom()','#6C5CE7','ti-pencil','Ton nom',D.nom?echap(D.nom)+' · sur le rapport PDF':'À saisir pour le rapport PDF')+bkMenuRow2('openDuo()','#E0558F','ti-heart','Dépenses partagées',duoNom()?'Avec '+duoNom()+' · '+duoMots():'Avec qui, et quels mots repérer',true);
   majIndicateur();
   const tl=document.getElementById('thLbl');if(tl)tl.textContent=libTheme();
   renderRappel();bkpRender();
@@ -3611,7 +3612,7 @@ function biPlBarres(PL,Y){
       <div class="bi-note">Hors séjours, gros achats, exceptionnelles et remboursements · moyenne sur ${PL.m.length} mois clos.</div>
     </div>`;
 }
-// ---- Module Max : dépenses dont le libellé contient « Max » ----
+// ---- Dépenses partagées : libellés qui contiennent les mots de D.duo ----
 function biMaxDonnees(B){
   // Partagé au quotidien (L), remboursé hors séjours (RB) ; les cadeaux et les séjours sont comptés à part
   const L=[],RB=[],CA=[];let sej=0;
@@ -3632,21 +3633,21 @@ function biMax(B,Y){
   const cats=et.map(([id,v,n])=>{const e=eq(id),nom=id==='_autres'?`Autres (${n} étiquettes)`:id==='_'?'Sans étiquette':(e?e.nom:id),col=e?e.col:'#7C8598';
     return`<div class="bi-cat"><div class="h"><span class="n">${nom}</span><span class="v">${fmk(v)}</span><span class="p">${Math.round(v/M.paye*100)} %</span></div><div class="bi-tr"><i style="width:${(v/emx*100).toFixed(1)}%;background:${col}"></i></div></div>`;}).join('');
   const n=M.L.length,k0=B.mois[0],k1=B.mois[B.mois.length-1];
-  return`<div class="stl">Avec Max · ${Y}</div>
+  return`<div class="stl">Avec ${duoNom()} · ${Y}</div>
     <div class="chart-card bimx" onclick="openMaxListe()">
-      <div class="hd"><span class="av"><i class="ti ti-heart"></i></span><div class="t">Max<small>${n} dépense${n>1?'s':''} · ${MSHORT[parseInt(k0.slice(5))-1].toLowerCase()}${k0!==k1?' → '+MSHORT[parseInt(k1.slice(5))-1].toLowerCase():''}</small></div><i class="ti ti-chevron-right" style="color:var(--tx2);font-size:16px"></i></div>
+      <div class="hd"><span class="av"><i class="ti ti-heart"></i></span><div class="t">${duoNom()}<small>${n} dépense${n>1?'s':''} · ${MSHORT[parseInt(k0.slice(5))-1].toLowerCase()}${k0!==k1?' → '+MSHORT[parseInt(k1.slice(5))-1].toLowerCase():''}</small></div><i class="ti ti-chevron-right" style="color:var(--tx2);font-size:16px"></i></div>
       <div class="tri"><div>Payé<b>${fmk(M.paye)}</b></div><div>Remboursé<b style="color:var(--pos)">${M.remb>0?'−'+fmk(M.remb):'0 €'}</b></div><div>À ta charge<b>${fmk(M.paye-M.remb)}</b></div></div>
       <div class="bi-bars" style="align-items:stretch;margin-top:16px"><div class="bi-zero" style="bottom:0"></div>${bars}</div>
       <div class="bi-x">${parM.map(x=>{const m=MS[parseInt(x.k.slice(5))-1];return`<span>${parM.length>7?m[0]:m.replace('.','')}</span>`;}).join('')}</div>
       <div style="margin-top:12px">${cats}</div>
-      <div class="bi-note">Libellés avec Max, Bébé ou Amour, hors séjours et hors cadeaux.${M.cad>0?` Cadeaux offerts : ${fmk(M.cad)}.`:''}${M.sej>0?` Remboursé sur les séjours : ${fmk(M.sej)}.`:''} Touche la carte pour la liste.</div>
+      <div class="bi-note">Libellés avec ${duoMots()}, hors séjours et hors cadeaux.${M.cad>0?` Cadeaux offerts : ${fmk(M.cad)}.`:''}${M.sej>0?` Remboursé sur les séjours : ${fmk(M.sej)}.`:''} Touche la carte pour la liste.</div>
     </div>`;
 }
 function openMaxListe(){
   const M=biMaxDonnees(calcBilan(biAn));
   const tri=A=>A.slice().sort((u,v)=>((v.x.date&&isISO(v.x.date)?v.x.date:v.k)>(u.x.date&&isISO(u.x.date)?u.x.date:u.k)?1:-1));
   const li=({k,x})=>`<div class="kv"><span>${x.nom}<br><span style="font-size:11px">${x.date&&isISO(x.date)?dCourt(x.date):MN[parseInt(k.slice(5))-1]+' '+k.slice(0,4)}</span></span><b>${fmt(x.montant)}</b></div>`;
-  openOv('Avec Max · '+biAn,`<div class="card" style="padding:2px 13px;margin-bottom:10px"><div class="kv"><span>Payé</span><b>${fmt(M.paye)}</b></div><div class="kv"><span>Remboursé</span><b>${fmt(M.remb)}</b></div><div class="kv"><span>À ta charge</span><b>${fmt(M.paye-M.remb)}</b></div></div>
+  openOv('Avec '+duoNom()+' · '+biAn,`<div class="card" style="padding:2px 13px;margin-bottom:10px"><div class="kv"><span>Payé</span><b>${fmt(M.paye)}</b></div><div class="kv"><span>Remboursé</span><b>${fmt(M.remb)}</b></div><div class="kv"><span>À ta charge</span><b>${fmt(M.paye-M.remb)}</b></div></div>
     <div class="stl" style="margin:4px 2px 6px">Dépenses (${M.L.length})</div><div class="card" style="padding:2px 13px;margin-bottom:10px">${tri(M.L).map(li).join('')}</div>
     ${M.RB.length?`<div class="stl" style="margin:4px 2px 6px">Remboursements (${M.RB.length})</div><div class="card" style="padding:2px 13px;margin-bottom:10px">${tri(M.RB).map(li).join('')}</div>`:''}
     ${M.CA.length?`<div class="stl" style="margin:4px 2px 6px">Cadeaux offerts (${M.CA.length}) · ${fmt(M.cad)}</div><div class="card" style="padding:2px 13px;margin-bottom:10px">${tri(M.CA).map(li).join('')}</div>`:''}`,null);
@@ -3722,7 +3723,7 @@ function renderBilan(){
   if(_biOng==='pl'){box.innerHTML=biPlBarres(PL,Y)||'<div class="card"><div class="bi-empty">Aucune dépense Plaisirs.</div></div>';return;}
   const segD=`<div class="biseg" style="margin-top:0">${[['ou','Catégories'],['etq','Étiquettes']].map(([k,l])=>`<button type="button" class="${_biOng===k?'on':''}" onclick="biOnglet('${k}')">${l}</button>`).join('')}</div>`;
   if(_biOng==='etq'){box.innerHTML=segD+biEtqSection(Y);return;}
-  if(_biOng==='max'){box.innerHTML=biMax(B,Y)||'<div class="card"><div class="bi-empty">Aucune dépense avec Max cette année.</div></div>';return;}
+  if(_biOng==='max'){box.innerHTML=biMax(B,Y)||'<div class="card"><div class="bi-empty">Aucune dépense partagée cette année.</div></div>';return;}
   if(_biOng==='ou'){box.innerHTML=segD+`<div class="chart-card">
       ${catsTri.map(([k,v])=>{const[lbl,col]=CATLBL[k]||[k,'#7C8598'];
         return`<div class="bi-cat"${k==='plaisirs'?' onclick="biOnglet(\'etq\')" style="cursor:pointer"':''}><div class="h"><span class="n">${lbl}${k==='plaisirs'?' <i class="ti ti-chevron-right" style="font-size:13px;color:var(--tx2)"></i>':''}</span>
@@ -3755,7 +3756,7 @@ function renderBilan(){
 // ============ BILAN : ONGLETS + PATRIMOINE + PDF ============
 let _biOng='accueil',_biSerie='actifs',_biPatSel=null;
 const BI_SERIES={actifs:{l:'Actifs',c:'#8B7CF0'},net:{l:'Net',c:'#1D9E75'},passifs:{l:'Passifs',c:'#FB7185'}};
-const BI_VUES={ep:'Épargne',pl:'Plaisirs',etq:'Dépenses',ou:'Dépenses',max:'Avec Max',rec:'Séjours et records',patrimoine:'Patrimoine'};
+const BI_VUES={ep:'Épargne',pl:'Plaisirs',etq:'Dépenses',ou:'Dépenses',get max(){return'Avec '+duoNom();},rec:'Séjours et records',patrimoine:'Patrimoine'};
 let _biY=0;
 function biRetour(){if(_biOng==='accueil'){closeBilan();return;}biOnglet('accueil');try{window.scrollTo(0,_biY);}catch(e){}}
 function biOuvrir(v){_biY=window.scrollY||0;biOnglet(v);try{window.scrollTo(0,0);}catch(e){}}
@@ -4422,9 +4423,9 @@ function rapPdf(Y){
   {const sejL=sejours().filter(p=>(p.du||'').slice(0,4)===String(Y)||(p.au||'').slice(0,4)===String(Y)).reverse().map(p=>({p,c:sejourCout(p,B.mois),t:sejourCout(p)})).filter(o=>o.c.paye>0);
    const gros=R.pl.filter(x=>x.gros&&!x.sej&&!x.exc).sort((a,b)=>a.d<b.d?-1:1),gT=gros.reduce((a,x)=>a+x.m,0);
    const M=biMaxDonnees(B),co=R.mois.filter(m=>m.coSem&&m.coSem.some(v=>v!==null&&v!==undefined));
-   const subs=[];if(sejL.length)subs.push('3.1 Séjours');if(gros.length)subs.push('3.2 Gros achats');if(R.remb.length)subs.push('3.3 Remboursements');if(M.L.length)subs.push('3.4 Avec Max');if(co.length)subs.push('3.5 Courses');
+   const subs=[];if(sejL.length)subs.push('3.1 Séjours');if(gros.length)subs.push('3.2 Gros achats');if(R.remb.length)subs.push('3.3 Remboursements');if(M.L.length)subs.push('3.4 Avec '+D.duo.nom);if(co.length)subs.push('3.5 Courses');
    if(subs.length){
-   ouverture('V','03','Moments de vie',`Ce qui sort de l'ordinaire : les séjours, les gros achats, l'argent qu'on te rembourse, ce que tu partages avec Max, et les courses. Ces dépenses sont sorties de la moyenne des Plaisirs pour ne pas la fausser.`,subs);
+   ouverture('V','03','Moments de vie',`Ce qui sort de l'ordinaire : les séjours, les gros achats, l'argent qu'on te rembourse, ${M.L.length?`ce que tu partages avec ${D.duo.nom}, `:''}et les courses. Ces dépenses sont sorties de la moyenne des Plaisirs pour ne pas la fausser.`,subs);
    // 3.1
    if(sejL.length){
     sousNote('3.1','Séjours','Chaque séjour regroupe les Plaisirs datés entre son début et sa fin, ou rattachés à la main. Le coût net retire ce qu\'on t\'a remboursé ; le coût par jour permet de comparer des séjours de durées différentes.');
@@ -4453,21 +4454,21 @@ function rapPdf(Y){
     const G={};R.remb.forEach(x=>{const s=x.pour!=='pl'&&x.pour!=='exc'?(D.projets||[]).find(p=>p.id===x.pour):null;
       const k=x.pour==='pl'?'Tes Plaisirs':x.pour==='exc'?'Dépenses exceptionnelles':'Séjour'+(s?' · '+s.nom:'s');const o=G[k]=G[k]||{n:0,t:0,max:0};o.n++;o.t+=x.m;if(MAX_RE.test(x.n))o.max+=x.m;});
     const L=Object.entries(G).sort((a,b)=>b[1].t-a[1].t),T=L.reduce((a,[,o])=>a+o.t,0),TM=L.reduce((a,[,o])=>a+o.max,0),TN=L.reduce((a,[,o])=>a+o.n,0);
-    tableau([{w:2.6,a:'l'},{w:.8,a:'r'},{w:1,a:'r'},{w:1.1,a:'r'}],['Ce qu\'ils remboursent','Nombre','dont Max','Total'],
+    tableau([{w:2.6,a:'l'},{w:.8,a:'r'},{w:1,a:'r'},{w:1.1,a:'r'}],['Ce qu\'ils remboursent','Nombre',D.duo&&D.duo.nom?'dont '+D.duo.nom:'partagé','Total'],
       L.map(([k,o])=>[k,{t:String(o.n),col:RP.gr},o.max?fk(o.max):{t:'—',col:RP.gr},{t:fmt(o.t),col:RP.ve,bold:true}]).concat([{tot:true,c:['Total',String(TN),fk(TM),fmt(T)]}]));
     note('Liste complète en annexe A.4.');}
    // 3.4
    if(M.L.length){
     place(230);
-    sousNote('3.4','Avec Max','Ce que vous partagez au quotidien, hors séjours et hors cadeaux : ce que tu as payé ou avancé, ce que Max t\'a remboursé, et ce qui reste à ta charge.');
+    sousNote('3.4','Avec '+D.duo.nom,'Ce que vous partagez au quotidien, hors séjours et hors cadeaux : ce que tu as payé ou avancé, ce que '+D.duo.nom+' t\'a remboursé, et ce qui reste à ta charge.');
     const charge=M.paye-M.remb;
     tuiles([['Partagé ou avancé',fk(M.paye),`${M.L.length} dépense${M.L.length>1?'s':''}`],['Remboursé',fk(M.remb),'hors séjours',RP.ve],['À ta charge',fk(charge),fk(charge/N)+' par mois',RP.nv]],3);
     barresMois(R.mois.map(m=>M.L.filter(o=>o.k===m.k).reduce((a,o)=>a+(o.x.montant||0),0)),RP.nv,{H:60});
     const E=parEtq(M.L.map(o=>({m:o.x.montant||0,tags:(o.x.tags||[]).map(etq).filter(Boolean).map(e=>e.nom),k:o.k})));
     tableau([{w:1.6,a:'l'},{w:2,a:'l'},{w:1,a:'r'},{w:.7,a:'r'}],['Étiquette','','Payé','Achats'],E.slice(0,6).map(e=>[{t:e.n,dot:cE(e.n)},{bar:[e.tot/E[0].tot,cE(e.n)]},fmt(e.tot),{t:String(e.nb),col:RP.gr}]));
-    const ap=[];if(M.cad>0)ap.push([{t:'Cadeaux que tu lui as offerts',sub:`${M.CA.length} achat${M.CA.length>1?'s':''}`},{t:fmt(M.cad),bold:true}]);if(M.sej>0)ap.push([{t:'Remboursé par Max sur les séjours',sub:'détail en 3.1'},{t:fmt(M.sej),bold:true,col:RP.ve}]);
+    const ap=[];if(M.cad>0)ap.push([{t:'Cadeaux que tu lui as offerts',sub:`${M.CA.length} achat${M.CA.length>1?'s':''}`},{t:fmt(M.cad),bold:true}]);if(M.sej>0)ap.push([{t:'Remboursé par '+D.duo.nom+' sur les séjours',sub:'détail en 3.1'},{t:fmt(M.sej),bold:true,col:RP.ve}]);
     if(ap.length)tableau([{w:3,a:'l'},{w:1,a:'r'}],['À part','Montant'],ap);
-    note('Dépenses dont le libellé contient Max, Bébé ou Amour.');}
+    note('Dépenses dont le libellé contient '+duoMots()+'.');}
    // 3.5
    if(co.length){
     const vir=co[0].coVir||0,nS=Math.max(...co.map(m=>m.coSem.length));
@@ -5440,13 +5441,15 @@ function pjItemAchat(id,n){
 function pjItemOffert(id,n){const{p,i}=pjItemDe(id,n);if(!i)return;const de=((document.getElementById('itD')||{}).value||'').trim();i.etat='offert';if(de)i.de=de;sv();closeOv();render();setTimeout(()=>openProjet(id),80);}
 // Projet « Dépenser » supprimé par erreur en décembre 2026 : repris dans la dernière copie automatique qui le contient, avec ses achats
 function recupProjet(){
-  if(D._recupPj||!D._livretBleu)return;D._recupPj=1;if((D.projets||[]).some(p=>p.type==='depense'))return;
-  let p=null,src=null;for(const c of bkpLire()){try{const d=JSON.parse(c.data),q=(d.projets||[]).find(x=>x.type==='depense'&&!x.termine);if(q){p=q;src=d;break;}}catch(e){}}
+  if(D._recupPj2||!D._livretBleu)return;const vet=p=>p.type==='depense'&&/v[êe]tement/i.test(p.nom||''),ex=D.projets.find(vet);
+  if(ex){ex.termine=false;D._recupPj2=1;sv();return;}
+  let p=null,src=null;for(const c of bkpLire()){try{const d=JSON.parse(c.data),q=(d.projets||[]).find(vet);if(q){p=q;src=d;break;}}catch(e){}}
   if(!p)p={id:'p'+Date.now().toString(36),type:'depense',nom:'Vêtements pro',icon:'ti-target',col:'#C25BC9',cible:{mode:'fixe',montant:1000,mois:3},echeance:'',compte:'',part:null,mots:'costume, chemise, pull, chaussures',epingle:false,termine:false};
-  D.projets.unshift(p);
+  p.termine=false;D.projets.unshift(p);
   const L=new Set();if(src)Object.values(src.budgets||{}).forEach(b=>((b&&b.plaisirs)||[]).forEach(x=>{if(x.projet===p.id)L.add(x.id+'|'+x.nom);}));
   Object.keys(D.budgets||{}).forEach(k=>((D.budgets[k]||{}).plaisirs||[]).forEach(x=>{if(x.projet)return;
     if(src?L.has(x.id+'|'+x.nom):k>='2026-10'&&(x.tags||[]).includes('vetements')&&/chemise|costume/i.test(x.nom||''))x.projet=p.id;}));
+  D._recupPj2=1;sv();
 }
 function pjEpingle(id,on){const p=D.projets.find(x=>x.id===id);if(!p)return;p.epingle=!!on;sv();render();}
 function pjTerminer(id){const p=D.projets.find(x=>x.id===id);if(!p)return;p.termine=!p.termine;if(p.termine)p.epingle=false;sv();closeOv();render();}
@@ -5811,7 +5814,31 @@ function sjArchives(L){
     <div class="sjv">${fmk(C.reduce((a,x)=>a+x.net,0))}<small>net</small></div><i class="ti ti-chevron-${o?'up':'down'}" style="color:var(--tx2);font-size:16px"></i></div>
     ${o?`<div class="sjl">${C.map(({p,net})=>`<div onclick="event.stopPropagation();openSejour('${p.id}')"><span>${p.nom}<small>${sejourDates(p,A.length>1)}</small></span><b>${fmk(net)}</b></div>`).join('')}</div>`:''}</div>`;
 }
-const MAX_RE=/\bmax\b|\bb[ée]b[ée](?![a-zà-ÿ])|\bamour\b(?! beach)/i;   // Max, Bébé, Amour
+// Personne avec qui on partage : nom et mots des libellés dans D.duo, jamais dans le code
+let _duoC=null;
+const MAX_RE={test(t){
+  const m=(D.duo&&D.duo.mots)||[];if(!m.length)return false;const c=m.join('|');
+  if(!_duoC||_duoC.c!==c)_duoC={c,re:new RegExp('(?:^|[^a-zà-ÿ0-9_])(?:'+m.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![a-zà-ÿ0-9_])(?! beach)','i')};
+  return _duoC.re.test(t);}};
+function duoMots(){const m=((D.duo&&D.duo.mots)||[]).map(x=>echap(x[0].toUpperCase()+x.slice(1)));return m.length>1?m.slice(0,-1).join(', ')+' ou '+m[m.length-1]:m[0]||'';}
+function duoNom(){return(D.duo&&echap(D.duo.nom))||'';}
+// Reprise unique : les mots d'avant sont retrouvés dans les libellés grâce à leur empreinte
+function duoInit(){
+  if(D.duo!==undefined)return;const E=[3617776409,3371061633,508239411],h=t=>{let x=2166136261;for(const c of t){x^=c.codePointAt(0);x=Math.imul(x,16777619)>>>0;}return x;},V={};
+  Object.values(D.budgets||{}).forEach(b=>['plaisirs','revenus'].forEach(c=>((b&&b[c])||[]).forEach(x=>((x.nom||'').match(/[a-zà-ÿ]+/gi)||[]).forEach(w=>{const k=E.indexOf(h(w.toLowerCase()));if(k>=0&&!V[k])V[k]=w;}))));
+  if(V[0]===undefined)return;D.duo={nom:V[0][0].toUpperCase()+V[0].slice(1).toLowerCase(),mots:Object.keys(V).sort().map(k=>V[k].toLowerCase())};sv();
+}
+function openDuo(){
+  const d=D.duo||{};
+  openOv('Dépenses partagées',`<div class="fg"><label class="fl">Nom affiché dans le Bilan</label><input class="fi" id="duN" autocomplete="off" value="${echap(d.nom||'')}" placeholder="Prénom"></div>
+    <div class="fg"><label class="fl">Mots à repérer dans les libellés</label><input class="fi" id="duM" autocomplete="off" value="${echap((d.mots||[]).join(', '))}" placeholder="prénom, surnom"></div>
+    <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin:0 2px 12px">Sépare-les par des virgules. Ils restent sur ton téléphone. Vide : la carte n'apparaît plus.</div>
+    <button type="button" class="sbtn" onclick="duoOK()">Enregistrer</button>`,null);
+}
+function duoOK(){
+  const g=i=>((document.getElementById(i)||{}).value||'').trim(),n=g('duN'),m=[...new Set(g('duM').toLowerCase().split(',').map(x=>x.trim()).filter(x=>x.length>1))];
+  if(n&&!m.length)m.push(n.toLowerCase());D.duo=m.length?{nom:n||m[0][0].toUpperCase()+m[0].slice(1),mots:m}:{nom:'',mots:[]};sv();closeOv();renderReglages();
+}
 // ---- Remboursements à vérifier (après la mise en place) ----
 let _rbx=null;
 function rembCandidats(){
