@@ -582,6 +582,7 @@ html.verrou body>*:not(#verrou):not(script){visibility:hidden!important}
 .qfs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 10px}.qf{position:relative;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd2);border-radius:18px;padding:8px 12px;font-size:13px;color:var(--tx1);background:var(--bg1)}.qf.on{background:#6C5CE7;border-color:#6C5CE7;color:#fff}.qf i{font-size:13px}.qf select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
 .sp-gl.gc{left:-50px;right:auto;width:44px;text-align:right;transform:translateY(-50%);background:none;padding:0}
 .srch-x,.shx,.mnav,.snav .bk,.pin-btn{position:relative}.fil .rapx{position:relative!important;top:0;right:0}.kv b{text-align:right}.srch-x::after,.shx::after,.mnav::after,.snav .bk::after,.rapx::after,.pin-btn::after{content:"";position:absolute;inset:-7px}.srch-x::after{inset:-14px}.rapx::after{inset:-10px}.pin-btn::after{inset:-7px -4px}
+.pkv small{display:block;font-size:12px;color:var(--tx2);margin-top:1px}
 .fam2{display:flex;justify-content:space-between;align-items:baseline}.fam2 b{font-weight:600;color:var(--tx1);letter-spacing:0;font-size:13px}
 .pqo{text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px;padding:6px 0;cursor:pointer}
 .ccp{padding:11px 13px 9px;margin-bottom:12px}.ccl{display:flex;justify-content:space-between;font-size:13px;color:var(--tx2);margin-bottom:5px}.ccl b{color:var(--tx1);font-weight:600}.ccx{display:flex;justify-content:space-between;font-size:11px;color:var(--tx2);margin-top:4px}
@@ -1052,6 +1053,7 @@ html[data-theme="dark"] .pjc .ph.amb{color:#E0A32E}
       <div id="sparkwrap"></div>
       <div class="spark-x" id="sparkx"></div>
     </div>
+    <div id="loAcc"></div>
     <div class="stl" style="margin-top:8px">Répartition de l'épargne</div>
     <div class="chart-card">
       <div id="pdonut"></div>
@@ -2572,24 +2574,51 @@ function renderProjPat(k){
   const vu=sec=>C.L.filter(o=>o.sec===sec&&(o.fin||o.dep||o.adj||o.nouv)).sort((a,b)=>b.fin-a.fin),E=vu('epargne'),I=vu('immobilier'),P=vu('passifs');
   $p('psecs').innerHTML=epargneFamilles(E,lig,o=>o.x.type,o=>o.fin)+
     (I.length||P.length?`<div class="stl">${I.length&&P.length?'Immobilier et prêt':I.length?'Immobilier':'Prêt'}</div><div class="card">${I.concat(P).map(lig).join('')}</div>`:'');
-  $p('ptuiles').innerHTML=`<div class="tuiles"><button type="button" onclick="openAnalyses()"><i class="ti ti-chart-pie" style="color:#8B7CF0"></i>Analyses<small>courbe, répartition, livrets</small></button><button type="button" onclick="openLoin()"><i class="ti ti-trending-up" style="color:#1D9E75"></i>Plus loin<small>dans 3, 6 ou 12 mois</small></button></div><div class="pjn">${C.b?`Tes soldes ${deMois(moisPrecCle(k))} + les virements prévus dans ton budget ${dm}.`:`Pas encore de budget ${dm} : ce sont tes soldes ${deMois(moisPrecCle(k))}.`} Touche un compte pour l'ajuster.${C.reste.length?`<br>Sans compte reconnu, donc non compté : ${C.reste.map(x=>`${x.nom} (${x.m<0?'−':''}${fmk(Math.abs(x.m))})`).join(', ')}.`:''}</div>
+  $p('ptuiles').innerHTML=`<div class="tuiles"><button type="button" onclick="openAnalyses()"><i class="ti ti-chart-pie" style="color:#8B7CF0"></i>Analyses<small>courbe, répartition, livrets</small></button><button type="button" onclick="openLoin()"><i class="ti ti-trending-up" style="color:#1D9E75"></i>Plus loin<small>de 1 à 60 mois</small></button></div><div class="pjn">${C.b?`Tes soldes ${deMois(moisPrecCle(k))} + les virements prévus dans ton budget ${dm}.`:`Pas encore de budget ${dm} : ce sont tes soldes ${deMois(moisPrecCle(k))}.`} Touche un compte pour l'ajuster.${C.reste.length?`<br>Sans compte reconnu, donc non compté : ${C.reste.map(x=>`${x.nom} (${x.m<0?'−':''}${fmk(Math.abs(x.m))})`).join(', ')}.`:''}</div>
     <button type="button" class="sbtn" style="background:var(--bg2);color:var(--tx1);font-size:14px;margin-bottom:10px" onclick="oAP()"><i class="ti ti-plus"></i> Ajouter un compte en ${mN}</button>
     ${C.aj?`<button type="button" class="sbtn" style="background:var(--bg2);color:var(--tx1);font-size:14px;margin-bottom:10px" onclick="delete D.projPat;sv();renderP()">Effacer mes ajustements</button>`:''}
     <div class="snap-saved" style="background:var(--bg2);color:var(--tx2);cursor:pointer" onclick="figerAller('${em}')"><i class="ti ti-lock"></i> Fige ${eN} pour saisir les vrais montants</div>`;
 }
 // Projection plus lointaine : le mois projeté, plus un versement mensuel choisi. Sans hypothèse de marché.
-let _lo={k:null,n:6};
+// D.projLoinC = {n: nombre de mois, c: {id du compte: versement mensuel}}
+let _lo={k:null,n:6,c:{},L:[],C:null};
 function openLoin(){
-  const k=projVue();if(!k)return;_lo.k=k;if(D.projLoin===undefined)_lo.m=objActuel()||0;else _lo.m=D.projLoin;
-  openOv('Projeter plus loin',`<div id="loZ"></div><div class="simc" style="margin-top:14px"><label for="loM">Ensuite, par mois<b id="loV"></b></label><input type="range" id="loM" min="0" max="${Math.max(1000,_lo.m)}" step="10" value="${_lo.m}" oninput="_lo.m=+this.value;loRendre()" onchange="D.projLoin=_lo.m;sv()"></div>
-    <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin:0 2px 12px">Départ : tes actifs projetés fin ${moisNom(k)}. Les gains et les baisses des marchés ne sont pas comptés.</div><button type="button" class="sbtn" onclick="closeOv()">Fermer</button>`,null);
+  const k=projVue()||moisSuivantCle(D.patrimoine.editingMonth);if(!projOk(k))return;
+  const C=projCalc(k),S=D.projLoinC,L=C.L.filter(o=>o.sec==='epargne'&&!['bricks','cat'].includes(o.x.type)).map(o=>{const mx=plafMax(o.x);return{id:o.x.id,nom:o.x.nom,t:o.x.type,fin:o.fin,place:mx?Math.max(0,mx-o.fin):Infinity,av:o.l.filter(q=>q.m>0).reduce((a,q)=>a+q.m,0)};});
+  _lo={k,C,n:S&&S.n||6,c:{},L:L.filter(o=>o.place>0),plein:L.filter(o=>!(o.place>0)).map(o=>o.nom)};
+  if(S&&S.c)_lo.L.forEach(o=>_lo.c[o.id]=S.c[o.id]||0);
+  else{   // premier usage : l'assurance vie déjà prévue, et le reste du total sur le livret du projet d'épargne
+    let t=D.projLoin!==undefined?D.projLoin:objActuel()||0;
+    _lo.L.forEach(o=>{const v=o.t==='av'?Math.min(o.av,t):0;_lo.c[o.id]=v;t-=v;});
+    const p=projetsEpargne().map(q=>q.compte),B=_lo.L.filter(o=>BQ[o.t]),d=B.find(o=>p.includes(o.nom))||B.sort((a,b)=>(patConf(b.id).taux||0)-(patConf(a.id).taux||0))[0];
+    if(d)_lo.c[d.id]+=Math.max(0,t);
+  }
+  openOv('Projeter plus loin',`<div id="loZ"></div>
+    <div class="card" style="padding:0 13px;margin:0 0 10px"><div class="pkv"><span style="color:var(--tx1)">Durée<small id="loF"></small></span><div class="pmb"><button type="button" onclick="loMois(_lo.n-1)" aria-label="Un mois de moins">−</button><b id="loN" style="min-width:62px;text-align:center"></b><button type="button" onclick="loMois(_lo.n+1)" aria-label="Un mois de plus">+</button></div></div></div>
+    <div class="chips" id="loR" style="margin-bottom:14px"></div>
+    <div class="stl fam2" style="margin:0 2px 6px"><span>Épargne par mois</span><b id="loT"></b></div>
+    <div class="card" style="padding:0 13px;margin:0 0 10px">${_lo.L.map(o=>`<div class="pkv"><span style="color:var(--tx1)">${echap(o.nom)}<small id="loS${o.id}"></small></span><div class="pmb"><button type="button" onclick="loPas(${o.id},-10)" aria-label="10 € de moins">−</button><b id="loI${o.id}" style="min-width:52px;text-align:center"></b><button type="button" onclick="loPas(${o.id},10)" aria-label="10 € de plus">+</button></div></div>`).join('')}</div>
+    <div id="loA"></div>
+    <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin:0 2px 12px">Départ : tes actifs projetés fin ${moisNom(k)}. Les retraits et les marchés ne sont pas comptés.${_lo.plein.length?` ${_lo.plein.map(echap).join(' et ')} : déjà plein.`:''}</div><button type="button" class="sbtn" onclick="closeOv()">Fermer</button>`,null);
   loRendre();
 }
+function loGarder(){D.projLoinC={n:_lo.n,c:{..._lo.c}};delete D.projLoin;sv();}
+function loMois(n){_lo.n=Math.max(1,Math.min(60,n));loGarder();loRendre();}
+function loPas(id,d){_lo.c[id]=Math.max(0,Math.round((_lo.c[id]+d)*100)/100);loGarder();loRendre();}
 function loRendre(){
-  const z=document.getElementById('loZ');if(!z)return;const C=projCalc(_lo.k);let f=_lo.k;for(let i=1;i<_lo.n;i++)f=moisSuivantCle(f);
-  const v=C.act+(_lo.n-1)*_lo.m,o=D.objectifPatrimoine,i=document.getElementById('loM');document.getElementById('loV').textContent=fmk(_lo.m);if(i)i.style.setProperty('--p',(_lo.m/i.max*100).toFixed(1)+'%');
-  z.innerHTML=`<div class="hero" style="padding:14px 16px;margin-bottom:12px"><div class="hero-lbl">Actifs fin ${moisNom(f)}</div><div class="hero-val" style="font-size:26px">${fmk(v)}</div><div class="hero-sub">+${fmk(v-C.act0)} par rapport à ${figerNom(D.patrimoine.editingMonth)}${o?` · ${Math.round(v/o*100)} % de ${fmk(o)}`:''}</div></div>
-    <div class="biseg" style="margin:0">${[3,6,12].map(n=>`<button type="button" class="${_lo.n===n?'on':''}" onclick="_lo.n=${n};loRendre()">${n} mois</button>`).join('')}</div>`;
+  const z=document.getElementById('loZ');if(!z)return;const g=i=>document.getElementById(i),C=_lo.C,av=(k,n)=>{for(let i=0;i<n;i++)k=moisSuivantCle(k);return k;};
+  const f=av(_lo.k,_lo.n-1),P=D.pret,o=D.objectifPatrimoine;let v=C.act,t=0;
+  _lo.L.forEach(x=>{const m=_lo.c[x.id],plein=m>0&&m*(_lo.n-1)>=x.place,pj=projetsEpargne().find(q=>q.compte===x.nom);t+=m;v+=Math.min(m*(_lo.n-1),x.place);g('loI'+x.id).textContent=fmk(m);
+    g('loS'+x.id).innerHTML=plein?`<span class="amb">plein en ${moisNom(av(_lo.k,Math.ceil(x.place/m)))}</span>`:x.t==='av'&&x.av?`${fmk(x.av)} déjà prévus chaque mois`:pj?`projet : ${fmk(pjCible(pj))}`:'';});
+  g('loN').textContent=_lo.n+' mois';g('loF').textContent="jusqu'à fin "+moisNom(f);g('loT').textContent=fmk(t);
+  g('loR').innerHTML=[3,6,12,24].map(n=>`<div class="chip${_lo.n===n?' on':''}" onclick="loMois(${n})">${n} mois</div>`).join('');
+  z.innerHTML=`<div class="hero" style="padding:14px 16px;margin-bottom:12px"><div class="hero-lbl">Actifs fin ${moisNom(f)}</div><div class="hero-val" style="font-size:26px">${fmk(v)}</div><div class="hero-sub">${v>=C.act0?'+':'−'}${fmk(Math.abs(v-C.act0))} par rapport à ${figerNom(D.patrimoine.editingMonth)}${o?` · ${Math.round(v/o*100)} % de ${fmk(o)}`:''}</div></div>`;
+  g('loA').innerHTML=pretDiffere()&&P.mensualite>0&&f>=P.debut?`<div class="amb" style="font-size:12px;line-height:1.5;margin:0 2px 10px">À partir ${deMois(P.debut)} ${P.debut.slice(0,4)}, tu rembourseras ${fmk(P.mensualite)} de prêt par mois. Vérifie que tu pourras encore épargner autant.</div>`:'';
+}
+// Accès depuis Analyses, sur le mois en cours de saisie
+function loAcces(){
+  const z=document.getElementById('loAcc');if(!z)return;const e=D.patrimoine.editingMonth,ok=sk(pm,py)===e&&projOk(moisSuivantCle(e)),n=(D.projLoinC||{}).n||6;
+  z.innerHTML=ok?`<div class="card" style="margin-bottom:12px"><div class="pr" onclick="openLoin()"><div class="pi" style="background:${softGrad('#1D9E75')}"><i class="ti ti-trending-up" style="color:#1D9E75"></i></div><div class="pn"><div class="pa">Et dans ${n} mois ?</div><div class="pb">projeter tes actifs plus loin</div></div><i class="ti ti-chevron-right" style="color:var(--tx2);font-size:16px"></i></div></div>`:'';
 }
 let _pjC=null;
 function openProjCompte(sec,id){
@@ -2700,7 +2729,7 @@ function openMaj(){
 }
 let _anaY=0;
 function openAnalyses(){
-  if(!gpd()&&!projVue())return;_anaY=window.scrollY||0;_avMode=0;avanceRendre();
+  if(!gpd()&&!projVue())return;_anaY=window.scrollY||0;_avMode=0;avanceRendre();loAcces();
   document.getElementById('scr-patrim').classList.remove('on');document.getElementById('scr-analyses').classList.add('on');
   setTimeout(majFab,0);try{window.scrollTo(0,0);}catch(e){}
 }
