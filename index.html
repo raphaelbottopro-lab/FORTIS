@@ -5406,11 +5406,12 @@ function pjListe(p,A){
     +`<button type="button" class="sbtn" style="margin:0 0 12px;background:var(--bg2);color:var(--tx1);font-size:14px" onclick="pjItemForm('${p.id}',null)"><i class="ti ti-plus"></i> Ajouter à la liste</button>`;
 }
 function pjItemDe(id,n){const p=(D.projets||[]).find(x=>x.id===id);return{p,i:p?(p.items||[]).find(x=>x.id===n):null};}
+function itLbl(cadeau){return cadeau?'Valeur (€, facultatif)':'Prix prévu (€)';}
 function pjItemForm(id,n){
   const{p,i}=pjItemDe(id,n);if(!p)return;const of=!!i&&i.etat==='offert';
   openOv(i?'Modifier':'Ajouter à la liste',`<div class="fg"><label class="fl">Article</label><input class="fi" id="itN" autocomplete="off" value="${i?echap(i.nom):''}" placeholder="Ex : 3 chemises"></div>
-    <div class="fg"><label class="fl">Prix prévu (€)</label><input class="fi" id="itP" type="text" inputmode="decimal" autocomplete="off" value="${i&&i.prix?String(i.prix).replace('.',','):''}" placeholder="0"></div>
-    <div class="toggle-row" style="margin-bottom:10px;border-bottom:none;padding:4px 0"><div><div class="toggle-lbl">Déjà reçu en cadeau</div><div class="toggle-sub">Ne compte pas dans tes dépenses</div></div><label class="toggle"><input type="checkbox" id="itO"${of?' checked':''} onchange="document.getElementById('itDW').style.display=this.checked?'':'none'"><span class="tslider"></span></label></div>
+    <div class="fg"><label class="fl" id="itPL">${itLbl(of)}</label><input class="fi" id="itP" type="text" inputmode="decimal" autocomplete="off" value="${i&&i.prix?String(i.prix).replace('.',','):''}" placeholder="0"></div>
+    <div class="toggle-row" style="margin-bottom:10px;border-bottom:none;padding:4px 0"><div><div class="toggle-lbl">Déjà reçu en cadeau</div><div class="toggle-sub">Ne compte pas dans tes dépenses</div></div><label class="toggle"><input type="checkbox" id="itO"${of?' checked':''} onchange="document.getElementById('itDW').style.display=this.checked?'':'none';document.getElementById('itPL').textContent=itLbl(this.checked)"><span class="tslider"></span></label></div>
     <div class="fg" id="itDW"${of?'':' style="display:none"'}><label class="fl">Offert par (optionnel)</label><input class="fi" id="itD" autocomplete="off" value="${i&&i.de?echap(i.de):''}"></div>
     <button type="button" class="sbtn" onclick="pjItemSave('${id}',${n})">Enregistrer</button>`,i?()=>{p.items=p.items.filter(x=>x!==i);sv();closeOv();render();setTimeout(()=>openProjet(id),80);}:null);
 }
