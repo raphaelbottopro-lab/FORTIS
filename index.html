@@ -759,6 +759,8 @@ html[data-theme="dark"] .fil:not(.vio){color:#E0A32E}
 .fr3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-bottom:13px}
 .fr3.c2{grid-template-columns:1fr 1fr}.fr3.c1{grid-template-columns:1fr}
 .fr3>div{background:var(--bg2);border:.5px solid var(--bd2);border-radius:12px;padding:6px 8px 4px;min-width:0}
+.fdc{position:relative}.fdc .fdn{display:none;position:absolute;inset:0;padding:22px 8px 4px;border:0;background:transparent;color:var(--tx2);font:16px var(--font);text-align:left;cursor:pointer}.fdc.vide .fdn{display:block}.fdc.vide input{opacity:0}
+.fdc .fdx{display:none;position:absolute;top:0;right:0;width:36px;height:26px;border:0;background:transparent;color:var(--tx2);font-size:14px;cursor:pointer;padding:0}.fdc.plan:not(.vide) .fdx{display:block}
 .fr3 small{display:block;font-size:11px;color:var(--tx2)}
 .fr3 input,.fr3 select{width:100%;border:none;background:transparent;color:var(--tx1);font-size:16px;font-family:var(--font);padding:2px 0;-webkit-appearance:none;appearance:none;min-width:0;text-align:left}
 .fr3 input::-webkit-date-and-time-value{text-align:left}
@@ -4802,10 +4804,13 @@ function ravSemaines(k){
   return [{deb:1,fin:7},{deb:8,fin:14},{deb:15,fin:21},{deb:22,fin:der}];
 }
 function ravSemDe(S,jour){for(let i=0;i<4;i++)if(jour<=S[i].fin)return i;return 3;}
-function ravDepenses(b,k,S){
+// Plaisir planifié sans date : réparti sur les semaines qui restent, tant qu'il n'est pas débité
+function ravSansDate(x){return x.statut==='Planifié'&&!isISO(x.date);}
+function ravDepenses(b,k,S,sd){
   const t=[0,0,0,0];
   (b.plaisirs||[]).forEach(x=>{
     let i=0;
+    if(sd&&ravSansDate(x))return;
     if(isISO(x.date)){
       const dk=x.date.slice(0,7);
       i=dk<k?0:dk>k?3:ravSemDe(S,parseInt(x.date.slice(8),10));
@@ -4816,23 +4821,23 @@ function ravDepenses(b,k,S){
 }
 // État complet du mois k (b = budget)
 function ravEtat(b,k){
-  const C=ravCalc(b),S=ravSemaines(k),dep=ravDepenses(b,k,S);
-  const auj=todayISO(),ka=auj.slice(0,7);
-  const statut=b._closed||k<ka?'passe':k>ka?'futur':'cours';
+  const C=ravCalc(b),S=ravSemaines(k),auj=todayISO(),ka=auj.slice(0,7);
+  const statut=b._closed||k<ka?'passe':k>ka?'futur':'cours',rep=statut!=='passe',dep=ravDepenses(b,k,S,rep);
+  const sd=rep?(b.plaisirs||[]).filter(ravSansDate).reduce((a,x)=>a+(x.montant||0),0):0,R=C.rav-sd;
   const c=statut==='cours'?ravSemDe(S,parseInt(auj.slice(8),10)):statut==='futur'?0:4;
   const fige=b._ravSem||{};
   const semaines=S.map((s,i)=>{
     const avant=dep.slice(0,i).reduce((a,v)=>a+v,0);
     let prevu;
     if(i<c&&fige[i]!==undefined)prevu=fige[i];
-    else if(i<=c)prevu=(C.rav-avant)/(4-i);
+    else if(i<=c)prevu=(R-avant)/(4-i);
     else{ // estimation des semaines à venir
-      const dc=c<4?Math.max(dep[c],(C.rav-dep.slice(0,c).reduce((a,v)=>a+v,0))/(4-c)):0;
-      prevu=(C.rav-dep.slice(0,c).reduce((a,v)=>a+v,0)-dc)/(3-c);
+      const dc=c<4?Math.max(dep[c],(R-dep.slice(0,c).reduce((a,v)=>a+v,0))/(4-c)):0;
+      prevu=(R-dep.slice(0,c).reduce((a,v)=>a+v,0)-dc)/(3-c);
     }
     return{...s,i,dep:dep[i],prevu,etat:i<c?'passee':i===c?'cours':'avenir'};
   });
-  return{C,S:semaines,c,statut,k,totDep:dep.reduce((a,v)=>a+v,0)};
+  return{C,sd,S:semaines,c,statut,k,totDep:dep.reduce((a,v)=>a+v,0)};
 }
 // Mémorise les montants des semaines écoulées et les revenus ajoutés en cours de mois
 function ravMemo(b,E){
@@ -4859,7 +4864,7 @@ function renderRav(){
   if(E.C.rav<=0){z.innerHTML='';return;}
   const bloc=(t,v,jg)=>`<div class="rav" onclick="event.stopPropagation();openRav()"><div class="rav-r1"><span class="rav-a">${t}</span><span class="rav-b">${v}</span></div>${jg||''}</div>`;
   if(E.statut==='passe'){z.innerHTML='';return;}   // mois passé : dans l'analyse du mois
-  if(E.statut==='futur'){z.innerHTML=bloc('Reste à vivre / sem.','≈ '+ravArr(E.C.rav/4));return;}
+  if(E.statut==='futur'){z.innerHTML=bloc('Reste à vivre / sem.','≈ '+ravArr((E.C.rav-E.sd)/4));return;}
   const s=E.S[E.c],reste=s.prevu-s.dep,over=reste<0,pc=s.prevu>0?Math.min(100,s.dep/s.prevu*100):100;
   z.innerHTML=bloc(over?`Sem. ${E.c+1} · dépassement`:`Reste à vivre · sem. ${E.c+1}`,over?'+'+ravArr(-reste):'≈ '+ravArr(reste),`<div class="rav-jg"><i style="width:${over?100:pc}%;${over?'background:#FFD38A':''}"></i></div>`);
 }
@@ -4897,7 +4902,7 @@ function openRav(){
       return`<div class="pr" style="padding:10px 0;${s.etat==='avenir'?'opacity:.55':''}"><span style="width:8px;height:8px;border-radius:50%;background:${dot};flex-shrink:0"></span>
         <div class="pn"><div class="pa">Semaine ${s.i+1} · ${s.deb}–${s.fin}</div><div class="pb">${sous}</div></div>
         <div style="text-align:right"><div class="pv">${droite}</div><div class="pb">${d2}</div></div></div>`;}).join('')}</div>
-    <div style="font-size:11px;color:var(--tx2);line-height:1.5">Montant de la semaine = ce qui n'est pas encore dépensé du reste à vivre ÷ semaines restantes, recalculé au début de chaque semaine (le 1er, 8, 15 et 22) et dès qu'un revenu ou une charge change. Seules les dépenses Plaisirs &amp; Autres comptent. Indicatif : rien n'est bloqué.</div>`;
+    <div style="font-size:11px;color:var(--tx2);line-height:1.5">Montant de la semaine = ce qui n'est pas encore dépensé du reste à vivre ÷ semaines restantes, recalculé au début de chaque semaine (le 1er, 8, 15 et 22) et dès qu'un revenu ou une charge change. Seules les dépenses Plaisirs &amp; Autres comptent.${E.sd>=.5?` Tes <b>${ravArr(E.sd)}</b> planifiés sans date sont déjà retirés, répartis sur les semaines.`:''} Indicatif : rien n'est bloqué.</div>`;
   }
   openOv('Reste à vivre · '+MN[cm].toLowerCase(),h,null);
 }
@@ -8247,9 +8252,11 @@ function bForm(item,section,fab){
   const cOpts=cpts.map(c=>`<option ${cDef===c?'selected':''}>${c}</option>`).join('');
   const cChips=Object.entries(cats).map(([k,v])=>`<div class="chip${section===k?' on':''}" onclick="selChip(this)" data-cat="${k}">${v}</div>`).join('');
   const cel=[];
-  if(!cat.nd)cel.push(`<div><small>Date</small><input id="fd" type="date" onchange="projDate()" value="${item&&item.date?(isISO(item.date)?item.date:toISO(item.date,bk(cm,cy))):todayISO()}"></div>`);
+  const futur=bk(cm,cy)>moisAujourdhui(),d0=item?(item.date?(isISO(item.date)?item.date:toISO(item.date,bk(cm,cy))):''):futur?'':todayISO(),st0=item?item.statut:futur?'Planifié':'';
+  _fdAuto=false;
+  if(!cat.nd)cel.push(`<div class="fdc${d0?'':' vide'}${st0==='Planifié'?' plan':''}" id="fdC"><small>Date</small><input id="fd" type="date" onchange="fdMaj(1)" oninput="fdMaj(1)" value="${d0}"><button type="button" class="fdn" onclick="fdChoisir()">Sans date</button><button type="button" class="fdx" onclick="fdRetirer()" aria-label="Retirer la date"><i class="ti ti-x"></i></button></div>`);
   cel.push(`<div><small>Compte</small><select id="fc">${cOpts}</select></div>`);
-  if(!cat.ns)cel.push(`<div><small>Statut</small><select id="fst">${sts.map(s=>`<option ${item&&item.statut===s?'selected':''}>${s}</option>`).join('')}</select></div>`);
+  if(!cat.ns)cel.push(`<div><small>Statut</small><select id="fst" onchange="fdStatut()">${sts.map(s=>`<option ${st0===s?'selected':''}>${s}</option>`).join('')}</select></div>`);
   etqInit(item,false);if(_etqP){_etqP.top=true;_etqP.open=false;}
   projInit(item,section);rembInit(item);_espManuel=!!item;_grosManuel=!!(item&&item.gros!==undefined);
   const grosOn=!!(item&&section==='plaisirs'&&grosDe(item)),rembOn=!!(item&&section==='revenus'&&(rembDe(item)||horsDe(item)));
@@ -8286,6 +8293,24 @@ function bForm(item,section,fab){
     </div>
     <button class="sbtn" id="fSave" onclick="svB()">Enregistrer</button>`;
 }
+// Date facultative tant que la ligne est planifiée. _fdAuto : date du jour mise par le passage en Débité
+let _fdAuto=false;
+function fdMaj(main){
+  const c=document.getElementById('fdC'),d=document.getElementById('fd'),s=document.getElementById('fst');if(!c||!d)return;
+  if(main)_fdAuto=false;
+  c.classList.toggle('vide',!d.value);c.classList.toggle('plan',!!s&&s.value==='Planifié');projDate();
+}
+function fdChoisir(){   // le calendrier s'ouvre sur le mois du budget affiché
+  const d=document.getElementById('fd'),k=bk(cm,cy),t=todayISO();if(!d)return;
+  d.value=t.slice(0,7)===k?t:k+'-01';fdMaj(1);try{d.focus();if(d.showPicker)d.showPicker();}catch(e){}
+}
+function fdRetirer(){const d=document.getElementById('fd');if(d){d.value='';d.blur();fdMaj(1);}}
+function fdStatut(){
+  const d=document.getElementById('fd'),s=document.getElementById('fst');if(!d||!s)return;
+  if(s.value==='Débité'&&!d.value){d.value=todayISO();_fdAuto=true;}
+  else if(s.value==='Planifié'&&_fdAuto){d.value='';_fdAuto=false;}
+  fdMaj();
+}
 function fOptTog(el){const o=document.getElementById('fOpts');if(!o)return;const on=o.style.display==='none';o.style.display=on?'':'none';el.classList.toggle('on',on);}
 // Ouvre le formulaire en haut, et le clavier sur le montant pour un ajout
 function fFocusMontant(ajout){
@@ -8303,9 +8328,10 @@ function svB(){
   const nom=document.getElementById('fn').value.trim(),montant=rpMontant();
   const de=document.getElementById('fd'),date=de?de.value.trim():'';
   const compte=document.getElementById('fc').value;
-  const ste=document.getElementById('fst'),statut=ste?ste.value:'';
+  const ste=document.getElementById('fst');let statut=ste?ste.value:'';
   const ce=document.querySelector('#shb .chip.on[data-cat]'),cat=ce?ce.dataset.cat:es;
   const b=gcb();
+  if(cat==='revenus'&&statut==='Planifié')statut='';
   if(cat==='courses'){if(!b||b._closed||montant<=0)return;
     const s2=b.courses.semaines[rpSemaineCourses()];s2.reel=Math.round(((s2.reel||0)+montant)*100)/100;
     try{goc().add('courses');}catch(e){}sv();closeOv();render();return;}
