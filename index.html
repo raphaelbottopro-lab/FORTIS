@@ -5723,11 +5723,11 @@ function revTypeHTML(){
   return`<label class="fl">Type</label><div class="etqs">${REV_TYPES.map(([k,l,c])=>revChip(_revType===k,c,l,`revTypePick('${k}',event)`)).join('')}</div>
     <div class="toggle-sub" style="margin:7px 2px 0">${REV_AIDE[_revType]}</div>
     ${_revType==='remb'?`<label class="fl" style="margin-top:10px">Rembourse</label><div class="etqs" id="remPourBox">${rembPourChips()}</div>`:''}
-    ${_revType==='ret'?`<label class="fl" style="margin-top:10px">Depuis</label><div class="etqs">${envListe().map(([k,l])=>revChip(_env===k,'#1D9E75',l,`envPick('${k}',event)`)).join('')}</div>`:''}`;
+    ${_revType==='ret'?`<label class="fl" style="margin-top:10px">Depuis</label><div class="etqs">${envListe().map(([k,l])=>revChip(_env===k,'#1D9E75',l,`retraitDepuis('${k}',event)`)).join('')}</div>`:''}`;
 }
 function revTypeRendre(){const z=document.getElementById('remW');if(z)z.innerHTML=revTypeHTML();}
 function revTypePick(k,ev){if(ev&&ev.cancelable)ev.preventDefault();_rembManuel=true;_revType=k;if(k==='ret'&&!_env)_env=envLibelle((document.getElementById('fn')||{}).value);revTypeRendre();recMaj();}
-function envPick(k,ev){if(ev&&ev.cancelable)ev.preventDefault();_env=_env===k?null:k;revTypeRendre();}
+function retraitDepuis(k,ev){if(ev&&ev.cancelable)ev.preventDefault();_env=_env===k?null:k;revTypeRendre();}
 function rembPourChips(){
   const ch=(v,l,c,ic)=>`<span class="etq${_rembSel===v?' on':''}" style="${_rembSel===v?`background:${c};border-color:${c};color:#fff`:''}" onpointerdown="rembPick('${v}',event)">${ic?`<i class="ti ${ic}"></i>`:''}${l}</span>`;
   return ch('pl','Mes Plaisirs','#d55181')+ch('exc','Une dépense exceptionnelle','#8B7CF0')+chipsSejours(sejours(),_rembSel,p=>ch(p.id,p.nom+(sejourPasse(p)?`<small>${sejourQuand(p)}</small>`:''),'#2F8FD8','ti-plane'),'remPourBox');
